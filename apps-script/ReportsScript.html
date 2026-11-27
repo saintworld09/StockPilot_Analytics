@@ -1,0 +1,1183 @@
+
+<script>
+/**
+ * STOCKPILOT
+ * Reports Page Frontend
+ *
+ * Handles:
+ * - Loading report data
+ * - Date and branch filters
+ * - Sales summary cards
+ * - Monthly revenue
+ * - Payment breakdown
+ * - Top-selling products
+ * - Sales representative performance
+ * - Branch performance
+ * - Inventory summary
+ * - Sales transaction records
+ * - CSV export
+ */
+
+(function () {
+  "use strict";
+
+  let reportsInitialized = false;
+  let reportsData = null;
+  let reportsLoading = false;
+
+  const REPORTS_TOKEN_KEY = "stockpilot_session_token";
+
+  // --------------------------------------------------
+  // 1. GENERAL HELPERS
+  // --------------------------------------------------
+
+  function reportsGetElement(id) {
+    return document.getElementById(id);
+  }
+
+  function reportsGetSessionToken() {
+    return sessionStorage.getItem(REPORTS_TOKEN_KEY);
+  }
+
+  function reportsEscapeHtml(value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function reportsNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  function reportsFormatCurrency(value) {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(reportsNumber(value));
+  }
+
+  function reportsFormatNumber(value) {
+    return new Intl.NumberFormat("en-NG", {
+      maximumFractionDigits: 2
+    }).format(reportsNumber(value));
+  }
+
+  function reportsFormatDate(value) {
+    if (!value) return "—";
+
+    const parts = String(value).split("-");
+
+    if (parts.length === 3) {
+      const date = new Date(
+        Number(parts[0]),
+        Number(parts[1]) - 1,
+        Number(parts[2])
+      );
+
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString("en-NG", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      }
+    }
+
+    return String(value);
+  }
+
+  function reportsShowMessage(message, type) {
+    const element = reportsGetElement("spReportsMessage");
+
+    if (!element) return;
+
+    element.textContent = message || "";
+    element.className = "sp-products-message";
+
+    if (!message) {
+      element.style.display = "none";
+      return;
+    }
+
+    element.style.display = "block";
+
+    if (type === "success") {
+      element.classList.add("success");
+    } else if (type === "error") {
+      element.classList.add("error");
+    } else {
+      element.classList.add("info");
+    }
+  }
+
+  function reportsSetLoading(isLoading) {
+    reportsLoading = isLoading;
+
+    const loading = reportsGetElement("spReportsLoading");
+    const content = reportsGetElement("spReportsContent");
+    const applyButton = reportsGetElement("spReportsApplyFilters");
+    const refreshButton = reportsGetElement("spReportsRefreshButton");
+
+    if (loading) {
+      loading.style.display = isLoading ? "flex" : "none";
+    }
+
+    if (content && isLoading && !reportsData) {
+      content.style.display = "none";
+    } else if (content && !isLoading) {
+      content.style.display = "block";
+    }
+
+    if (applyButton) {
+      applyButton.disabled = isLoading;
+    }
+
+    if (refreshButton) {
+      refreshButton.disabled = isLoading;
+    }
+  }
+
+  function reportsGetCurrentFilters() {
+    const startDate = reportsGetElement("spReportsStartDate");
+    const endDate = reportsGetElement("spReportsEndDate");
+    const branchFilter = reportsGetElement("spReportsBranchFilter");
+
+    return {
+      dateFrom: startDate ? startDate.value : "",
+      dateTo: endDate ? endDate.value : "",
+      branchId: branchFilter ? branchFilter.value : "ALL"
+    };
+  }
+
+  // --------------------------------------------------
+  // 2. LOAD REPORT DATA
+  // --------------------------------------------------
+
+  function loadReportsData() {
+    if (reportsLoading) return;
+
+    const sessionToken = reportsGetSessionToken();
+
+    if (!sessionToken) {
+      reportsShowMessage(
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+      return;
+    }
+
+    const filters = reportsGetCurrentFilters();
+
+    if (
+      filters.dateFrom &&
+      filters.dateTo &&
+      filters.dateFrom > filters.dateTo
+    ) {
+      reportsShowMessage(
+        "The start date cannot be later than the end date.",
+        "error"
+      );
+      return;
+    }
+
+    reportsShowMessage("", "");
+    reportsSetLoading(true);
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+        reportsSetLoading(false);
+
+        if (!response || response.success !== true) {
+          reportsShowMessage(
+            "Unable to load business reports. Please try again.",
+            "error"
+          );
+          return;
+        }
+
+        reportsData = response;
+
+        reportsUpdateBranchFilter(response);
+        reportsRenderReports(response);
+
+        reportsShowMessage(
+          "Reports generated successfully.",
+          "success"
+        );
+      })
+      .withFailureHandler(function (error) {
+        reportsSetLoading(false);
+
+        console.error("Reports loading error:", error);
+
+        reportsShowMessage(
+          error && error.message
+            ? error.message
+            : "An error occurred while generating reports.",
+          "error"
+        );
+      })
+      .getReportsPageData(sessionToken, filters);
+  }
+
+  // --------------------------------------------------
+  // 3. BRANCH FILTER
+  // --------------------------------------------------
+
+  function reportsUpdateBranchFilter(response) {
+    const container = reportsGetElement(
+      "spReportsBranchFilterContainer"
+    );
+
+    const select = reportsGetElement("spReportsBranchFilter");
+
+    if (!container || !select) return;
+
+    const branches =
+      response.filterOptions &&
+      Array.isArray(response.filterOptions.branches)
+        ? response.filterOptions.branches
+        : [];
+
+    const isOwner =
+      response.user &&
+      response.user.role === "Business Owner";
+
+    if (!isOwner) {
+      container.style.display = "none";
+      select.innerHTML = "";
+      return;
+    }
+
+    container.style.display = "";
+
+    const selectedBranchId =
+      response.filters && response.filters.branchId
+        ? response.filters.branchId
+        : "ALL";
+
+    let options = '<option value="ALL">All Branches</option>';
+
+    branches.forEach(function (branch) {
+      options += `
+        <option value="${reportsEscapeHtml(branch.id)}">
+          ${reportsEscapeHtml(branch.name)}
+        </option>
+      `;
+    });
+
+    select.innerHTML = options;
+    select.value = selectedBranchId;
+
+    if (select.value !== selectedBranchId) {
+      select.value = "ALL";
+    }
+  }
+
+  // --------------------------------------------------
+  // 4. RENDER ALL REPORTS
+  // --------------------------------------------------
+
+  function reportsRenderReports(data) {
+    reportsRenderSummary(data.summary || {});
+
+    reportsRenderMonthlyRevenue(
+      Array.isArray(data.monthlyRevenue)
+        ? data.monthlyRevenue
+        : []
+    );
+
+    reportsRenderPaymentBreakdown(
+      data.paymentBreakdown || []
+    );
+
+    reportsRenderTopProducts(
+      data.topProducts || []
+    );
+
+    reportsRenderSalesRepPerformance(
+      Array.isArray(data.salesRepPerformance)
+        ? data.salesRepPerformance
+        : []
+    );
+
+    reportsRenderBranchPerformance(
+      data.branchPerformance || []
+    );
+
+    reportsRenderInventorySummary(
+      data.inventorySummary || {}
+    );
+
+    reportsRenderSalesRecords(
+      data.salesRecords || []
+    );
+  }
+
+  // --------------------------------------------------
+  // 5. SUMMARY CARDS
+  // --------------------------------------------------
+
+  function reportsRenderSummary(summary) {
+    const totalRevenue = reportsGetElement("spReportsTotalRevenue");
+    const totalSales = reportsGetElement("spReportsTotalSales");
+    const averageSale = reportsGetElement("spReportsAverageSale");
+    const completedSales = reportsGetElement("spReportsCompletedSales");
+
+    if (totalRevenue) {
+      totalRevenue.textContent = reportsFormatCurrency(
+        summary.totalRevenue
+      );
+    }
+
+    if (totalSales) {
+      totalSales.textContent = reportsFormatNumber(
+        summary.totalSales
+      );
+    }
+
+    if (averageSale) {
+      averageSale.textContent = reportsFormatCurrency(
+        summary.averageSale
+      );
+    }
+
+    if (completedSales) {
+      completedSales.textContent = reportsFormatNumber(
+        summary.completedSales
+      );
+    }
+  }
+
+  // --------------------------------------------------
+  // 6. MONTHLY REVENUE
+  // --------------------------------------------------
+
+  
+function reportsRenderMonthlyRevenue(months) {
+  const container = reportsGetElement(
+    "spReportsMonthlyRevenue"
+  );
+
+  if (!container) return;
+
+  if (!months.length) {
+    container.innerHTML = `
+      <div class="sp-reports-chart-placeholder">
+        <div style="font-size: 28px; margin-bottom: 10px;">📊</div>
+        <p>No completed sales data is available for this period.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const maximumRevenue = Math.max(
+    ...months.map(function (item) {
+      return reportsNumber(item.revenue);
+    }),
+    1
+  );
+
+  const totalRevenue = months.reduce(function (total, item) {
+    return total + reportsNumber(item.revenue);
+  }, 0);
+
+  const bars = months.map(function (item) {
+    const revenue = reportsNumber(item.revenue);
+
+    const barWidth = Math.max(
+      (revenue / maximumRevenue) * 100,
+      revenue > 0 ? 2 : 0
+    );
+
+    const monthLabel = item.label || item.month || "Unknown";
+
+    return `
+      <div style="
+        display: grid;
+        grid-template-columns: 85px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 32px;
+        width: 100%;
+      ">
+
+        <span style="
+          font-size: 12px;
+          font-weight: 600;
+          color: #475569;
+          white-space: nowrap;
+        ">
+          ${reportsEscapeHtml(monthLabel)}
+        </span>
+
+        <div style="
+          width: 100%;
+          height: 13px;
+          background: #edf2ef;
+          border-radius: 20px;
+          overflow: hidden;
+        ">
+
+          <div
+            title="${reportsEscapeHtml(
+              monthLabel + ": " + reportsFormatCurrency(revenue)
+            )}"
+            style="
+              width: ${barWidth}%;
+              height: 100%;
+              background: linear-gradient(90deg, #2d9b62, #08783f);
+              border-radius: 20px;
+              transition: width 0.3s ease;
+            "
+          ></div>
+
+        </div>
+
+        <strong style="
+          font-size: 11px;
+          color: #334155;
+          white-space: nowrap;
+          text-align: right;
+        ">
+          ${reportsFormatCurrency(revenue)}
+        </strong>
+
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div style="
+      width: 100%;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    ">
+
+      <div style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+      ">
+
+        <span style="
+          font-size: 12px;
+          color: #64748b;
+        ">
+          Revenue by month
+        </span>
+
+        <strong style="
+          font-size: 13px;
+          color: #08783f;
+          white-space: nowrap;
+        ">
+          ${reportsFormatCurrency(totalRevenue)}
+        </strong>
+
+      </div>
+
+      <div style="
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        width: 100%;
+      ">
+        ${bars}
+      </div>
+
+    </div>
+  `;
+}
+
+
+  // --------------------------------------------------
+  // 7. PAYMENT BREAKDOWN
+  // --------------------------------------------------
+
+  function reportsRenderPaymentBreakdown(payments) {
+    const container = reportsGetElement(
+      "spReportsPaymentBreakdown"
+    );
+
+    if (!container) return;
+
+    if (!payments.length) {
+      container.innerHTML = `
+        <div class="sp-reports-chart-placeholder">
+          <div style="font-size: 28px; margin-bottom: 10px;">💳</div>
+          <p>No payment information is available for this period.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const totalRevenue = payments.reduce(
+      (total, item) => total + reportsNumber(item.revenue),
+      0
+    );
+
+    const paymentColors = {
+      "Cash": "#16834c",
+      "POS": "#3977d5",
+      "Bank Transfer": "#e39a27",
+      "Not specified": "#94a3b8"
+    };
+
+    const rows = payments.map(function (item) {
+      const revenue = reportsNumber(item.revenue);
+
+      const percentage = totalRevenue > 0
+        ? (revenue / totalRevenue) * 100
+        : 0;
+
+      const color =
+        paymentColors[item.paymentMethod] || "#64748b";
+
+      return `
+        <div style="margin-bottom: 20px;">
+
+          <div style="
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            align-items: center;
+          ">
+
+            <div style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              min-width: 0;
+            ">
+
+              <span style="
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: ${color};
+                flex-shrink: 0;
+              "></span>
+
+              <strong style="
+                font-size: 13px;
+                color: #334155;
+              ">
+                ${reportsEscapeHtml(item.paymentMethod)}
+              </strong>
+
+            </div>
+
+            <strong style="
+              font-size: 13px;
+              color: #1e293b;
+              white-space: nowrap;
+            ">
+              ${reportsFormatCurrency(revenue)}
+            </strong>
+
+          </div>
+
+          <div style="
+            height: 9px;
+            width: 100%;
+            background: #edf1f5;
+            border-radius: 20px;
+            overflow: hidden;
+          ">
+
+            <div style="
+              width: ${Math.min(percentage, 100)}%;
+              height: 100%;
+              background: ${color};
+              border-radius: 20px;
+            "></div>
+
+          </div>
+
+          <div style="
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 11px;
+            color: #64748b;
+          ">
+
+            <span>
+              ${reportsFormatNumber(item.salesCount)} transactions
+            </span>
+
+            <span>${percentage.toFixed(1)}%</span>
+
+          </div>
+
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = rows;
+  }
+
+  // --------------------------------------------------
+  // 8. TOP-SELLING PRODUCTS
+  // --------------------------------------------------
+
+  function reportsRenderTopProducts(products) {
+  const tbody = reportsGetElement(
+    "spReportsTopProductsBody"
+  );
+
+  if (!tbody) return;
+
+  if (!products.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="
+          text-align: center;
+          padding: 25px;
+          color: #64748b;
+        ">
+          No product sales found for this period.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = products.map(function (product, index) {
+    return `
+      <tr>
+
+        <td>${index + 1}</td>
+
+        <td>
+          <strong>
+            ${reportsEscapeHtml(product.productName)}
+          </strong>
+        </td>
+
+        <td>
+          ${reportsEscapeHtml(product.categoryName || "Uncategorized")}
+        </td>
+
+        <td>
+          ${reportsFormatNumber(product.quantitySold)}
+        </td>
+
+        <td>
+          <strong>
+            ${reportsFormatCurrency(product.revenue)}
+          </strong>
+        </td>
+
+      </tr>
+    `;
+  }).join("");
+}
+
+  // --------------------------------------------------
+  // 9. SALES REPRESENTATIVE PERFORMANCE
+  // --------------------------------------------------
+
+  function reportsRenderSalesRepPerformance(representatives) {
+    const tbody = reportsGetElement(
+      "spReportsSalesRepPerformanceBody"
+    );
+
+    if (!tbody) return;
+
+    if (!representatives.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+          ">
+            No sales representative performance data is available
+            for this period.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = representatives.map(function (rep, index) {
+      return `
+        <tr>
+
+          <td>${index + 1}</td>
+
+          <td>
+            <strong>
+              ${reportsEscapeHtml(
+                rep.salesRepName || rep.fullName || "Unknown"
+              )}
+            </strong>
+          </td>
+
+          <td>
+            ${reportsFormatNumber(rep.salesCount)}
+          </td>
+
+          <td>
+            ${reportsFormatNumber(rep.quantitySold)}
+          </td>
+
+          <td>
+            <strong>
+              ${reportsFormatCurrency(rep.revenue)}
+            </strong>
+          </td>
+
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // --------------------------------------------------
+  // 10. BRANCH PERFORMANCE
+  // --------------------------------------------------
+
+  
+function reportsRenderBranchPerformance(branches) {
+  const section = reportsGetElement(
+    "spReportsBranchPerformanceSection"
+  );
+
+  const tbody = reportsGetElement(
+    "spReportsBranchPerformanceBody"
+  );
+
+  if (!tbody) return;
+
+  const isOwner =
+    reportsData &&
+    reportsData.user &&
+    reportsData.user.role === "Business Owner";
+
+  if (section) {
+    section.style.display = isOwner ? "" : "none";
+  }
+
+  if (!isOwner) return;
+
+  if (!branches.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="
+          text-align: center;
+          padding: 25px;
+          color: #64748b;
+        ">
+          No branch performance data is available.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = branches.map(function (branch) {
+    const completedSales = reportsNumber(branch.salesCount);
+    const revenue = reportsNumber(branch.revenue);
+
+    const averageSale = completedSales > 0
+      ? revenue / completedSales
+      : 0;
+
+    return `
+      <tr>
+
+        <td>
+          <strong>
+            ${reportsEscapeHtml(branch.branchName)}
+          </strong>
+        </td>
+
+        <td>
+          ${reportsFormatNumber(branch.totalTransactions)}
+        </td>
+
+        <td>
+          <strong>
+            ${reportsFormatCurrency(revenue)}
+          </strong>
+        </td>
+
+        <td>
+          ${reportsFormatCurrency(averageSale)}
+        </td>
+
+        <td>
+          ${reportsFormatNumber(completedSales)}
+        </td>
+
+      </tr>
+    `;
+  }).join("");
+}
+
+
+  // --------------------------------------------------
+  // 11. INVENTORY SUMMARY
+  // --------------------------------------------------
+
+  function reportsRenderInventorySummary(inventory) {
+    const totalProducts = reportsGetElement(
+      "spReportsTotalProducts"
+    );
+
+    const totalStock = reportsGetElement(
+      "spReportsTotalStock"
+    );
+
+    const inventoryValue = reportsGetElement(
+      "spReportsInventoryValue"
+    );
+
+    const lowStock = reportsGetElement(
+      "spReportsLowStock"
+    );
+
+    if (totalProducts) {
+      totalProducts.textContent = reportsFormatNumber(
+        inventory.totalProducts
+      );
+    }
+
+    if (totalStock) {
+      totalStock.textContent = reportsFormatNumber(
+        inventory.totalStock
+      );
+    }
+
+    if (inventoryValue) {
+      inventoryValue.textContent = reportsFormatCurrency(
+        inventory.inventoryValue
+      );
+    }
+
+    if (lowStock) {
+      lowStock.textContent = reportsFormatNumber(
+        inventory.lowStock
+      );
+    }
+  }
+
+  // --------------------------------------------------
+  // 12. SALES RECORDS TABLE
+  // --------------------------------------------------
+
+  function reportsRenderSalesRecords(records) {
+    const tbody = reportsGetElement(
+      "spReportsSalesTableBody"
+    );
+
+    const emptyState = reportsGetElement(
+      "spReportsSalesEmpty"
+    );
+
+    const tableWrapper = reportsGetElement(
+      "spReportsSalesTableWrapper"
+    );
+
+    const recordCount = reportsGetElement(
+      "spReportsSalesRecordCount"
+    );
+
+    if (!tbody) return;
+
+    if (recordCount) {
+      recordCount.textContent =
+        reportsFormatNumber(records.length) +
+        (records.length === 1 ? " record" : " records");
+    }
+
+    if (!records.length) {
+      tbody.innerHTML = "";
+
+      if (emptyState) {
+        emptyState.style.display = "block";
+      }
+
+      if (tableWrapper) {
+        tableWrapper.style.display = "none";
+      }
+
+      return;
+    }
+
+    if (emptyState) {
+      emptyState.style.display = "none";
+    }
+
+    if (tableWrapper) {
+      tableWrapper.style.display = "block";
+    }
+
+    tbody.innerHTML = records.map(function (sale) {
+      const status = String(sale.status || "");
+      const statusLower = status.toLowerCase();
+
+      let statusColor = "#64748b";
+      let statusBackground = "#f1f5f9";
+
+      if (statusLower === "completed") {
+        statusColor = "#15803d";
+        statusBackground = "#dcfce7";
+      } else if (statusLower === "cancelled") {
+        statusColor = "#b91c1c";
+        statusBackground = "#fee2e2";
+      }
+
+      return `
+        <tr>
+
+          <td>
+            <strong>
+              ${reportsEscapeHtml(sale.saleId)}
+            </strong>
+          </td>
+
+          <td>
+            ${reportsEscapeHtml(
+              reportsFormatDate(sale.saleDate)
+            )}
+          </td>
+
+          <td>
+            ${reportsEscapeHtml(sale.branchName)}
+          </td>
+
+          <td>
+            ${reportsEscapeHtml(sale.customerName || "—")}
+          </td>
+
+          <td>
+            ${reportsEscapeHtml(sale.salesRepName)}
+          </td>
+
+          <td>
+            ${reportsEscapeHtml(sale.paymentMethod)}
+          </td>
+
+          <td>
+            <strong>
+              ${reportsFormatCurrency(sale.totalAmount)}
+            </strong>
+          </td>
+
+          <td>
+
+            <span style="
+              display: inline-block;
+              padding: 5px 10px;
+              border-radius: 20px;
+              background: ${statusBackground};
+              color: ${statusColor};
+              font-size: 11px;
+              font-weight: 600;
+              white-space: nowrap;
+            ">
+              ${reportsEscapeHtml(status)}
+            </span>
+
+          </td>
+
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // --------------------------------------------------
+  // 13. EXPORT SALES RECORDS TO CSV
+  // --------------------------------------------------
+
+  function reportsExportSalesCSV() {
+    if (!reportsData || !Array.isArray(reportsData.salesRecords)) {
+      reportsShowMessage(
+        "There are no report records available to export.",
+        "error"
+      );
+      return;
+    }
+
+    const records = reportsData.salesRecords;
+
+    if (!records.length) {
+      reportsShowMessage(
+        "There are no sales records to export.",
+        "error"
+      );
+      return;
+    }
+
+    const headers = [
+      "Sale ID",
+      "Date",
+      "Branch",
+      "Customer",
+      "Sales Representative",
+      "Payment Method",
+      "Amount",
+      "Status"
+    ];
+
+    const rows = records.map(function (sale) {
+      return [
+        sale.saleId,
+        sale.saleDate,
+        sale.branchName,
+        sale.customerName || "",
+        sale.salesRepName,
+        sale.paymentMethod,
+        reportsNumber(sale.totalAmount).toFixed(2),
+        sale.status
+      ];
+    });
+
+    function escapeCSV(value) {
+      let text = String(
+        value === null || value === undefined ? "" : value
+      );
+
+      // Prevent spreadsheet formula injection.
+      if (/^[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    const csvContent = [
+      headers,
+      ...rows
+    ]
+      .map(row => row.map(escapeCSV).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(
+      ["\uFEFF" + csvContent],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = "StockPilot_Sales_Report_" + date + ".csv";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+    reportsShowMessage(
+      "Sales report exported successfully.",
+      "success"
+    );
+  }
+
+  // --------------------------------------------------
+  // 14. RESET FILTERS
+  // --------------------------------------------------
+
+  function reportsResetFilters() {
+    const startDate = reportsGetElement("spReportsStartDate");
+    const endDate = reportsGetElement("spReportsEndDate");
+    const branchFilter = reportsGetElement("spReportsBranchFilter");
+
+    if (startDate) startDate.value = "";
+    if (endDate) endDate.value = "";
+
+    if (branchFilter) {
+      branchFilter.value = "ALL";
+    }
+
+    loadReportsData();
+  }
+
+  // --------------------------------------------------
+  // 15. EVENT LISTENERS
+  // --------------------------------------------------
+
+  function reportsBindEvents() {
+    const applyButton = reportsGetElement(
+      "spReportsApplyFilters"
+    );
+
+    const resetButton = reportsGetElement(
+      "spReportsResetFilters"
+    );
+
+    const refreshButton = reportsGetElement(
+      "spReportsRefreshButton"
+    );
+
+    const exportButton = reportsGetElement(
+      "spReportsExportSalesButton"
+    );
+
+    if (applyButton) {
+      applyButton.addEventListener("click", function () {
+        loadReportsData();
+      });
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        reportsResetFilters();
+      });
+    }
+
+    if (refreshButton) {
+      refreshButton.addEventListener("click", function () {
+        loadReportsData();
+      });
+    }
+
+    if (exportButton) {
+      exportButton.addEventListener("click", function () {
+        reportsExportSalesCSV();
+      });
+    }
+  }
+
+  // --------------------------------------------------
+  // 16. INITIALIZE REPORTS PAGE
+  // --------------------------------------------------
+
+  function initializeReportsPage() {
+    if (!reportsInitialized) {
+      reportsBindEvents();
+      reportsInitialized = true;
+    }
+
+    loadReportsData();
+  }
+
+  // --------------------------------------------------
+  // 17. EXPOSE FUNCTIONS TO THE APPLICATION
+  // --------------------------------------------------
+
+  window.initializeReportsPage = initializeReportsPage;
+  window.loadReportsData = loadReportsData;
+
+})();
+</script>

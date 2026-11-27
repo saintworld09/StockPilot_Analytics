@@ -1,0 +1,2097 @@
+<script>
+(function () {
+
+// =========================================
+// SALES PAGE - DATA LOADING AND FORM SETUP
+// =========================================
+
+let salesPageInitialized = false;
+let salesFormData = null;
+
+
+// =========================================
+// CURRENCY FORMATTER
+// =========================================
+
+function formatSalesCurrency(value) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(value) || 0);
+}
+
+
+// =========================================
+// DISPLAY SALES PAGE MESSAGES
+// =========================================
+
+function showSalesMessage(elementId, message, type) {
+
+  const element = document.getElementById(elementId);
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = "sp-sales-message " + (type || "");
+
+}
+
+
+// =========================================
+// GET CURRENT SESSION TOKEN
+// =========================================
+
+function getSalesSessionToken() {
+  return sessionStorage.getItem("stockpilot_session_token");
+}
+
+
+// =========================================
+// INITIALIZE SALES PAGE
+// =========================================
+
+function initializeSalesPage() {
+
+  if (salesPageInitialized) {
+    loadSalesHistory();
+    return;
+  }
+
+  const sessionToken = getSalesSessionToken();
+
+  if (!sessionToken) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Your session has expired. Please sign in again.",
+      "error"
+    );
+
+    return;
+  }
+
+  const dateInput = document.getElementById("spSaleDate");
+
+  if (dateInput && !dateInput.value) {
+
+    const today = new Date();
+
+    const localDate = new Date(
+      today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    dateInput.value = localDate;
+
+  }
+
+  showSalesMessage(
+    "spCreateSaleMessage",
+    "Loading sales form data...",
+    "info"
+  );
+
+  google.script.run
+
+    .withSuccessHandler(function(response) {
+
+      if (!response || !response.success) {
+
+        showSalesMessage(
+          "spCreateSaleMessage",
+          response && response.message
+            ? response.message
+            : "Unable to load sales form data.",
+          "error"
+        );
+
+        return;
+      }
+
+      salesFormData = response;
+
+      populateSalesBranches(response);
+      populateSalesCustomers(response);
+      populateSalesPaymentMethods(response);
+      populateSalesRepresentatives(response);
+
+      initializeSalesFormEvents();
+      initializeSalesHistoryEvents();
+
+      salesPageInitialized = true;
+
+      loadSalesHistory();
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Sales form data loaded successfully.",
+        "success"
+      );
+
+    })
+
+    .withFailureHandler(function(error) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Unable to load sales form data: " +
+          (error && error.message ? error.message : error),
+        "error"
+      );
+
+    })
+
+    .getSalesFormData(sessionToken);
+
+}
+
+
+// =========================================
+// POPULATE BRANCH DROPDOWN
+// =========================================
+
+function populateSalesBranches(data) {
+
+  const branchSelect = document.getElementById("spSaleBranch");
+
+  if (!branchSelect) return;
+
+  branchSelect.innerHTML = "";
+
+  const user = data.user || {};
+  const isOwner = user.role === "Business Owner";
+
+  if (isOwner) {
+
+    branchSelect.appendChild(
+      new Option("Select branch", "")
+    );
+
+    (data.branches || []).forEach(function(branch) {
+
+      branchSelect.appendChild(
+        new Option(branch.name, branch.id)
+      );
+
+    });
+
+    branchSelect.disabled = false;
+
+  } else {
+
+    const branch = data.assignedBranch;
+
+    if (branch) {
+
+      branchSelect.appendChild(
+        new Option(branch.name, branch.id)
+      );
+
+      branchSelect.value = branch.id;
+
+    }
+
+    branchSelect.disabled = true;
+
+  }
+
+
+  // Populate the branch history filter.
+
+  const historyBranch = document.getElementById(
+    "spSalesBranchFilter"
+  );
+
+  if (historyBranch) {
+
+    historyBranch.innerHTML = "";
+
+    historyBranch.appendChild(
+      new Option("All Branches", "")
+    );
+
+    if (isOwner) {
+
+      (data.branches || []).forEach(function(branch) {
+
+        historyBranch.appendChild(
+          new Option(branch.name, branch.id)
+        );
+
+      });
+
+    } else if (data.assignedBranch) {
+
+      historyBranch.appendChild(
+        new Option(
+          data.assignedBranch.name,
+          data.assignedBranch.id
+        )
+      );
+
+      historyBranch.value = data.assignedBranch.id;
+
+    }
+
+  }
+
+
+  const historyBranchContainer = document.getElementById(
+    "spSalesBranchFilterContainer"
+  );
+
+  if (historyBranchContainer) {
+
+    historyBranchContainer.style.display = isOwner ? "" : "none";
+
+  }
+
+}
+
+
+// =========================================
+// POPULATE SALES REPRESENTATIVES
+// =========================================
+
+function populateSalesRepresentatives(data) {
+
+  const repSelect = document.getElementById("spSaleSalesRep");
+
+  if (!repSelect) return;
+
+  const user = data.user || {};
+  const isSalesRep = user.role === "Sales Rep";
+
+  repSelect.innerHTML = "";
+
+  if (isSalesRep) {
+
+    repSelect.appendChild(
+      new Option(user.fullName, user.userId)
+    );
+
+    repSelect.value = user.userId;
+    repSelect.disabled = true;
+
+    return;
+
+  }
+
+  repSelect.disabled = false;
+
+  repSelect.appendChild(
+    new Option("Select sales representative", "")
+  );
+
+  const branchSelect = document.getElementById("spSaleBranch");
+
+  const selectedBranch = branchSelect
+    ? branchSelect.value
+    : "";
+
+  const matchingReps = (data.salesReps || []).filter(function(rep) {
+
+    return String(rep.branchId) === String(selectedBranch);
+
+  });
+
+  matchingReps.forEach(function(rep) {
+
+    repSelect.appendChild(
+      new Option(rep.name, rep.id)
+    );
+
+  });
+
+  if (matchingReps.length === 0 && selectedBranch) {
+
+    repSelect.innerHTML = "";
+
+    repSelect.appendChild(
+      new Option("No active sales representatives", "")
+    );
+
+  }
+
+}
+
+
+// =========================================
+// POPULATE CUSTOMERS
+// =========================================
+
+function populateSalesCustomers(data) {
+
+  const customerSelect = document.getElementById("spSaleCustomer");
+
+  if (!customerSelect) return;
+
+  customerSelect.innerHTML = "";
+
+  customerSelect.appendChild(
+    new Option("Walk-in Customer", "")
+  );
+
+  (data.customers || []).forEach(function(customer) {
+
+    const customerLabel = customer.phone
+      ? customer.name + " (" + customer.phone + ")"
+      : customer.name;
+
+    customerSelect.appendChild(
+      new Option(customerLabel, customer.id)
+    );
+
+  });
+
+}
+
+
+// =========================================
+// POPULATE PAYMENT METHODS
+// =========================================
+
+function populateSalesPaymentMethods(data) {
+
+  const paymentSelect = document.getElementById(
+    "spSalePaymentMethod"
+  );
+
+  if (!paymentSelect) return;
+
+  paymentSelect.innerHTML = "";
+
+  paymentSelect.appendChild(
+    new Option("Select payment method", "")
+  );
+
+  (data.paymentMethods || []).forEach(function(method) {
+
+    paymentSelect.appendChild(
+      new Option(method, method)
+    );
+
+  });
+
+}
+
+
+// =========================================
+// GET AVAILABLE STOCK FOR SELECTED BRANCH
+// =========================================
+
+function getSalesProductStock(product, branchId) {
+
+  const stockRecords = product.availableStockByBranch || [];
+
+  const stock = stockRecords.find(function(item) {
+
+    return String(item.branchId) === String(branchId);
+
+  });
+
+  return stock ? Number(stock.quantity) || 0 : 0;
+
+}
+
+
+// =========================================
+// ADD A PRODUCT ROW
+// =========================================
+
+function addSalesProductRow() {
+
+  if (!salesFormData) return;
+
+  const rowsContainer = document.getElementById(
+    "spSaleProductRows"
+  );
+
+  if (!rowsContainer) return;
+
+  const row = document.createElement("tr");
+
+
+  // PRODUCT
+
+  const productCell = document.createElement("td");
+  const productSelect = document.createElement("select");
+
+  productSelect.className = "sp-sale-product-select";
+  productSelect.required = true;
+
+  productSelect.appendChild(
+    new Option("Select product", "")
+  );
+
+  (salesFormData.products || []).forEach(function(product) {
+
+    const option = new Option(
+      product.productName + " (" + product.sku + ")",
+      product.productId
+    );
+
+    productSelect.appendChild(option);
+
+  });
+
+  productCell.appendChild(productSelect);
+
+
+  // AVAILABLE STOCK
+
+  const stockCell = document.createElement("td");
+  const stockDisplay = document.createElement("span");
+
+  stockDisplay.className = "sp-sale-product-stock";
+  stockDisplay.textContent = "—";
+
+  stockCell.appendChild(stockDisplay);
+
+
+  // SELLING PRICE
+
+  const priceCell = document.createElement("td");
+  const priceDisplay = document.createElement("span");
+
+  priceDisplay.className = "sp-sale-product-price";
+  priceDisplay.textContent = "₦0.00";
+
+  priceCell.appendChild(priceDisplay);
+
+
+  // QUANTITY
+
+  const quantityCell = document.createElement("td");
+  const quantityInput = document.createElement("input");
+
+  quantityInput.type = "number";
+  quantityInput.min = "1";
+  quantityInput.step = "1";
+  quantityInput.value = "1";
+  quantityInput.className = "sp-sale-product-quantity";
+  quantityInput.required = true;
+
+  quantityCell.appendChild(quantityInput);
+
+
+  // PRODUCT DISCOUNT
+
+  const discountCell = document.createElement("td");
+  const discountInput = document.createElement("input");
+
+  discountInput.type = "number";
+  discountInput.min = "0";
+  discountInput.step = "0.01";
+  discountInput.value = "0";
+  discountInput.className = "sp-sale-product-discount";
+
+  discountCell.appendChild(discountInput);
+
+
+  // LINE TOTAL
+
+  const totalCell = document.createElement("td");
+  const totalDisplay = document.createElement("span");
+
+  totalDisplay.className = "sp-sale-product-total";
+  totalDisplay.textContent = "₦0.00";
+
+  totalCell.appendChild(totalDisplay);
+
+
+  // REMOVE BUTTON
+
+  const actionCell = document.createElement("td");
+  const removeButton = document.createElement("button");
+
+  removeButton.type = "button";
+  removeButton.className = "sp-sale-remove-product";
+  removeButton.textContent = "Remove";
+
+  actionCell.appendChild(removeButton);
+
+
+  // ADD CELLS TO ROW
+
+  row.appendChild(productCell);
+  row.appendChild(stockCell);
+  row.appendChild(priceCell);
+  row.appendChild(quantityCell);
+  row.appendChild(discountCell);
+  row.appendChild(totalCell);
+  row.appendChild(actionCell);
+
+  rowsContainer.appendChild(row);
+
+
+  // PRODUCT SELECTION EVENT
+
+  productSelect.addEventListener("change", function() {
+
+    const product = (salesFormData.products || []).find(function(item) {
+
+      return String(item.productId) === String(productSelect.value);
+
+    });
+
+    if (!product) {
+
+      stockDisplay.textContent = "—";
+      priceDisplay.textContent = "₦0.00";
+      totalDisplay.textContent = "₦0.00";
+
+      calculateSalesFormTotals();
+
+      return;
+
+    }
+
+    const branchId = document.getElementById(
+      "spSaleBranch"
+    ).value;
+
+    const availableStock = getSalesProductStock(
+      product,
+      branchId
+    );
+
+    stockDisplay.textContent = availableStock;
+
+    stockDisplay.className =
+      "sp-sale-product-stock " +
+      (availableStock > 0
+        ? "sp-sale-stock-ok"
+        : "sp-sale-stock-warning");
+
+    priceDisplay.textContent = formatSalesCurrency(
+      product.sellingPrice
+    );
+
+    quantityInput.max = availableStock;
+
+    updateSalesProductRow(row);
+
+  });
+
+
+  // QUANTITY EVENT
+
+  quantityInput.addEventListener("input", function() {
+
+    updateSalesProductRow(row);
+
+  });
+
+
+  // DISCOUNT EVENT
+
+  discountInput.addEventListener("input", function() {
+
+    updateSalesProductRow(row);
+
+  });
+
+
+  // REMOVE ROW EVENT
+
+  removeButton.addEventListener("click", function() {
+
+    row.remove();
+
+    calculateSalesFormTotals();
+
+  });
+
+
+  calculateSalesFormTotals();
+
+}
+
+
+// =========================================
+// UPDATE A PRODUCT ROW
+// =========================================
+
+function updateSalesProductRow(row) {
+
+  const productSelect = row.querySelector(
+    ".sp-sale-product-select"
+  );
+
+  const quantityInput = row.querySelector(
+    ".sp-sale-product-quantity"
+  );
+
+  const discountInput = row.querySelector(
+    ".sp-sale-product-discount"
+  );
+
+  const totalDisplay = row.querySelector(
+    ".sp-sale-product-total"
+  );
+
+  const stockDisplay = row.querySelector(
+    ".sp-sale-product-stock"
+  );
+
+  const product = (salesFormData.products || []).find(function(item) {
+
+    return String(item.productId) === String(productSelect.value);
+
+  });
+
+  if (!product) return;
+
+  const branchId = document.getElementById(
+    "spSaleBranch"
+  ).value;
+
+  const availableStock = getSalesProductStock(
+    product,
+    branchId
+  );
+
+  const quantity = Number(quantityInput.value) || 0;
+  const discount = Number(discountInput.value) || 0;
+  const price = Number(product.sellingPrice) || 0;
+
+  const lineSubtotal = price * quantity;
+
+  const lineTotal = Math.max(
+    0,
+    lineSubtotal - discount
+  );
+
+  totalDisplay.textContent = formatSalesCurrency(lineTotal);
+
+  stockDisplay.className =
+    "sp-sale-product-stock " +
+    (quantity > availableStock
+      ? "sp-sale-stock-warning"
+      : "sp-sale-stock-ok");
+
+  calculateSalesFormTotals();
+
+}
+
+
+// =========================================
+// CALCULATE TRANSACTION TOTALS
+// =========================================
+
+function calculateSalesFormTotals() {
+
+  let subtotal = 0;
+  let lineDiscount = 0;
+
+  document.querySelectorAll(
+    "#spSaleProductRows tr"
+  ).forEach(function(row) {
+
+    const productSelect = row.querySelector(
+      ".sp-sale-product-select"
+    );
+
+    const quantityInput = row.querySelector(
+      ".sp-sale-product-quantity"
+    );
+
+    const discountInput = row.querySelector(
+      ".sp-sale-product-discount"
+    );
+
+    if (!productSelect || !productSelect.value) return;
+
+    const product = (salesFormData.products || []).find(function(item) {
+
+      return String(item.productId) === String(productSelect.value);
+
+    });
+
+    if (!product) return;
+
+    const quantity = Number(quantityInput.value) || 0;
+    const discount = Number(discountInput.value) || 0;
+    const price = Number(product.sellingPrice) || 0;
+
+    subtotal += price * quantity;
+    lineDiscount += discount;
+
+  });
+
+
+  const overallDiscountInput = document.getElementById(
+    "spSaleOverallDiscount"
+  );
+
+  const overallDiscount = overallDiscountInput
+    ? Number(overallDiscountInput.value) || 0
+    : 0;
+
+  const total = Math.max(
+    0,
+    subtotal - lineDiscount - overallDiscount
+  );
+
+
+  const subtotalElement = document.getElementById(
+    "spSaleSubtotal"
+  );
+
+  const discountElement = document.getElementById(
+    "spSaleLineDiscount"
+  );
+
+  const totalElement = document.getElementById(
+    "spSaleTotal"
+  );
+
+  if (subtotalElement) {
+    subtotalElement.textContent = formatSalesCurrency(subtotal);
+  }
+
+  if (discountElement) {
+    discountElement.textContent = formatSalesCurrency(lineDiscount);
+  }
+
+  if (totalElement) {
+    totalElement.textContent = formatSalesCurrency(total);
+  }
+
+}
+
+// =========================================
+// INITIALIZE SALES FORM EVENTS
+// =========================================
+
+function initializeSalesFormEvents() {
+
+  const branchSelect = document.getElementById("spSaleBranch");
+  const addButton = document.getElementById("spAddSaleProduct");
+  const discountInput = document.getElementById("spSaleOverallDiscount");
+  const saleForm = document.getElementById("spNewSaleForm");
+
+
+  // BRANCH CHANGE
+
+  if (branchSelect) {
+
+    branchSelect.addEventListener("change", function() {
+
+      populateSalesRepresentatives(salesFormData);
+
+      // Refresh stock information for existing product rows.
+
+      document.querySelectorAll(
+        "#spSaleProductRows tr"
+      ).forEach(function(row) {
+
+        const productSelect = row.querySelector(
+          ".sp-sale-product-select"
+        );
+
+        if (productSelect && productSelect.value) {
+          updateSalesProductRow(row);
+        }
+
+      });
+
+    });
+
+  }
+
+
+  // ADD PRODUCT BUTTON
+
+  if (addButton) {
+
+    addButton.addEventListener("click", function() {
+
+      addSalesProductRow();
+
+    });
+
+  }
+
+
+  // OVERALL DISCOUNT
+
+  if (discountInput) {
+
+    discountInput.addEventListener("input", function() {
+
+      calculateSalesFormTotals();
+
+    });
+
+  }
+
+
+  // SALE FORM SUBMISSION
+
+  if (saleForm) {
+
+    saleForm.addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      submitSalesTransaction();
+
+    });
+
+  }
+
+
+  // RESET SALES FORM
+
+  const resetButton = document.getElementById(
+    "spResetSaleForm"
+  );
+
+  if (resetButton) {
+
+    resetButton.addEventListener("click", function() {
+
+      if (!saleForm) return;
+
+      saleForm.reset();
+
+      const rowsContainer = document.getElementById(
+        "spSaleProductRows"
+      );
+
+      if (rowsContainer) {
+        rowsContainer.innerHTML = "";
+      }
+
+      populateSalesBranches(salesFormData);
+      populateSalesCustomers(salesFormData);
+      populateSalesPaymentMethods(salesFormData);
+      populateSalesRepresentatives(salesFormData);
+
+      const dateInput = document.getElementById(
+        "spSaleDate"
+      );
+
+      if (dateInput) {
+
+        const today = new Date();
+
+        dateInput.value = new Date(
+          today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+      }
+
+      calculateSalesFormTotals();
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "The sales form has been cleared.",
+        "success"
+      );
+
+    });
+
+  }
+
+}
+
+
+// =========================================
+// SALES TRANSACTION SUBMISSION
+// =========================================
+
+function submitSalesTransaction() {
+
+  const sessionToken = getSalesSessionToken();
+
+  if (!sessionToken || !salesFormData) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Your session or sales form data is unavailable. Please reload the page.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  const branchId = document.getElementById(
+    "spSaleBranch"
+  ).value;
+
+  const salesRepId = document.getElementById(
+    "spSaleSalesRep"
+  ).value;
+
+  const customerId = document.getElementById(
+    "spSaleCustomer"
+  ).value;
+
+  const paymentMethod = document.getElementById(
+    "spSalePaymentMethod"
+  ).value;
+
+  const overallDiscount = Number(
+    document.getElementById("spSaleOverallDiscount").value
+  ) || 0;
+
+
+  if (!branchId || !salesRepId || !paymentMethod) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Please select a branch, sales representative and payment method.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  if (!Number.isFinite(overallDiscount) || overallDiscount < 0) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Please enter a valid transaction discount.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  const rows = Array.from(
+    document.querySelectorAll("#spSaleProductRows tr")
+  );
+
+
+  if (rows.length === 0) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Please add at least one product to this sale.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  const items = [];
+  const requestedQuantities = {};
+
+  let subtotal = 0;
+  let lineDiscountTotal = 0;
+
+
+  // VALIDATE EACH PRODUCT ROW
+
+  for (let i = 0; i < rows.length; i++) {
+
+    const row = rows[i];
+
+    const productSelect = row.querySelector(
+      ".sp-sale-product-select"
+    );
+
+    const quantityInput = row.querySelector(
+      ".sp-sale-product-quantity"
+    );
+
+    const discountInput = row.querySelector(
+      ".sp-sale-product-discount"
+    );
+
+    const productId = productSelect.value;
+
+    const quantity = Number(quantityInput.value);
+
+    const lineDiscount = Number(discountInput.value) || 0;
+
+
+    const product = (salesFormData.products || []).find(function(item) {
+
+      return String(item.productId) === String(productId);
+
+    });
+
+
+    if (!productId || !product) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Please select a valid product in every product row.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Product quantities must be positive whole numbers.",
+        "error"
+      );
+
+      quantityInput.focus();
+
+      return;
+    }
+
+
+    if (!Number.isFinite(lineDiscount) || lineDiscount < 0) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Please enter a valid discount for every product.",
+        "error"
+      );
+
+      discountInput.focus();
+
+      return;
+    }
+
+
+    const availableStock = getSalesProductStock(
+      product,
+      branchId
+    );
+
+    const price = Number(product.sellingPrice) || 0;
+
+
+    // TRACK TOTAL QUANTITY FOR EACH PRODUCT.
+
+    requestedQuantities[productId] =
+      (requestedQuantities[productId] || 0) + quantity;
+
+
+    const lineSubtotal = price * quantity;
+
+
+    if (lineDiscount > lineSubtotal) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "A product discount cannot exceed that product's subtotal.",
+        "error"
+      );
+
+      discountInput.focus();
+
+      return;
+    }
+
+
+    subtotal += lineSubtotal;
+
+    lineDiscountTotal += lineDiscount;
+
+
+    items.push({
+      productId: productId,
+      quantity: quantity,
+      lineDiscount: lineDiscount
+    });
+
+
+    // CHECK TOTAL QUANTITY ACROSS DUPLICATE PRODUCT ROWS.
+
+    if (requestedQuantities[productId] > availableStock) {
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        product.productName + " has only " +
+          availableStock + " unit(s) available.",
+        "error"
+      );
+
+      quantityInput.focus();
+
+      return;
+    }
+
+  }
+
+
+  // VALIDATE TOTAL DISCOUNT.
+
+  if (overallDiscount + lineDiscountTotal > subtotal) {
+
+    showSalesMessage(
+      "spCreateSaleMessage",
+      "Total discounts cannot exceed the sale subtotal.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  // PREPARE FORM DATA.
+
+  const formData = {
+    branchId: branchId,
+    salesRepId: salesRepId,
+    customerId: customerId,
+    paymentMethod: paymentMethod,
+    discount: overallDiscount,
+    items: items
+  };
+
+
+  // SUBMIT BUTTON.
+
+  const submitButton = document.getElementById(
+    "spSubmitSaleButton"
+  );
+
+  if (submitButton) {
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Recording Sale...";
+
+  }
+
+
+  showSalesMessage(
+    "spCreateSaleMessage",
+    "Recording transaction. Please wait...",
+    "info"
+  );
+
+
+  google.script.run
+
+    .withSuccessHandler(function(response) {
+
+      if (submitButton) {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Record Sale";
+
+      }
+
+
+      if (!response || !response.success) {
+
+        showSalesMessage(
+          "spCreateSaleMessage",
+          response && response.message
+            ? response.message
+            : "The sale could not be recorded.",
+          "error"
+        );
+
+        return;
+      }
+
+
+      const sale = response.sale || {};
+
+
+      const referenceElement = document.getElementById(
+        "spSaleReference"
+      );
+
+      if (referenceElement) {
+        referenceElement.textContent = sale.saleId || "";
+      }
+
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Sale recorded successfully. Receipt ID: " + sale.saleId,
+        "success"
+      );
+
+
+      const rowsContainer = document.getElementById(
+        "spSaleProductRows"
+      );
+
+      if (rowsContainer) {
+        rowsContainer.innerHTML = "";
+      }
+
+
+      const overallDiscountInput = document.getElementById(
+        "spSaleOverallDiscount"
+      );
+
+      if (overallDiscountInput) {
+        overallDiscountInput.value = "0";
+      }
+
+
+      calculateSalesFormTotals();
+
+
+      // REFRESH PRODUCT STOCK AND TRANSACTION HISTORY.
+
+      refreshSalesFormData();
+
+      loadSalesHistory();
+
+    })
+
+
+    .withFailureHandler(function(error) {
+
+      if (submitButton) {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Record Sale";
+
+      }
+
+      showSalesMessage(
+        "spCreateSaleMessage",
+        "Transaction failed: " +
+          (error && error.message ? error.message : error),
+        "error"
+      );
+
+    })
+
+
+    .createSale(sessionToken, formData);
+
+}
+
+
+// =========================================
+// REFRESH SALES FORM DATA
+// =========================================
+
+function refreshSalesFormData() {
+
+  google.script.run
+
+    .withSuccessHandler(function(response) {
+
+      if (!response || !response.success) return;
+
+      salesFormData = response;
+
+      populateSalesBranches(response);
+      populateSalesCustomers(response);
+      populateSalesPaymentMethods(response);
+      populateSalesRepresentatives(response);
+
+    })
+
+
+    .withFailureHandler(function(error) {
+
+      console.error(
+        "Sales form refresh failed:",
+        error
+      );
+
+    })
+
+
+    .getSalesFormData(getSalesSessionToken());
+
+}
+
+
+// =========================================
+// SALES HISTORY
+// =========================================
+
+function loadSalesHistory() {
+
+  const sessionToken = getSalesSessionToken();
+
+  if (!sessionToken) return;
+
+
+  const searchInput = document.getElementById(
+    "spSalesSearch"
+  );
+
+  const startDateInput = document.getElementById(
+    "spSalesStartDate"
+  );
+
+  const endDateInput = document.getElementById(
+    "spSalesEndDate"
+  );
+
+  const statusInput = document.getElementById(
+    "spSalesStatusFilter"
+  );
+
+  const branchInput = document.getElementById(
+    "spSalesBranchFilter"
+  );
+
+
+  const filters = {
+
+    search: searchInput ? searchInput.value : "",
+
+    dateFrom: startDateInput ? startDateInput.value : "",
+
+    dateTo: endDateInput ? endDateInput.value : "",
+
+    status: statusInput ? statusInput.value : "",
+
+    branchId: branchInput ? branchInput.value : ""
+
+  };
+
+
+  showSalesMessage(
+    "spSalesHistoryMessage",
+    "Loading sales transactions...",
+    "info"
+  );
+
+
+  google.script.run
+
+    .withSuccessHandler(function(response) {
+
+      if (!response || !response.success) {
+
+        showSalesMessage(
+          "spSalesHistoryMessage",
+          response && response.message
+            ? response.message
+            : "Unable to load sales history.",
+          "error"
+        );
+
+        return;
+      }
+
+
+      renderSalesHistory(response);
+
+      showSalesMessage(
+        "spSalesHistoryMessage",
+        "",
+        ""
+      );
+
+    })
+
+
+    .withFailureHandler(function(error) {
+
+      showSalesMessage(
+        "spSalesHistoryMessage",
+        "Unable to load sales history: " +
+          (error && error.message ? error.message : error),
+        "error"
+      );
+
+    })
+
+
+    .getSalesPageData(sessionToken, filters);
+
+}
+
+
+// =========================================
+// SAFELY ESCAPE VALUES BEFORE INSERTING INTO HTML
+// =========================================
+
+function escapeSalesHtml(value) {
+
+  return String(value == null ? "" : value)
+
+    .replace(/&/g, "&amp;")
+
+    .replace(/</g, "&lt;")
+
+    .replace(/>/g, "&gt;")
+
+    .replace(/"/g, "&quot;")
+
+    .replace(/'/g, "&#039;");
+
+}
+
+
+// =========================================
+// FORMAT SALES HISTORY DATES
+// =========================================
+
+function formatSalesDate(value) {
+
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (isNaN(date.getTime())) {
+    return escapeSalesHtml(value);
+  }
+
+  return date.toLocaleDateString("en-NG", {
+
+    day: "2-digit",
+
+    month: "short",
+
+    year: "numeric"
+
+  });
+
+}
+
+
+// =========================================
+// RENDER SALES HISTORY AND SUMMARY
+// =========================================
+
+function renderSalesHistory(response) {
+
+  const summary = response.summary || {};
+
+
+  const totalTransactions = document.getElementById(
+    "spSalesTotalTransactions"
+  );
+
+  const totalRevenue = document.getElementById(
+    "spSalesTotalRevenue"
+  );
+
+  const completedCount = document.getElementById(
+    "spSalesCompletedCount"
+  );
+
+  const cancelledCount = document.getElementById(
+    "spSalesCancelledCount"
+  );
+
+
+  if (totalTransactions) {
+
+    totalTransactions.textContent =
+      Number(summary.totalTransactions || 0).toLocaleString("en-NG");
+
+  }
+
+  if (totalRevenue) {
+
+    totalRevenue.textContent =
+      formatSalesCurrency(summary.totalRevenue);
+
+  }
+
+  if (completedCount) {
+
+    completedCount.textContent =
+      Number(summary.completedSales || 0).toLocaleString("en-NG");
+
+  }
+
+  if (cancelledCount) {
+
+    cancelledCount.textContent =
+      Number(summary.cancelledSales || 0).toLocaleString("en-NG");
+
+  }
+
+
+  const tableBody = document.getElementById(
+    "spSalesHistoryBody"
+  );
+
+  if (!tableBody) return;
+
+
+  const transactions = response.transactions || [];
+
+
+  if (!transactions.length) {
+
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="10" class="sp-sales-empty-state">
+          No sales transactions found for the selected filters.
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+
+  tableBody.innerHTML = transactions.map(function(sale) {
+
+    const statusClass =
+      String(sale.status).toLowerCase() === "completed"
+        ? "completed"
+        : "cancelled";
+
+
+    return `
+
+      <tr>
+
+        <td>
+          <strong>${escapeSalesHtml(sale.saleId)}</strong>
+        </td>
+
+        <td>
+          ${formatSalesDate(sale.saleDate)}
+        </td>
+
+        <td>
+          ${escapeSalesHtml(sale.branchName || "—")}
+        </td>
+
+        <td>
+          ${escapeSalesHtml(sale.salesRepName || "—")}
+        </td>
+
+        <td>
+          ${escapeSalesHtml(sale.customerName || "Walk-in Customer")}
+        </td>
+
+        <td>
+          ${escapeSalesHtml(sale.paymentMethod || "—")}
+        </td>
+
+        <td>
+          ${Number(sale.itemCount || 0)}
+        </td>
+
+        <td>
+          <strong>${formatSalesCurrency(sale.totalAmount)}</strong>
+        </td>
+
+        <td>
+
+          <span class="sp-sales-status ${statusClass}">
+            ${escapeSalesHtml(sale.status)}
+          </span>
+
+        </td>
+
+        <td>
+
+          <button
+            type="button"
+            class="sp-sales-view-btn"
+            data-sale-id="${escapeSalesHtml(sale.saleId)}">
+
+            View
+
+          </button>
+
+        </td>
+
+      </tr>
+
+    `;
+
+  }).join("");
+
+
+  // ATTACH VIEW BUTTON EVENTS.
+
+  tableBody.querySelectorAll(
+    ".sp-sales-view-btn"
+  ).forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+      openSalesDetails(button.dataset.saleId);
+
+    });
+
+  });
+
+}
+
+
+// =========================================
+// VIEW SALE DETAILS
+// =========================================
+
+function openSalesDetails(saleId) {
+
+  const modal = document.getElementById(
+    "spSaleDetailsModal"
+  );
+
+  const content = document.getElementById(
+    "spSaleDetailsContent"
+  );
+
+  const reference = document.getElementById(
+    "spSaleDetailsReference"
+  );
+
+
+  if (!modal || !content) return;
+
+
+  if (reference) {
+    reference.textContent = saleId;
+  }
+
+  content.innerHTML = "<p>Loading transaction details...</p>";
+
+  modal.classList.add("active");
+
+  modal.setAttribute("aria-hidden", "false");
+
+
+  google.script.run
+
+    .withSuccessHandler(function(response) {
+
+      if (!response || !response.success) {
+
+        content.textContent =
+          response && response.message
+            ? response.message
+            : "Unable to load transaction details.";
+
+        return;
+      }
+
+      renderSalesDetails(response);
+
+    })
+
+
+    .withFailureHandler(function(error) {
+
+      content.textContent =
+        "Unable to load details: " +
+          (error && error.message ? error.message : error);
+
+    })
+
+
+    .getSaleDetails(getSalesSessionToken(), saleId);
+
+}
+
+// =========================================
+// RENDER SALE DETAILS
+// =========================================
+
+function renderSalesDetails(response) {
+
+  const sale = response.transaction || {};
+  const details = response.details || [];
+
+  const content = document.getElementById(
+    "spSaleDetailsContent"
+  );
+
+  if (!content) return;
+
+
+  const itemRows = details.map(function(item) {
+
+    return `
+
+      <tr>
+
+        <td>
+          ${escapeSalesHtml(item.productName)}
+        </td>
+
+        <td>
+          ${Number(item.quantity || 0)}
+        </td>
+
+        <td>
+          ${formatSalesCurrency(item.unitPrice)}
+        </td>
+
+        <td>
+          ${formatSalesCurrency(item.lineDiscount)}
+        </td>
+
+        <td>
+          ${formatSalesCurrency(item.lineTotal)}
+        </td>
+
+      </tr>
+
+    `;
+
+  }).join("");
+
+
+  content.innerHTML = `
+
+    <div class="sp-sale-receipt">
+
+      <h3>PrimeMart</h3>
+
+      <p>StockPilot Sales Receipt</p>
+
+      <hr>
+
+      <p>
+        <strong>Sale ID:</strong>
+        ${escapeSalesHtml(sale.saleId)}
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        ${formatSalesDate(sale.saleDate)}
+      </p>
+
+      <p>
+        <strong>Branch:</strong>
+        ${escapeSalesHtml(sale.branchName)}
+      </p>
+
+      <p>
+        <strong>Sales Representative:</strong>
+        ${escapeSalesHtml(sale.salesRepName)}
+      </p>
+
+      <p>
+        <strong>Payment Method:</strong>
+        ${escapeSalesHtml(sale.paymentMethod)}
+      </p>
+
+      <p>
+        <strong>Status:</strong>
+        ${escapeSalesHtml(sale.status)}
+      </p>
+
+
+      <div class="sp-sales-table-wrapper">
+
+        <table class="sp-sales-history-table">
+
+          <thead>
+
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Discount</th>
+              <th>Line Total</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+            ${itemRows}
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <div class="sp-sales-calculation-area">
+
+        <div class="sp-sales-calculation-row">
+
+          <span>Subtotal</span>
+
+          <strong>
+            ${formatSalesCurrency(sale.subtotal)}
+          </strong>
+
+        </div>
+
+
+        <div class="sp-sales-calculation-row">
+
+          <span>Total Discount</span>
+
+          <strong>
+            ${formatSalesCurrency(sale.discount)}
+          </strong>
+
+        </div>
+
+
+        <div class="sp-sales-calculation-row sp-sales-total-row">
+
+          <span>Total Amount</span>
+
+          <strong>
+            ${formatSalesCurrency(sale.totalAmount)}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+// =========================================
+// CLOSE SALE DETAILS MODAL
+// =========================================
+
+function closeSalesDetails() {
+
+  const modal = document.getElementById(
+    "spSaleDetailsModal"
+  );
+
+  if (!modal) return;
+
+  modal.classList.remove("active");
+
+  modal.setAttribute("aria-hidden", "true");
+
+}
+
+
+// =========================================
+// PRINT SALE RECEIPT
+// =========================================
+
+function printSalesReceipt() {
+
+  const receipt = document.querySelector(
+    "#spSaleDetailsContent .sp-sale-receipt"
+  );
+
+
+  if (!receipt) {
+
+    alert("Please open a sale before printing its receipt.");
+
+    return;
+  }
+
+
+  const printWindow = window.open("", "_blank");
+
+
+  if (!printWindow) {
+
+    alert("Please allow pop-ups to print the receipt.");
+
+    return;
+  }
+
+
+  printWindow.document.write(`
+
+    <!DOCTYPE html>
+
+    <html>
+
+      <head>
+
+        <title>PrimeMart Sales Receipt</title>
+
+        <style>
+
+          body {
+            font-family: Arial, sans-serif;
+            color: #263b2e;
+            padding: 25px;
+          }
+
+          h3,
+          p {
+            margin: 6px 0;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+          }
+
+          th,
+          td {
+            border-bottom: 1px solid #ddd;
+            padding: 9px 6px;
+            text-align: left;
+            font-size: 12px;
+          }
+
+          .sp-sales-calculation-area {
+            margin-top: 20px;
+            max-width: 400px;
+            margin-left: auto;
+          }
+
+          .sp-sales-calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+          }
+
+          hr {
+            border: 0;
+            border-top: 1px solid #ddd;
+          }
+
+        </style>
+
+      </head>
+
+      <body>
+
+        ${receipt.innerHTML}
+
+      </body>
+
+    </html>
+
+  `);
+
+
+  printWindow.document.close();
+
+  printWindow.focus();
+
+  printWindow.print();
+
+}
+
+
+// =========================================
+// INITIALIZE SALES HISTORY EVENTS
+// =========================================
+
+function initializeSalesHistoryEvents() {
+
+  const search = document.getElementById(
+    "spSalesSearch"
+  );
+
+  const startDate = document.getElementById(
+    "spSalesStartDate"
+  );
+
+  const endDate = document.getElementById(
+    "spSalesEndDate"
+  );
+
+  const status = document.getElementById(
+    "spSalesStatusFilter"
+  );
+
+  const branch = document.getElementById(
+    "spSalesBranchFilter"
+  );
+
+  const refresh = document.getElementById(
+    "spRefreshSalesHistory"
+  );
+
+
+  // SEARCH EVENT
+
+  if (search) {
+
+    search.addEventListener("input", loadSalesHistory);
+
+  }
+
+
+  // FILTER EVENTS
+
+  [startDate, endDate, status, branch].forEach(function(element) {
+
+    if (element) {
+
+      element.addEventListener("change", loadSalesHistory);
+
+    }
+
+  });
+
+
+  // REFRESH BUTTON
+
+  if (refresh) {
+
+    refresh.addEventListener("click", loadSalesHistory);
+
+  }
+
+
+  // CLOSE DETAILS BUTTON
+
+  const closeButton = document.getElementById(
+    "spCloseSaleDetails"
+  );
+
+  if (closeButton) {
+
+    closeButton.addEventListener(
+      "click",
+      closeSalesDetails
+    );
+
+  }
+
+
+  // CLOSE DETAILS BACKDROP
+
+  const backdrop = document.getElementById(
+    "spCloseSaleDetailsBackdrop"
+  );
+
+  if (backdrop) {
+
+    backdrop.addEventListener(
+      "click",
+      closeSalesDetails
+    );
+
+  }
+
+
+  // PRINT RECEIPT BUTTON
+
+  const printButton = document.getElementById(
+    "spPrintSaleReceipt"
+  );
+
+  if (printButton) {
+
+    printButton.addEventListener(
+      "click",
+      printSalesReceipt
+    );
+
+  }
+
+}
+
+
+// =========================================
+// EXPOSE SALES PAGE INITIALIZATION
+// =========================================
+
+// This allows Dashboards.html to initialize the Sales page.
+
+window.initializeSalesPage = initializeSalesPage;
+
+
+})();
+</script>

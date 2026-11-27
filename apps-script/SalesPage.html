@@ -1,0 +1,1397 @@
+
+<style>
+/* =====================================================
+   STOCKPILOT - SALES PAGE
+   Premium Dark Green Theme
+===================================================== */
+
+#spSalesPage,
+#spSalesPage * {
+  box-sizing: border-box;
+}
+
+#spSalesPage {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding: 28px;
+  background: #050d09;
+  color: #edf8ef;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+#spSalesPage .sp-sales-welcome {
+  margin-bottom: 28px;
+}
+
+#spSalesPage .sp-sales-welcome h2 {
+  margin: 0 0 8px;
+  color: #edf8ef;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+#spSalesPage .sp-sales-welcome p {
+  margin: 0;
+  color: #91a99a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   SUMMARY CARDS
+===================================================== */
+
+#spSalesPage .sp-sales-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+#spSalesPage .sp-sales-summary-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 125px;
+  padding: 22px;
+  background: linear-gradient(145deg, #0d2115, #09160f);
+  border: 1px solid #1b3826;
+  border-radius: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+#spSalesPage .sp-sales-summary-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #36d477;
+}
+
+#spSalesPage .sp-sales-summary-label {
+  display: block;
+  margin-bottom: 13px;
+  color: #91a99a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#spSalesPage .sp-sales-summary-value {
+  display: block;
+  color: #edf8ef;
+  font-size: 25px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#spSalesPage .sp-sales-summary-note {
+  display: block;
+  margin-top: 9px;
+  color: #6f947c;
+  font-size: 12px;
+}
+
+/* =====================================================
+   GENERAL PANELS
+===================================================== */
+
+#spSalesPage .sp-sales-panel {
+  width: 100%;
+  margin-bottom: 25px;
+  padding: 25px;
+  background: linear-gradient(145deg, #0b1911, #08140d);
+  border: 1px solid #1b3826;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.17);
+}
+
+#spSalesPage .sp-sales-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #1b3826;
+}
+
+#spSalesPage .sp-sales-panel-header h3 {
+  margin: 0;
+  color: #edf8ef;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+#spSalesPage .sp-sales-panel-header p {
+  margin: 7px 0 0;
+  color: #91a99a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#spSalesPage .sp-sales-status-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid #27663e;
+  border-radius: 20px;
+  background: rgba(54, 212, 119, 0.09);
+  color: #8af0ad;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   FORM SECTIONS
+===================================================== */
+
+#spSalesPage .sp-sales-form-section {
+  margin-bottom: 26px;
+}
+
+#spSalesPage .sp-sales-section-heading {
+  margin: 0 0 17px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #1b3826;
+  color: #c7e8d0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#spSalesPage .sp-sales-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+}
+
+#spSalesPage .sp-sales-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+#spSalesPage .sp-sales-field label {
+  color: #b9cdbf;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#spSalesPage .sp-sales-field input,
+#spSalesPage .sp-sales-field select,
+#spSalesPage .sp-sales-field textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  outline: none;
+  border: 1px solid #294b35;
+  border-radius: 8px;
+  background: #07120c;
+  color: #edf8ef;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#spSalesPage .sp-sales-field input:focus,
+#spSalesPage .sp-sales-field select:focus,
+#spSalesPage .sp-sales-field textarea:focus {
+  border-color: #36d477;
+  box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.10);
+}
+
+#spSalesPage .sp-sales-field input:disabled,
+#spSalesPage .sp-sales-field select:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #0d1c13;
+}
+
+#spSalesPage .sp-sales-field input::placeholder {
+  color: #668071;
+}
+
+#spSalesPage .sp-sales-field select option {
+  background: #0b1911;
+  color: #edf8ef;
+}
+
+/* =====================================================
+   PRODUCT ENTRY
+===================================================== */
+
+#spSalesPage .sp-sales-products-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+#spSalesPage .sp-sales-products-heading h4 {
+  margin: 0;
+  color: #c7e8d0;
+  font-size: 15px;
+}
+
+#spSalesPage .sp-sales-add-product-btn {
+  min-height: 39px;
+  padding: 9px 15px;
+  border: 1px solid #287c47;
+  border-radius: 8px;
+  background: rgba(54, 212, 119, 0.12);
+  color: #8af0ad;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#spSalesPage .sp-sales-add-product-btn:hover {
+  background: #36d477;
+  color: #052b14;
+}
+
+#spSalesPage .sp-sales-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #1b3826;
+  border-radius: 9px;
+}
+
+#spSalesPage .sp-sales-product-table,
+#spSalesPage .sp-sales-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+#spSalesPage .sp-sales-product-table {
+  min-width: 850px;
+}
+
+#spSalesPage .sp-sales-product-table thead,
+#spSalesPage .sp-sales-history-table thead {
+  background: #10291a;
+}
+
+#spSalesPage .sp-sales-product-table th,
+#spSalesPage .sp-sales-history-table th {
+  padding: 15px 13px;
+  color: #a8dcb8;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #294b35;
+}
+
+#spSalesPage .sp-sales-product-table td,
+#spSalesPage .sp-sales-history-table td {
+  padding: 13px;
+  color: #d5e8da;
+  font-size: 13px;
+  border-bottom: 1px solid #192f21;
+  vertical-align: middle;
+}
+
+#spSalesPage .sp-sales-product-table tbody tr:last-child td,
+#spSalesPage .sp-sales-history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#spSalesPage .sp-sales-product-table tbody tr:hover,
+#spSalesPage .sp-sales-history-table tbody tr:hover {
+  background: #a8edbd;
+}
+
+#spSalesPage .sp-sales-product-table tbody tr:hover td,
+#spSalesPage .sp-sales-history-table tbody tr:hover td {
+  color: #073b1d;
+}
+
+#spSalesPage .sp-sales-product-table select,
+#spSalesPage .sp-sales-product-table input {
+  width: 100%;
+  min-width: 90px;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid #294b35;
+  border-radius: 6px;
+  outline: none;
+  background: #07120c;
+  color: #edf8ef;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sales-product-table select:focus,
+#spSalesPage .sp-sales-product-table input:focus {
+  border-color: #36d477;
+}
+
+#spSalesPage .sp-sales-product-select {
+  min-width: 200px !important;
+}
+
+#spSalesPage .sp-sale-product-stock,
+#spSalesPage .sp-sale-product-price,
+#spSalesPage .sp-sale-product-total {
+  display: inline-block;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+#spSalesPage .sp-sale-stock-ok {
+  color: #68e69a;
+}
+
+#spSalesPage .sp-sale-stock-warning {
+  color: #ff9b83;
+}
+
+#spSalesPage .sp-sales-product-table tbody tr:hover .sp-sale-stock-ok,
+#spSalesPage .sp-sales-product-table tbody tr:hover .sp-sale-stock-warning {
+  color: #073b1d;
+}
+
+#spSalesPage .sp-sale-remove-product {
+  padding: 8px 11px;
+  border: 1px solid #8a3d35;
+  border-radius: 6px;
+  background: rgba(226, 76, 62, 0.10);
+  color: #ff9b91;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#spSalesPage .sp-sale-remove-product:hover {
+  background: #d94d42;
+  color: #fff;
+}
+
+#spSalesPage .sp-sales-stock-note {
+  margin: 12px 0 0;
+  color: #819b8a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   MESSAGES
+===================================================== */
+
+#spSalesPage .sp-sales-message {
+  display: block;
+  min-height: 0;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#spSalesPage .sp-sales-message:empty {
+  display: none;
+}
+
+#spSalesPage .sp-sales-message.info {
+  padding: 10px 13px;
+  border: 1px solid #315a7b;
+  border-radius: 7px;
+  background: rgba(52, 133, 191, 0.10);
+  color: #9bd5ff;
+}
+
+#spSalesPage .sp-sales-message.success {
+  padding: 10px 13px;
+  border: 1px solid #287c47;
+  border-radius: 7px;
+  background: rgba(54, 212, 119, 0.09);
+  color: #8af0ad;
+}
+
+#spSalesPage .sp-sales-message.error {
+  padding: 10px 13px;
+  border: 1px solid #87413b;
+  border-radius: 7px;
+  background: rgba(217, 77, 66, 0.10);
+  color: #ffaaa2;
+}
+
+/* =====================================================
+   SALES CALCULATION AREA
+===================================================== */
+
+#spSalesPage .sp-sales-calculation-area {
+  width: 100%;
+  max-width: 440px;
+  margin: 22px 0 0 auto;
+  padding: 17px 19px;
+  border: 1px solid #254632;
+  border-radius: 10px;
+  background: #07140c;
+}
+
+#spSalesPage .sp-sales-calculation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 0;
+  color: #9eb5a5;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sales-calculation-row strong {
+  color: #edf8ef;
+  font-size: 14px;
+  text-align: right;
+}
+
+#spSalesPage .sp-sales-extra-discount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  color: #9eb5a5;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sales-extra-discount input {
+  width: 145px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #294b35;
+  border-radius: 7px;
+  outline: none;
+  background: #0b1b11;
+  color: #edf8ef;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sales-extra-discount input:focus {
+  border-color: #36d477;
+}
+
+#spSalesPage .sp-sales-total-row {
+  margin-top: 9px;
+  padding-top: 17px;
+  border-top: 1px solid #294b35;
+}
+
+#spSalesPage .sp-sales-total-row span {
+  color: #8af0ad;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#spSalesPage .sp-sales-total-row strong {
+  color: #8af0ad;
+  font-size: 21px;
+}
+
+/* =====================================================
+   FORM FOOTER AND BUTTONS
+===================================================== */
+
+#spSalesPage .sp-sales-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #1b3826;
+}
+
+#spSalesPage .sp-sales-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+#spSalesPage .sp-sales-reset-btn,
+#spSalesPage .sp-sales-submit-btn,
+#spSalesPage .sp-sales-print-btn {
+  min-height: 43px;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#spSalesPage .sp-sales-reset-btn {
+  border: 1px solid #385543;
+  background: #102117;
+  color: #c3d7c9;
+}
+
+#spSalesPage .sp-sales-reset-btn:hover {
+  background: #1a3524;
+}
+
+#spSalesPage .sp-sales-submit-btn {
+  border: 1px solid #36d477;
+  background: #36d477;
+  color: #052b14;
+}
+
+#spSalesPage .sp-sales-submit-btn:hover {
+  background: #68e69a;
+}
+
+#spSalesPage .sp-sales-submit-btn:disabled,
+#spSalesPage .sp-sales-reset-btn:disabled,
+#spSalesPage .sp-sales-print-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   SALES HISTORY
+===================================================== */
+
+#spSalesPage .sp-sales-history-panel {
+  margin-top: 26px;
+}
+
+#spSalesPage .sp-sales-history-filters {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(130px, 1fr));
+  gap: 13px;
+  margin-bottom: 20px;
+  align-items: end;
+}
+
+#spSalesPage .sp-sales-history-filters .sp-sales-field {
+  gap: 8px;
+}
+
+#spSalesPage .sp-sales-history-filters input,
+#spSalesPage .sp-sales-history-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 11px;
+  border: 1px solid #294b35;
+  border-radius: 7px;
+  outline: none;
+  background: #07120c;
+  color: #edf8ef;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sales-history-filters input:focus,
+#spSalesPage .sp-sales-history-filters select:focus {
+  border-color: #36d477;
+}
+
+#spSalesPage .sp-sales-history-filters input::placeholder {
+  color: #718b7a;
+}
+
+#spSalesPage .sp-sales-refresh-btn {
+  min-height: 43px;
+  padding: 10px 15px;
+  border: 1px solid #287c47;
+  border-radius: 8px;
+  background: rgba(54, 212, 119, 0.10);
+  color: #8af0ad;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#spSalesPage .sp-sales-refresh-btn:hover {
+  background: #36d477;
+  color: #052b14;
+}
+
+#spSalesPage .sp-sales-history-table {
+  min-width: 1050px;
+}
+
+#spSalesPage .sp-sales-history-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+#spSalesPage .sp-sales-history-table td strong {
+  color: #edf8ef;
+}
+
+#spSalesPage .sp-sales-history-table tbody tr:hover td strong {
+  color: #073b1d;
+}
+
+#spSalesPage .sp-sales-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+#spSalesPage .sp-sales-status.completed {
+  border: 1px solid #287c47;
+  background: rgba(54, 212, 119, 0.12);
+  color: #8af0ad;
+}
+
+#spSalesPage .sp-sales-status.cancelled {
+  border: 1px solid #87413b;
+  background: rgba(217, 77, 66, 0.12);
+  color: #ffaaa2;
+}
+
+#spSalesPage .sp-sales-history-table tbody tr:hover .sp-sales-status.completed,
+#spSalesPage .sp-sales-history-table tbody tr:hover .sp-sales-status.cancelled {
+  color: #073b1d;
+  border-color: #073b1d;
+  background: transparent;
+}
+
+#spSalesPage .sp-sales-view-btn {
+  padding: 7px 13px;
+  border: 1px solid #287c47;
+  border-radius: 6px;
+  background: rgba(54, 212, 119, 0.10);
+  color: #8af0ad;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#spSalesPage .sp-sales-view-btn:hover {
+  background: #36d477;
+  color: #052b14;
+}
+
+#spSalesPage .sp-sales-history-table tbody tr:hover .sp-sales-view-btn {
+  border-color: #073b1d;
+  color: #073b1d;
+  background: transparent;
+}
+
+#spSalesPage .sp-sales-empty-state {
+  padding: 35px 20px !important;
+  color: #91a99a !important;
+  text-align: center;
+  font-size: 13px !important;
+}
+
+/* =====================================================
+   SALE DETAILS MODAL
+===================================================== */
+
+#spSalesPage .sp-sales-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+#spSalesPage .sp-sales-modal.active {
+  display: flex;
+}
+
+#spSalesPage .sp-sales-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+#spSalesPage .sp-sales-modal-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow: hidden;
+  border: 1px solid #31563b;
+  border-radius: 14px;
+  background: #09160f;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
+}
+
+#spSalesPage .sp-sales-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #1b3826;
+  background: #0d2115;
+}
+
+#spSalesPage .sp-sales-modal-header h3 {
+  margin: 0;
+  color: #edf8ef;
+  font-size: 18px;
+}
+
+#spSalesPage .sp-sales-modal-header p {
+  margin: 6px 0 0;
+  color: #91a99a;
+  font-size: 12px;
+}
+
+#spSalesPage .sp-sales-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #385543;
+  border-radius: 8px;
+  background: #102117;
+  color: #c3d7c9;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#spSalesPage .sp-sales-modal-close:hover {
+  border-color: #d94d42;
+  color: #ffaaa2;
+}
+
+#spSalesPage .sp-sales-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  color: #d5e8da;
+}
+
+#spSalesPage .sp-sales-modal-body p {
+  line-height: 1.6;
+}
+
+#spSalesPage .sp-sales-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 17px 24px;
+  border-top: 1px solid #1b3826;
+  background: #0b1911;
+}
+
+#spSalesPage .sp-sales-print-btn {
+  border: 1px solid #36d477;
+  background: #36d477;
+  color: #052b14;
+}
+
+#spSalesPage .sp-sales-print-btn:hover {
+  background: #68e69a;
+}
+
+/* =====================================================
+   RECEIPT DETAILS
+===================================================== */
+
+#spSalesPage .sp-sale-receipt {
+  padding: 15px 5px;
+  color: #d5e8da;
+}
+
+#spSalesPage .sp-sale-receipt h3 {
+  margin: 0 0 6px;
+  color: #8af0ad;
+  font-size: 23px;
+  text-align: center;
+}
+
+#spSalesPage .sp-sale-receipt > p:nth-child(2) {
+  margin: 0 0 22px;
+  color: #91a99a;
+  text-align: center;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sale-receipt hr {
+  margin: 18px 0;
+  border: none;
+  border-top: 1px solid #294b35;
+}
+
+#spSalesPage .sp-sale-receipt > p {
+  margin: 9px 0;
+  font-size: 13px;
+}
+
+#spSalesPage .sp-sale-receipt > p strong {
+  color: #a8dcb8;
+}
+
+#spSalesPage .sp-sale-receipt .sp-sales-table-wrapper {
+  margin-top: 22px;
+}
+
+#spSalesPage .sp-sale-receipt .sp-sales-history-table {
+  min-width: 600px;
+}
+
+#spSalesPage .sp-sale-receipt .sp-sales-calculation-area {
+  margin-top: 22px;
+}
+
+/* =====================================================
+   SCROLLBARS
+===================================================== */
+
+#spSalesPage .sp-sales-table-wrapper::-webkit-scrollbar,
+#spSalesPage .sp-sales-modal-body::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+#spSalesPage .sp-sales-table-wrapper::-webkit-scrollbar-track,
+#spSalesPage .sp-sales-modal-body::-webkit-scrollbar-track {
+  background: #07120c;
+}
+
+#spSalesPage .sp-sales-table-wrapper::-webkit-scrollbar-thumb,
+#spSalesPage .sp-sales-modal-body::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #31563b;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1100px) {
+  #spSalesPage .sp-sales-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #spSalesPage .sp-sales-history-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #spSalesPage {
+    padding: 18px;
+  }
+
+  #spSalesPage .sp-sales-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #spSalesPage .sp-sales-panel {
+    padding: 19px;
+  }
+
+  #spSalesPage .sp-sales-history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #spSalesPage {
+    padding: 13px;
+  }
+
+  #spSalesPage .sp-sales-welcome h2 {
+    font-size: 23px;
+  }
+
+  #spSalesPage .sp-sales-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  #spSalesPage .sp-sales-summary-card {
+    min-height: 105px;
+    padding: 18px;
+  }
+
+  #spSalesPage .sp-sales-summary-value {
+    font-size: 22px;
+  }
+
+  #spSalesPage .sp-sales-form-grid,
+  #spSalesPage .sp-sales-history-filters {
+    grid-template-columns: 1fr;
+  }
+
+  #spSalesPage .sp-sales-panel {
+    padding: 15px;
+  }
+
+  #spSalesPage .sp-sales-panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #spSalesPage .sp-sales-products-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #spSalesPage .sp-sales-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #spSalesPage .sp-sales-form-actions {
+    width: 100%;
+  }
+
+  #spSalesPage .sp-sales-form-actions button {
+    flex: 1;
+  }
+
+  #spSalesPage .sp-sales-calculation-area {
+    max-width: 100%;
+  }
+
+  #spSalesPage .sp-sales-modal {
+    padding: 10px;
+  }
+
+  #spSalesPage .sp-sales-modal-content {
+    max-height: 95vh;
+  }
+
+  #spSalesPage .sp-sales-modal-header,
+  #spSalesPage .sp-sales-modal-body,
+  #spSalesPage .sp-sales-modal-footer {
+    padding: 15px;
+  }
+}
+</style>
+
+<!-- =====================================================
+     SALES PAGE
+===================================================== -->
+
+<section id="spSalesPage" class="sp-sales-page">
+
+  <!-- PAGE INTRODUCTION -->
+
+  <div class="sp-sales-welcome">
+    <h2>Sales Management</h2>
+    <p>Record sales transactions, monitor revenue, and manage your sales history.</p>
+  </div>
+
+
+  <!-- SALES SUMMARY -->
+
+  <div class="sp-sales-summary">
+
+    <div class="sp-sales-summary-card">
+      <span class="sp-sales-summary-label">Total Transactions</span>
+      <span class="sp-sales-summary-value" id="spSalesTotalTransactions">0</span>
+      <span class="sp-sales-summary-note">Sales transactions recorded</span>
+    </div>
+
+    <div class="sp-sales-summary-card">
+      <span class="sp-sales-summary-label">Total Revenue</span>
+      <span class="sp-sales-summary-value" id="spSalesTotalRevenue">₦0.00</span>
+      <span class="sp-sales-summary-note">Total recorded sales value</span>
+    </div>
+
+    <div class="sp-sales-summary-card">
+      <span class="sp-sales-summary-label">Completed Sales</span>
+      <span class="sp-sales-summary-value" id="spSalesCompletedCount">0</span>
+      <span class="sp-sales-summary-note">Successfully completed transactions</span>
+    </div>
+
+    <div class="sp-sales-summary-card">
+      <span class="sp-sales-summary-label">Cancelled Sales</span>
+      <span class="sp-sales-summary-value" id="spSalesCancelledCount">0</span>
+      <span class="sp-sales-summary-note">Cancelled transactions</span>
+    </div>
+
+  </div>
+
+
+  <!-- NEW SALES TRANSACTION -->
+
+  <div class="sp-sales-panel sp-new-sale-panel">
+
+    <div class="sp-sales-panel-header">
+      <div>
+        <h3>Record New Sale</h3>
+        <p>Enter the transaction information and add the products being sold.</p>
+      </div>
+
+      <span class="sp-sales-status-label">New Transaction</span>
+    </div>
+
+
+    <form id="spNewSaleForm">
+
+      <!-- TRANSACTION INFORMATION -->
+
+      <div class="sp-sales-form-section">
+
+        <h4 class="sp-sales-section-heading">Transaction Information</h4>
+
+        <div class="sp-sales-form-grid">
+
+          <div class="sp-sales-field">
+            <label for="spSaleDate">Sale Date</label>
+            <input type="date" id="spSaleDate" required>
+          </div>
+
+          <div class="sp-sales-field">
+            <label for="spSaleBranch">Branch</label>
+            <select id="spSaleBranch" required>
+              <option value="">Select branch</option>
+            </select>
+          </div>
+
+          <div class="sp-sales-field">
+            <label for="spSaleSalesRep">Sales Representative</label>
+            <select id="spSaleSalesRep" required>
+              <option value="">Select sales representative</option>
+            </select>
+          </div>
+
+          <div class="sp-sales-field">
+            <label for="spSaleCustomer">Customer</label>
+            <select id="spSaleCustomer">
+              <option value="">Walk-in Customer</option>
+            </select>
+          </div>
+
+          <div class="sp-sales-field">
+            <label for="spSalePaymentMethod">Payment Method</label>
+            <select id="spSalePaymentMethod" required>
+              <option value="">Select payment method</option>
+            </select>
+          </div>
+
+          <div class="sp-sales-field">
+            <label>Receipt Reference</label>
+            <input
+              type="text"
+              id="spSaleReference"
+              placeholder="Generated after recording sale"
+              readonly
+            >
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- PRODUCTS -->
+
+      <div class="sp-sales-form-section">
+
+        <div class="sp-sales-products-heading">
+          <h4>Products</h4>
+
+          <button
+            type="button"
+            class="sp-sales-add-product-btn"
+            id="spAddSaleProduct"
+          >
+            + Add Product
+          </button>
+        </div>
+
+
+        <div class="sp-sales-table-wrapper">
+
+          <table class="sp-sales-product-table">
+
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Available Stock</th>
+                <th>Selling Price</th>
+                <th>Quantity</th>
+                <th>Discount (₦)</th>
+                <th>Line Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="spSaleProductRows">
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <p class="sp-sales-stock-note">
+          Select a branch and product to view available stock. Product quantities must be whole numbers.
+        </p>
+
+        <div id="spSaleProductMessage" class="sp-sales-message"></div>
+
+      </div>
+
+
+      <!-- TRANSACTION CALCULATIONS -->
+
+      <div class="sp-sales-form-section">
+
+        <h4 class="sp-sales-section-heading">Transaction Summary</h4>
+
+        <div class="sp-sales-calculation-area">
+
+          <div class="sp-sales-calculation-row">
+            <span>Subtotal</span>
+            <strong id="spSaleSubtotal">₦0.00</strong>
+          </div>
+
+          <div class="sp-sales-calculation-row">
+            <span>Product Discounts</span>
+            <strong id="spSaleLineDiscount">₦0.00</strong>
+          </div>
+
+          <div class="sp-sales-extra-discount">
+            <label for="spSaleOverallDiscount">Additional Discount (₦)</label>
+            <input
+              type="number"
+              id="spSaleOverallDiscount"
+              min="0"
+              step="0.01"
+              value="0"
+            >
+          </div>
+
+          <div class="sp-sales-calculation-row sp-sales-total-row">
+            <span>Total Amount</span>
+            <strong id="spSaleTotal">₦0.00</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- FORM MESSAGE -->
+
+      <div id="spCreateSaleMessage" class="sp-sales-message"></div>
+
+
+      <!-- FORM ACTIONS -->
+
+      <div class="sp-sales-form-footer">
+
+        <div>
+          <span class="sp-sales-stock-note">
+            Please review the transaction details before recording the sale.
+          </span>
+        </div>
+
+        <div class="sp-sales-form-actions">
+
+          <button
+            type="button"
+            class="sp-sales-reset-btn"
+            id="spResetSaleForm"
+          >
+            Reset Form
+          </button>
+
+          <button
+            type="submit"
+            class="sp-sales-submit-btn"
+            id="spSubmitSaleButton"
+          >
+            Record Sale
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+
+  <!-- SALES TRANSACTION HISTORY -->
+
+  <div class="sp-sales-panel sp-sales-history-panel">
+
+    <div class="sp-sales-panel-header">
+      <div>
+        <h3>Sales Transaction History</h3>
+        <p>Review, search, and inspect previously recorded sales transactions.</p>
+      </div>
+
+      <button
+        type="button"
+        class="sp-sales-refresh-btn"
+        id="spRefreshSalesHistory"
+      >
+        Refresh History
+      </button>
+    </div>
+
+
+    <!-- HISTORY FILTERS -->
+
+    <div class="sp-sales-history-filters">
+
+      <div class="sp-sales-field">
+        <label for="spSalesSearch">Search Transactions</label>
+        <input
+          type="search"
+          id="spSalesSearch"
+          placeholder="Search receipt, customer, or sales rep..."
+        >
+      </div>
+
+      <div class="sp-sales-field">
+        <label for="spSalesStartDate">Start Date</label>
+        <input type="date" id="spSalesStartDate">
+      </div>
+
+      <div class="sp-sales-field">
+        <label for="spSalesEndDate">End Date</label>
+        <input type="date" id="spSalesEndDate">
+      </div>
+
+      <div class="sp-sales-field">
+        <label for="spSalesStatusFilter">Status</label>
+        <select id="spSalesStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="sp-sales-field" id="spSalesBranchFilterContainer">
+        <label for="spSalesBranchFilter">Branch</label>
+        <select id="spSalesBranchFilter">
+          <option value="">All Branches</option>
+        </select>
+      </div>
+
+    </div>
+
+
+    <!-- HISTORY TABLE -->
+
+    <div class="sp-sales-table-wrapper">
+
+      <table class="sp-sales-history-table">
+
+        <thead>
+          <tr>
+            <th>Receipt ID</th>
+            <th>Sale Date</th>
+            <th>Branch</th>
+            <th>Sales Representative</th>
+            <th>Customer</th>
+            <th>Payment Method</th>
+            <th>Items</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="spSalesHistoryBody">
+
+          <tr>
+            <td colspan="10" class="sp-sales-empty-state">
+              Sales transactions will appear here.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div id="spSalesHistoryMessage" class="sp-sales-message"></div>
+
+  </div>
+
+
+  <!-- SALE DETAILS MODAL -->
+
+  <div
+    class="sp-sales-modal"
+    id="spSaleDetailsModal"
+    aria-hidden="true"
+  >
+
+    <div
+      class="sp-sales-modal-backdrop"
+      id="spCloseSaleDetailsBackdrop"
+    ></div>
+
+
+    <div
+      class="sp-sales-modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="spSaleDetailsHeading"
+    >
+
+      <div class="sp-sales-modal-header">
+
+        <div>
+          <h3 id="spSaleDetailsHeading">Sale Details</h3>
+          <p>
+            Receipt Reference:
+            <strong id="spSaleDetailsReference">—</strong>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-sales-modal-close"
+          id="spCloseSaleDetails"
+          aria-label="Close sale details"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <div class="sp-sales-modal-body">
+
+        <div id="spSaleDetailsContent">
+          <p>Transaction details will appear here.</p>
+        </div>
+
+      </div>
+
+
+      <div class="sp-sales-modal-footer">
+
+        <button
+          type="button"
+          class="sp-sales-print-btn"
+          id="spPrintSaleReceipt"
+        >
+          Print Receipt
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

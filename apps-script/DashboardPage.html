@@ -1,0 +1,1011 @@
+
+<style>
+  /* =========================================
+     STOCKPILOT - DASHBOARD PAGE
+     Dashboard-specific styling
+  ========================================= */
+
+  #spDashboardPage {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    padding: 28px;
+    background: #050d09;
+    color: #edf8ef;
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+  }
+
+  #spDashboardPage *,
+  #spDashboardPage *::before,
+  #spDashboardPage *::after {
+    box-sizing: border-box;
+  }
+
+  #spDashboardPage .sp-hidden {
+    display: none !important;
+  }
+
+  /* ERROR MESSAGE */
+
+  #spDashboardPage .sp-error {
+    display: none;
+    margin-bottom: 20px;
+    padding: 15px 18px;
+    border: 1px solid rgba(255, 92, 92, 0.35);
+    border-radius: 10px;
+    background: rgba(125, 30, 30, 0.18);
+    color: #ffaaaa;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* WELCOME SECTION */
+
+  #spDashboardPage .sp-welcome {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 25px;
+    padding: 28px 30px;
+    border: 1px solid rgba(54, 212, 119, 0.16);
+    border-radius: 16px;
+    background:
+      radial-gradient(
+        circle at 90% 10%,
+        rgba(54, 212, 119, 0.13),
+        transparent 35%
+      ),
+      linear-gradient(135deg, #10251a, #09160f);
+  }
+
+  #spDashboardPage .sp-welcome h2 {
+    margin: 0 0 10px;
+    color: #f0fff3;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  #spDashboardPage .sp-welcome p {
+    max-width: 650px;
+    margin: 0;
+    color: #a8beae;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  #spDashboardPage .sp-branch-info {
+    margin-top: 16px;
+    color: #79e5a0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* FILTER PANEL */
+
+  #spDashboardPage .sp-filter-panel {
+    margin-bottom: 28px;
+    padding: 23px;
+    border: 1px solid #1c3827;
+    border-radius: 14px;
+    background: #0b1911;
+  }
+
+  #spDashboardPage .sp-filter-heading {
+    margin-bottom: 7px;
+    color: #effbf1;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  #spDashboardPage .sp-filter-description {
+    margin-bottom: 22px;
+    color: #91a99a;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  #spDashboardPage .sp-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 18px;
+  }
+
+  #spDashboardPage .sp-filter-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  #spDashboardPage .sp-filter-field label {
+    color: #c7d9cc;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  #spDashboardPage .sp-filter-field select,
+  #spDashboardPage .sp-filter-field input {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    border: 1px solid #294734;
+    border-radius: 8px;
+    outline: none;
+    background: #07120c;
+    color: #e8f6eb;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #spDashboardPage .sp-filter-field select:focus,
+  #spDashboardPage .sp-filter-field input:focus {
+    border-color: #36d477;
+    box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.12);
+  }
+
+  #spDashboardPage .sp-filter-field option {
+    background: #07120c;
+    color: #edf8ef;
+  }
+
+  #spDashboardPage .sp-date-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  #spDashboardPage .sp-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  #spDashboardPage .sp-filter-btn {
+    min-height: 42px;
+    padding: 10px 19px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+
+  #spDashboardPage .sp-filter-btn.reset {
+    border-color: #35513e;
+    background: #102319;
+    color: #c1d6c7;
+  }
+
+  #spDashboardPage .sp-filter-btn.reset:hover {
+    border-color: #6d987b;
+    background: #173322;
+  }
+
+  #spDashboardPage .sp-filter-btn.apply {
+    background: #28b967;
+    color: #04180b;
+  }
+
+  #spDashboardPage .sp-filter-btn.apply:hover {
+    background: #42dc80;
+    transform: translateY(-1px);
+  }
+
+  #spDashboardPage button:focus-visible {
+    outline: 2px solid #8af0ad;
+    outline-offset: 3px;
+  }
+
+  /* LOADING */
+
+  #spDashboardPage .sp-loading {
+    margin: 25px 0;
+    padding: 25px;
+    border: 1px solid #1c3827;
+    border-radius: 12px;
+    background: #0b1911;
+    color: #a8e9bd;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* SECTION HEADINGS */
+
+  #spDashboardPage .sp-section-heading {
+    margin: 30px 0 10px;
+    color: #edf8ef;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  #spDashboardPage .sp-section-description {
+    margin: 0 0 17px;
+    color: #91a99a;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* KPI CARDS */
+
+  #spDashboardPage .sp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-top: 17px;
+  }
+
+  #spDashboardPage .sp-metric-card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 140px;
+    padding: 22px;
+    border: 1px solid #1c3827;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #102319, #0a170f);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  #spDashboardPage .sp-metric-card:hover {
+    border-color: #34734b;
+    transform: translateY(-3px);
+  }
+
+  #spDashboardPage .sp-metric-card::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #36d477;
+    content: "";
+  }
+
+  #spDashboardPage .sp-metric-label {
+    margin-bottom: 13px;
+    color: #a8beae;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  #spDashboardPage .sp-metric-value {
+    overflow-wrap: anywhere;
+    color: #8af0ad;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  #spDashboardPage .sp-metric-note {
+    margin-top: 9px;
+    color: #819889;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* CHART GRID */
+
+  #spDashboardPage .sp-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  #spDashboardPage .sp-chart-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #1c3827;
+    border-radius: 13px;
+    background: #0b1911;
+    transition: border-color 0.2s ease;
+  }
+
+  #spDashboardPage .sp-chart-card:hover {
+    border-color: #315d3e;
+  }
+
+  #spDashboardPage .sp-chart-card.full {
+    grid-column: 1 / -1;
+  }
+
+  #spDashboardPage .sp-chart-title {
+    margin-bottom: 7px;
+    color: #edf8ef;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  #spDashboardPage .sp-chart-subtitle {
+    margin-bottom: 18px;
+    color: #91a99a;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  #spDashboardPage .sp-chart-container {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    min-width: 0;
+  }
+
+  #spDashboardPage .sp-chart-container.short {
+    height: 270px;
+  }
+
+  #spDashboardPage .sp-chart-container canvas {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    height: 100% !important;
+  }
+
+  /* INVENTORY VALUATION */
+
+  #spDashboardPage #spInventoryValue {
+    margin: 10px 0 12px;
+    font-size: 29px;
+  }
+
+  #spDashboardPage .sp-placeholder {
+    margin-top: 15px;
+    padding: 17px;
+    border: 1px solid #294734;
+    border-radius: 9px;
+    background: #102319;
+    color: #a8beae;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  /* LAST UPDATED */
+
+  #spDashboardPage .sp-status {
+    margin-top: 25px;
+    padding: 15px 17px;
+    border: 1px solid #1c3827;
+    border-radius: 9px;
+    background: #0b1911;
+    color: #91a99a;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* RESPONSIVE DESIGN */
+
+  @media (min-width: 1500px) {
+    #spDashboardPage {
+      padding: 32px;
+    }
+
+    #spDashboardPage .sp-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #spDashboardPage .sp-chart-container {
+      height: 370px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    #spDashboardPage .sp-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #spDashboardPage .sp-filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    #spDashboardPage {
+      padding: 17px;
+    }
+
+    #spDashboardPage .sp-welcome {
+      padding: 22px;
+    }
+
+    #spDashboardPage .sp-welcome h2 {
+      font-size: 22px;
+    }
+
+    #spDashboardPage .sp-filter-panel {
+      padding: 18px;
+    }
+
+    #spDashboardPage .sp-filter-grid,
+    #spDashboardPage .sp-date-range {
+      grid-template-columns: 1fr;
+    }
+
+    #spDashboardPage .sp-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    #spDashboardPage .sp-metric-card {
+      min-height: 125px;
+      padding: 17px;
+    }
+
+    #spDashboardPage .sp-metric-value {
+      font-size: 22px;
+    }
+
+    #spDashboardPage .sp-chart-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #spDashboardPage .sp-chart-card.full {
+      grid-column: auto;
+    }
+
+    #spDashboardPage .sp-chart-container {
+      height: 280px;
+    }
+
+    #spDashboardPage .sp-chart-container.short {
+      height: 250px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    #spDashboardPage {
+      padding: 12px;
+    }
+
+    #spDashboardPage .sp-metrics {
+      grid-template-columns: 1fr;
+    }
+
+    #spDashboardPage .sp-filter-actions {
+      flex-direction: column;
+    }
+
+    #spDashboardPage .sp-filter-btn {
+      width: 100%;
+    }
+
+    #spDashboardPage .sp-chart-card {
+      padding: 16px;
+    }
+  }
+</style>
+
+
+<div id="spDashboardPage">
+
+  <!-- ERROR MESSAGE -->
+  <div class="sp-error" id="spDashboardError"></div>
+
+
+  <!-- WELCOME -->
+  <section class="sp-welcome">
+
+    <h2 id="dashboardGreeting">
+      Welcome to StockPilot
+    </h2>
+
+    <p id="spWelcomeDescription">
+      Monitor your sales, inventory and business performance
+      from one place.
+    </p>
+
+    <div
+      class="sp-branch-info"
+      id="dashboardBranch">
+    </div>
+
+  </section>
+
+
+  <!-- DASHBOARD FILTERS -->
+  <section class="sp-filter-panel">
+
+    <div class="sp-filter-heading">
+      Dashboard Filters
+    </div>
+
+    <div class="sp-filter-description">
+      Select your preferred date range, branch and product category.
+      The selected filters will update the dashboard analytics.
+    </div>
+
+    <div class="sp-filter-grid">
+
+      <!-- DATE PRESET -->
+      <div class="sp-filter-field">
+
+        <label for="spDatePreset">
+          Date Range
+        </label>
+
+        <select id="spDatePreset">
+          <option value="ALL">All Time</option>
+          <option value="30">Last 30 Days</option>
+          <option value="90">Last 90 Days</option>
+          <option value="MONTH">This Month</option>
+          <option value="YEAR">This Year</option>
+          <option value="CUSTOM">Custom Date Range</option>
+        </select>
+
+      </div>
+
+
+      <!-- BRANCH FILTER -->
+      <div class="sp-filter-field sp-hidden" id="spBranchFilterField">
+
+        <label for="spBranchFilter">
+          Branch
+        </label>
+
+        <select id="spBranchFilter">
+          <option value="ALL">All Branches</option>
+        </select>
+
+      </div>
+
+
+      <!-- CATEGORY FILTER -->
+      <div class="sp-filter-field">
+
+        <label for="spCategoryFilter">
+          Product Category
+        </label>
+
+        <select id="spCategoryFilter">
+          <option value="ALL">All Categories</option>
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- CUSTOM DATE INPUTS -->
+    <div class="sp-date-range sp-hidden" id="spCustomDateRange">
+
+      <div class="sp-filter-field">
+
+        <label for="spDateFrom">
+          Start Date
+        </label>
+
+        <input type="date" id="spDateFrom">
+
+      </div>
+
+      <div class="sp-filter-field">
+
+        <label for="spDateTo">
+          End Date
+        </label>
+
+        <input type="date" id="spDateTo">
+
+      </div>
+
+    </div>
+
+
+    <!-- FILTER BUTTONS -->
+    <div class="sp-filter-actions">
+
+      <button
+        type="button"
+        class="sp-filter-btn reset"
+        id="spResetFilters">
+        Reset Filters
+      </button>
+
+      <button
+        type="button"
+        class="sp-filter-btn apply"
+        id="spApplyFilters">
+        Apply Filters
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- LOADING MESSAGE -->
+  <div class="sp-loading" id="spDashboardLoading">
+    Loading your dashboard analytics. Please wait...
+  </div>
+
+
+  <!-- KPI AND ANALYTICS SECTION -->
+  <section id="spAnalyticsContent" class="sp-hidden">
+
+    <!-- BUSINESS OVERVIEW -->
+    <div class="sp-section-heading">
+      Business Overview
+    </div>
+
+    <div class="sp-metrics">
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Completed Sales
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spTotalTransactions">
+          0
+        </div>
+
+        <div class="sp-metric-note">
+          Completed transactions
+        </div>
+
+      </div>
+
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Total Revenue
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spTotalRevenue">
+          ₦0
+        </div>
+
+        <div class="sp-metric-note">
+          Net completed sales revenue
+        </div>
+
+      </div>
+
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Average Transaction Value
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spAverageTransaction">
+          ₦0
+        </div>
+
+        <div class="sp-metric-note">
+          Revenue per completed sale
+        </div>
+
+      </div>
+
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Active Products
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spTotalProducts">
+          0
+        </div>
+
+        <div class="sp-metric-note">
+          Active products in catalogue
+        </div>
+
+      </div>
+
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Low Stock Products
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spLowStockProducts">
+          0
+        </div>
+
+        <div class="sp-metric-note">
+          At or below reorder level
+        </div>
+
+      </div>
+
+
+      <div class="sp-metric-card">
+
+        <div class="sp-metric-label">
+          Total Stock Units
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spTotalStockUnits">
+          0
+        </div>
+
+        <div class="sp-metric-note">
+          Units currently in stock
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- MONTHLY TRENDS -->
+    <div class="sp-section-heading">
+      Sales Performance Trends
+    </div>
+
+    <p class="sp-section-description">
+      Monthly revenue and completed transaction activity.
+    </p>
+
+    <div class="sp-chart-grid">
+
+      <div class="sp-chart-card full">
+
+        <div class="sp-chart-title">
+          Monthly Revenue Trend
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Revenue generated each month
+        </div>
+
+        <div class="sp-chart-container">
+          <canvas id="spRevenueChart"></canvas>
+        </div>
+
+      </div>
+
+
+      <div class="sp-chart-card">
+
+        <div class="sp-chart-title">
+          Monthly Transactions
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Number of completed sales per month
+        </div>
+
+        <div class="sp-chart-container short">
+          <canvas id="spTransactionsChart"></canvas>
+        </div>
+
+      </div>
+
+
+      <div class="sp-chart-card">
+
+        <div class="sp-chart-title">
+          Payment Method Distribution
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Completed sales by payment method
+        </div>
+
+        <div class="sp-chart-container short">
+          <canvas id="spPaymentChart"></canvas>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- OWNER BRANCH COMPARISON -->
+    <section id="spBranchSection" class="sp-hidden">
+
+      <div class="sp-section-heading">
+        Branch Performance Comparison
+      </div>
+
+      <p class="sp-section-description">
+        Compare revenue and transaction performance across branches.
+      </p>
+
+      <div class="sp-chart-grid">
+
+        <div class="sp-chart-card full">
+
+          <div class="sp-chart-title">
+            Revenue by Branch
+          </div>
+
+          <div class="sp-chart-subtitle">
+            Comparison of completed sales revenue
+          </div>
+
+          <div class="sp-chart-container">
+            <canvas id="spBranchRevenueChart"></canvas>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PRODUCT PERFORMANCE -->
+    <div class="sp-section-heading">
+      Product Performance
+    </div>
+
+    <p class="sp-section-description">
+      Products ranked by total quantity sold.
+    </p>
+
+    <div class="sp-chart-grid">
+
+      <div class="sp-chart-card full">
+
+        <div class="sp-chart-title">
+          Top 10 Best-Selling Products
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Product sales volume
+        </div>
+
+        <div class="sp-chart-container">
+          <canvas id="spProductsChart"></canvas>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- CATEGORY PERFORMANCE -->
+    <div class="sp-section-heading">
+      Category Performance
+    </div>
+
+    <p class="sp-section-description">
+      Compare sales revenue generated by each product category.
+    </p>
+
+    <div class="sp-chart-grid">
+
+      <div class="sp-chart-card full">
+
+        <div class="sp-chart-title">
+          Revenue by Category
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Completed sales revenue grouped by product category.
+        </div>
+
+        <div class="sp-chart-container">
+          <canvas id="spCategoryChart"></canvas>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SUPPLIER COMPARISON -->
+    <section id="spSupplierSection">
+
+      <div class="sp-section-heading">
+        Supplier Performance
+      </div>
+
+      <p class="sp-section-description">
+        Compare suppliers based on the value of completed purchases.
+      </p>
+
+      <div class="sp-chart-grid">
+
+        <div class="sp-chart-card full">
+
+          <div class="sp-chart-title">
+            Purchase Value by Supplier
+          </div>
+
+          <div class="sp-chart-subtitle">
+            Total purchase value grouped by supplier.
+          </div>
+
+          <div class="sp-chart-container">
+            <canvas id="spSupplierChart"></canvas>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- INVENTORY -->
+    <div class="sp-section-heading">
+      Inventory Overview
+    </div>
+
+    <p class="sp-section-description">
+      Current stock quantities and inventory valuation.
+    </p>
+
+    <div class="sp-chart-grid">
+
+      <div class="sp-chart-card">
+
+        <div class="sp-chart-title">
+          Inventory by Branch
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Current stock units by branch
+        </div>
+
+        <div class="sp-chart-container short">
+          <canvas id="spInventoryChart"></canvas>
+        </div>
+
+      </div>
+
+
+      <div class="sp-chart-card">
+
+        <div class="sp-chart-title">
+          Inventory Valuation
+        </div>
+
+        <div
+          class="sp-metric-value"
+          id="spInventoryValue">
+          ₦0
+        </div>
+
+        <div class="sp-chart-subtitle">
+          Estimated stock value at product cost price
+        </div>
+
+        <div class="sp-placeholder">
+          This valuation is calculated using current stock
+          quantities multiplied by each product's Cost_Price.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- LAST UPDATED -->
+    <div class="sp-status" id="spLastUpdated">
+      Waiting for dashboard data...
+    </div>
+
+  </section>
+
+</div>

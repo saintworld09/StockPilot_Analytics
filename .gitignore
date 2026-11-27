@@ -28,3 +28,6 @@ node_modules/
 # Temporary build files
 dist/
 build/
+
+# Google Apps Script local configuration
+apps-script/.clasp.json

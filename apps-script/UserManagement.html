@@ -1,0 +1,1120 @@
+
+<!-- USER MANAGEMENT PAGE -->
+<section id="spUserManagementPage" class="sp-user-management">
+
+  <style>
+    /* =========================================
+       STOCKPILOT — LUXURY GREEN GLASS THEME
+       ========================================= */
+
+    #spUserManagementPage {
+      --um-bg: #07120d;
+      --um-surface: rgba(13, 31, 21, 0.82);
+      --um-surface-light: rgba(20, 44, 29, 0.76);
+      --um-border: rgba(109, 180, 126, 0.17);
+      --um-border-bright: rgba(89, 205, 119, 0.35);
+      --um-green: #36d477;
+      --um-green-light: #8af0ad;
+      --um-text: #edf8ef;
+      --um-muted: #91a99a;
+
+      display: none;
+      width: 100%;
+      min-height: 100%;
+      padding: 30px;
+      color: var(--um-text);
+      font-family: Arial, Helvetica, sans-serif;
+      box-sizing: border-box;
+
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(27, 128, 65, 0.19), transparent 35%),
+        radial-gradient(ellipse at 95% 35%, rgba(18, 100, 48, 0.12), transparent 32%),
+        linear-gradient(145deg, #050d09 0%, #091710 48%, #07120d 100%);
+    }
+
+    #spUserManagementPage.active {
+      display: block;
+    }
+
+    #spUserManagementPage *,
+    #spUserManagementPage *::before,
+    #spUserManagementPage *::after {
+      box-sizing: border-box;
+    }
+
+    /* PAGE INTRO */
+
+    #spUserManagementPage .sp-welcome {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 37px 38px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(91, 190, 119, 0.25);
+      border-radius: 22px;
+      color: #ffffff;
+
+      background:
+        radial-gradient(circle at 85% 20%, rgba(68, 224, 117, 0.20), transparent 30%),
+        radial-gradient(circle at 10% 100%, rgba(20, 125, 62, 0.28), transparent 45%),
+        linear-gradient(120deg, rgba(5, 24, 13, 0.98), rgba(10, 48, 26, 0.96) 55%, rgba(7, 34, 19, 0.98));
+
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.27),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    }
+
+    #spUserManagementPage .sp-welcome::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 280px;
+      height: 280px;
+      right: 5%;
+      top: -175px;
+      border: 1px solid rgba(126, 239, 157, 0.17);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 25px rgba(126, 239, 157, 0.025),
+        0 0 0 55px rgba(126, 239, 157, 0.025),
+        0 0 0 85px rgba(126, 239, 157, 0.018);
+    }
+
+    #spUserManagementPage .sp-welcome::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 220px;
+      height: 220px;
+      right: 22%;
+      bottom: -190px;
+      border-radius: 50%;
+      background: rgba(48, 211, 103, 0.12);
+      filter: blur(45px);
+    }
+
+    #spUserManagementPage .sp-welcome h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 12px;
+      color: #ffffff;
+      font-size: 29px;
+      line-height: 1.3;
+      font-weight: 750;
+      letter-spacing: -0.9px;
+    }
+
+    #spUserManagementPage .sp-welcome p {
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
+      margin: 0;
+      color: rgba(226, 246, 232, 0.69);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    /* SUMMARY CARDS */
+
+    #spUserManagementPage .sp-user-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    #spUserManagementPage .sp-user-summary-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 140px;
+      padding: 25px 27px;
+
+      border: 1px solid var(--um-border);
+      border-radius: 18px;
+
+      background:
+        linear-gradient(145deg, rgba(25, 57, 36, 0.73), rgba(8, 23, 14, 0.88));
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #spUserManagementPage .sp-user-summary-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--um-border-bright);
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.30),
+        0 0 22px rgba(40, 205, 101, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    #spUserManagementPage .sp-user-summary-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 135px;
+      height: 135px;
+      right: -55px;
+      bottom: -65px;
+      border-radius: 50%;
+      background: rgba(49, 211, 104, 0.12);
+      filter: blur(2px);
+    }
+
+    #spUserManagementPage .sp-user-summary-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      width: 48px;
+      height: 2px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, transparent, var(--um-green), transparent);
+      opacity: 0.85;
+    }
+
+    #spUserManagementPage .sp-user-summary-label {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 15px;
+      color: #91aa99;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.35px;
+    }
+
+    #spUserManagementPage .sp-user-summary-value {
+      position: relative;
+      z-index: 1;
+      color: #f2fff5;
+      font-size: 36px;
+      line-height: 1.1;
+      font-weight: 750;
+      letter-spacing: -1.3px;
+      text-shadow: 0 0 22px rgba(67, 220, 117, 0.10);
+    }
+
+    #spUserManagementPage .sp-user-summary-card:nth-child(2) .sp-user-summary-value {
+      color: #57e68d;
+    }
+
+    #spUserManagementPage .sp-user-summary-card:nth-child(3) .sp-user-summary-value {
+      color: #e6c17d;
+    }
+
+    /* MAIN GRID */
+
+    #spUserManagementPage .sp-user-management-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.85fr);
+      align-items: start;
+      gap: 22px;
+    }
+
+    /* GLASS PANELS */
+
+    #spUserManagementPage .sp-user-panel {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      padding: 27px;
+
+      border: 1px solid rgba(105, 171, 119, 0.19);
+      border-radius: 20px;
+
+      background:
+        linear-gradient(145deg, rgba(19, 42, 27, 0.86), rgba(8, 22, 14, 0.91));
+
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #spUserManagementPage .sp-user-panel:hover {
+      border-color: rgba(89, 205, 119, 0.29);
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.29),
+        0 0 24px rgba(40, 205, 101, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    #spUserManagementPage .sp-user-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+      color: #effbf1;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.35px;
+    }
+
+    #spUserManagementPage .sp-user-panel-title::before {
+      content: "";
+      display: inline-block;
+      flex: 0 0 4px;
+      width: 4px;
+      height: 21px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #8af0ad, #20a956);
+      box-shadow: 0 0 12px rgba(54, 212, 119, 0.4);
+    }
+
+    #spUserManagementPage .sp-user-panel-description {
+      margin-bottom: 23px;
+      color: #91a99a;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* MESSAGES */
+
+    #spUserManagementPage .sp-user-message {
+      display: none;
+      margin: 0 0 18px;
+      padding: 13px 15px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-size: 12px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    #spUserManagementPage .sp-user-message:not(:empty) {
+      display: block;
+    }
+
+    #spUserManagementPage .sp-user-message.success {
+      color: #8af0ad;
+      background: rgba(22, 112, 55, 0.17);
+      border-color: rgba(69, 201, 108, 0.28);
+    }
+
+    #spUserManagementPage .sp-user-message.error {
+      color: #ffaaa3;
+      background: rgba(133, 39, 39, 0.19);
+      border-color: rgba(229, 104, 96, 0.29);
+    }
+
+    #spUserManagementPage .sp-user-message.info {
+      color: #a7d5fa;
+      background: rgba(35, 88, 130, 0.18);
+      border-color: rgba(105, 169, 221, 0.27);
+    }
+
+    #spUserManagementPage .sp-user-message p {
+      margin: 8px 0;
+      line-height: 1.7;
+    }
+
+    #spUserManagementPage .sp-user-message code {
+      display: inline-block;
+      max-width: 100%;
+      padding: 10px 12px;
+      overflow-wrap: anywhere;
+      border: 1px solid rgba(95, 190, 119, 0.23);
+      border-radius: 8px;
+      color: #9bf4b5;
+      background: rgba(3, 17, 9, 0.75);
+    }
+
+    /* STAFF DIRECTORY */
+
+    #spUserManagementPage .sp-user-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid rgba(104, 159, 114, 0.18);
+      border-radius: 13px;
+      background: rgba(4, 17, 10, 0.38);
+    }
+
+    #spUserManagementPage .sp-user-table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+    }
+
+    /* TABLE HEADER */
+
+    #spUserManagementPage .sp-user-table thead {
+      background: #123d25 !important;
+    }
+
+    #spUserManagementPage .sp-user-table th {
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(105, 220, 137, 0.28);
+      color: #a8edbd !important;
+      background: linear-gradient(180deg, #17482c, #10351f) !important;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* NORMAL TABLE ROWS */
+
+    #spUserManagementPage .sp-user-table tbody tr {
+      background: rgba(13, 36, 22, 0.88) !important;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:nth-child(even) {
+      background: rgba(19, 47, 29, 0.92) !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr td {
+      padding: 17px 14px;
+      border-bottom: 1px solid rgba(105, 171, 119, 0.15);
+      color: #d7eadd !important;
+      background: transparent !important;
+      font-size: 12px;
+      vertical-align: middle;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* STRONG GREEN HOVER EFFECT */
+
+    #spUserManagementPage .sp-user-table tbody tr:hover,
+    #spUserManagementPage .sp-user-table tbody tr:hover td {
+      background: #a8edbd !important;
+      color: #073b1d !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:hover td {
+      border-bottom-color: #7bd99a !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:hover .sp-user-name-cell {
+      color: #063b1c !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:hover td .sp-user-status.active {
+      color: #075c2b !important;
+      background: #d2f8dc !important;
+      border-color: #65c982 !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:hover td .sp-user-status.inactive {
+      color: #78500d !important;
+      background: #fff0cc !important;
+      border-color: #e4c274 !important;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:hover td .sp-user-action-btn {
+      position: relative;
+      z-index: 1;
+    }
+
+    #spUserManagementPage .sp-user-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    #spUserManagementPage .sp-user-name-cell {
+      color: #a8edbd !important;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #spUserManagementPage .sp-user-table td div:not(.sp-user-name-cell) {
+      overflow-wrap: anywhere;
+    }
+
+    #spUserManagementPage .sp-user-empty {
+      padding: 35px 18px !important;
+      color: #91a99a !important;
+      background: #102b1b !important;
+      font-size: 12px !important;
+      text-align: center;
+    }
+
+    /* STATUS BADGES */
+
+    #spUserManagementPage .sp-user-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid transparent;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    #spUserManagementPage .sp-user-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    #spUserManagementPage .sp-user-status.active {
+      color: #087b36;
+      border-color: #a8e4b9;
+      background: #e0f8e7;
+    }
+
+    #spUserManagementPage .sp-user-status.inactive {
+      color: #95621a;
+      border-color: #ead4a7;
+      background: #fff4dd;
+    }
+
+    /* ACTION BUTTONS */
+
+    #spUserManagementPage .sp-user-action-btn {
+      min-width: 88px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #spUserManagementPage .sp-user-action-btn.deactivate {
+      color: #a52d26;
+      border-color: #efb5b0;
+      background: #fff0ee;
+    }
+
+    #spUserManagementPage .sp-user-action-btn.deactivate:hover {
+      color: #ffffff;
+      border-color: #c9544b;
+      background: #a53e37;
+      box-shadow: 0 0 16px rgba(197, 84, 75, 0.18);
+    }
+
+    #spUserManagementPage .sp-user-action-btn.activate {
+      color: #087b36;
+      border-color: #a8e4b9;
+      background: #e0f8e7;
+    }
+
+    #spUserManagementPage .sp-user-action-btn.activate:hover {
+      color: #ffffff;
+      border-color: #28a85a;
+      background: #16723a;
+      box-shadow: 0 0 16px rgba(40, 190, 95, 0.20);
+    }
+
+    #spUserManagementPage .sp-user-action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* CREATE USER FORM */
+
+    #spUserManagementPage #spCreateUserForm {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    #spUserManagementPage .sp-user-form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    #spUserManagementPage .sp-user-form-field label {
+      color: #c1d6c7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15px;
+    }
+
+    #spUserManagementPage .sp-user-form-field input,
+    #spUserManagementPage .sp-user-form-field select {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 14px;
+      border: 1px solid rgba(112, 165, 120, 0.23);
+      border-radius: 10px;
+      outline: none;
+
+      color: #e8f5eb;
+      background: rgba(4, 17, 10, 0.65);
+
+      font-family: inherit;
+      font-size: 12px;
+
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.18);
+
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+    }
+
+    #spUserManagementPage .sp-user-form-field input::placeholder {
+      color: #708778;
+    }
+
+    #spUserManagementPage .sp-user-form-field input:hover,
+    #spUserManagementPage .sp-user-form-field select:hover {
+      border-color: rgba(89, 205, 119, 0.43);
+      background: rgba(8, 28, 16, 0.86);
+    }
+
+    #spUserManagementPage .sp-user-form-field input:focus,
+    #spUserManagementPage .sp-user-form-field select:focus {
+      border-color: #36c970;
+      background: rgba(7, 30, 16, 0.96);
+      box-shadow:
+        0 0 0 3px rgba(54, 201, 112, 0.12),
+        0 0 18px rgba(54, 201, 112, 0.07);
+    }
+
+    #spUserManagementPage .sp-user-form-field select {
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    #spUserManagementPage .sp-user-form-field select option {
+      color: #e8f5eb;
+      background: #0c2014;
+    }
+
+    /* CREATE BUTTON */
+
+    #spUserManagementPage .sp-user-create-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-height: 49px;
+      margin-top: 5px;
+      padding: 13px 18px;
+
+      border: 1px solid rgba(125, 244, 160, 0.42);
+      border-radius: 10px;
+
+      color: #052010;
+      background: linear-gradient(135deg, #78eca0 0%, #36d477 48%, #19a951 100%);
+
+      box-shadow:
+        0 7px 20px rgba(24, 181, 83, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      cursor: pointer;
+
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    #spUserManagementPage .sp-user-create-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow:
+        0 10px 27px rgba(24, 181, 83, 0.27),
+        0 0 20px rgba(54, 212, 119, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    #spUserManagementPage .sp-user-create-btn:active {
+      transform: translateY(0);
+    }
+
+    #spUserManagementPage .sp-user-create-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* FOCUS ACCESSIBILITY */
+
+    #spUserManagementPage button:focus-visible {
+      outline: 3px solid rgba(92, 235, 137, 0.38);
+      outline-offset: 3px;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1100px) {
+      #spUserManagementPage .sp-user-management-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #spUserManagementPage .sp-user-panel {
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      #spUserManagementPage {
+        padding: 17px;
+      }
+
+      #spUserManagementPage .sp-welcome {
+        padding: 26px 23px;
+        border-radius: 17px;
+      }
+
+      #spUserManagementPage .sp-welcome h2 {
+        font-size: 23px;
+      }
+
+      #spUserManagementPage .sp-welcome p {
+        font-size: 12px;
+      }
+
+      #spUserManagementPage .sp-user-summary {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
+      #spUserManagementPage .sp-user-summary-card {
+        min-height: 112px;
+        padding: 20px 22px;
+      }
+
+      #spUserManagementPage .sp-user-summary-value {
+        font-size: 31px;
+      }
+
+      #spUserManagementPage .sp-user-panel {
+        padding: 19px;
+        border-radius: 16px;
+      }
+
+      #spUserManagementPage .sp-user-panel-title {
+        font-size: 16px;
+      }
+
+      #spUserManagementPage .sp-user-panel-description {
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      #spUserManagementPage {
+        padding: 12px;
+      }
+
+      #spUserManagementPage .sp-user-panel {
+        padding: 15px;
+      }
+
+      #spUserManagementPage .sp-welcome h2 {
+        font-size: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #spUserManagementPage *,
+      #spUserManagementPage *::before,
+      #spUserManagementPage *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* =========================================
+       STAFF STATUS CONFIRMATION MODAL
+       ========================================= */
+
+    #spUserManagementPage .sp-user-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #spUserManagementPage .sp-user-modal-overlay.active {
+      display: flex;
+    }
+
+    #spUserManagementPage .sp-user-modal {
+      width: 100%;
+      max-width: 440px;
+      padding: 30px;
+      border: 1px solid rgba(109, 180, 126, 0.28);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #10251a, #09170f);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+      animation: spUserModalEnter 0.22s ease;
+    }
+
+    @keyframes spUserModalEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #spUserManagementPage .sp-user-modal-icon {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border-radius: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    #spUserManagementPage .sp-user-modal-icon.deactivate {
+      color: #ffb4a9;
+      background: rgba(220, 75, 60, 0.15);
+      border: 1px solid rgba(220, 75, 60, 0.25);
+    }
+
+    #spUserManagementPage .sp-user-modal-icon.activate {
+      color: #8af0ad;
+      background: rgba(54, 212, 119, 0.13);
+      border: 1px solid rgba(54, 212, 119, 0.25);
+    }
+
+    #spUserManagementPage .sp-user-modal-title {
+      margin: 0 0 12px;
+      color: #edf8ef;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    #spUserManagementPage .sp-user-modal-description {
+      margin: 0;
+      color: #a5b9aa;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    #spUserManagementPage .sp-user-modal-description strong {
+      color: #edf8ef;
+    }
+
+    #spUserManagementPage .sp-user-modal-warning {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #b9c9bd;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    #spUserManagementPage .sp-user-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    #spUserManagementPage .sp-user-modal-btn {
+      min-width: 105px;
+      padding: 11px 17px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #spUserManagementPage .sp-user-modal-cancel {
+      color: #d0ded3;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    #spUserManagementPage .sp-user-modal-cancel:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    #spUserManagementPage .sp-user-modal-confirm {
+      color: #07120d;
+      background: #36d477;
+    }
+
+    #spUserManagementPage .sp-user-modal-confirm.deactivate {
+      color: #fff;
+      background: #c94c43;
+    }
+
+    #spUserManagementPage .sp-user-modal-confirm:hover {
+      filter: brightness(1.1);
+    }
+
+    #spUserManagementPage .sp-user-modal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 500px) {
+      #spUserManagementPage .sp-user-modal {
+        padding: 23px;
+      }
+
+      #spUserManagementPage .sp-user-modal-actions {
+        flex-direction: column-reverse;
+      }
+
+      #spUserManagementPage .sp-user-modal-btn {
+        width: 100%;
+      }
+    }
+
+  </style>
+
+  <!-- PAGE INTRO -->
+  <div class="sp-welcome">
+    <h2>Staff Account Management</h2>
+    <p>
+      Create and manage Branch Manager and Sales Rep accounts.
+      Only the Business Owner can manage staff accounts.
+    </p>
+  </div>
+
+  <!-- USER SUMMARY -->
+  <div class="sp-user-summary">
+
+    <div class="sp-user-summary-card">
+      <div class="sp-user-summary-label">Total Users</div>
+      <div class="sp-user-summary-value" id="spTotalUsers">0</div>
+    </div>
+
+    <div class="sp-user-summary-card">
+      <div class="sp-user-summary-label">Active Users</div>
+      <div class="sp-user-summary-value" id="spActiveUsers">0</div>
+    </div>
+
+    <div class="sp-user-summary-card">
+      <div class="sp-user-summary-label">Inactive Users</div>
+      <div class="sp-user-summary-value" id="spInactiveUsers">0</div>
+    </div>
+
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="sp-user-management-grid">
+
+    <!-- STAFF DIRECTORY -->
+    <div class="sp-user-panel">
+
+      <div class="sp-user-panel-title">Staff Directory</div>
+
+      <div class="sp-user-panel-description">
+        View all registered accounts and manage their access.
+      </div>
+
+      <div id="spUserDirectoryMessage" class="sp-user-message"></div>
+
+      <div class="sp-user-table-wrapper">
+
+        <table class="sp-user-table">
+
+          <thead>
+            <tr>
+              <th>Staff Member</th>
+              <th>Role</th>
+              <th>Branch</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="spUserDirectoryBody">
+
+            <tr>
+              <td colspan="5" class="sp-user-empty">
+                Loading staff directory...
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- CREATE STAFF ACCOUNT -->
+    <div class="sp-user-panel">
+
+      <div class="sp-user-panel-title">Create Staff Account</div>
+
+      <div class="sp-user-panel-description">
+        Register a new Branch Manager or Sales Rep and assign them
+        to an active branch.
+      </div>
+
+      <div id="spCreateUserMessage" class="sp-user-message"></div>
+
+      <form id="spCreateUserForm">
+
+        <div class="sp-user-form-field">
+          <label for="spNewUserName">Full Name</label>
+
+          <input
+            type="text"
+            id="spNewUserName"
+            maxlength="100"
+            placeholder="Enter staff member's full name"
+            required>
+        </div>
+
+        <div class="sp-user-form-field">
+          <label for="spNewUserEmail">Email Address</label>
+
+          <input
+            type="email"
+            id="spNewUserEmail"
+            maxlength="254"
+            placeholder="Enter email address"
+            required>
+        </div>
+
+        <div class="sp-user-form-field">
+          <label for="spNewUserPhone">Phone Number</label>
+
+          <input
+            type="tel"
+            id="spNewUserPhone"
+            maxlength="30"
+            placeholder="Enter phone number"
+            required>
+        </div>
+
+        <div class="sp-user-form-field">
+          <label for="spNewUserRole">Account Role</label>
+
+          <select id="spNewUserRole" required>
+            <option value="">Select a role</option>
+            <option value="Branch Manager">Branch Manager</option>
+            <option value="Sales Rep">Sales Rep</option>
+          </select>
+        </div>
+
+        <div class="sp-user-form-field">
+          <label for="spNewUserBranch">Assigned Branch</label>
+
+          <select id="spNewUserBranch" required>
+            <option value="">Loading branches...</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="sp-user-create-btn"
+          id="spCreateUserButton">
+          Create Staff Account
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================
+       STAFF STATUS CONFIRMATION MODAL
+       ========================================= -->
+
+  <div
+    id="spUserStatusModal"
+    class="sp-user-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="spUserStatusModalTitle"
+    aria-hidden="true"
+  >
+
+    <div class="sp-user-modal">
+
+      <div
+        id="spUserStatusModalIcon"
+        class="sp-user-modal-icon"
+      >
+        !
+      </div>
+
+      <h3
+        id="spUserStatusModalTitle"
+        class="sp-user-modal-title"
+      >
+        Confirm Account Action
+      </h3>
+
+      <p
+        id="spUserStatusModalDescription"
+        class="sp-user-modal-description"
+        >
+          Are you sure you want to deactivate
+          <strong id="spUserStatusModalStaffName">this staff member</strong>'s account?
+      </p>
+
+      <div
+        id="spUserStatusModalWarning"
+        class="sp-user-modal-warning"
+      >
+        Please review this action before continuing.
+      </div>
+
+      <div class="sp-user-modal-actions">
+
+        <button
+          type="button"
+          id="spUserStatusModalCancel"
+          class="sp-user-modal-btn sp-user-modal-cancel"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          id="spUserStatusModalConfirm"
+          class="sp-user-modal-btn sp-user-modal-confirm"
+        >
+          Confirm
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+<!-- END USER MANAGEMENT PAGE -->

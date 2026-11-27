@@ -1,0 +1,1629 @@
+
+<style>
+/* =========================================================
+   STOCKPILOT - PRODUCTS PAGE
+   Premium Dark Green Theme
+========================================================= */
+
+#spProductsPage {
+  --products-bg: #050d09;
+  --products-panel: #091710;
+  --products-panel-light: #0d2016;
+  --products-border: rgba(138, 240, 173, 0.12);
+  --products-green: #36d477;
+  --products-green-light: #8af0ad;
+  --products-text: #edf8ef;
+  --products-muted: #91a99a;
+  --products-danger: #ff7777;
+  --products-radius: 16px;
+
+  min-height: 100vh;
+  padding: 28px;
+  background: var(--products-bg);
+  color: var(--products-text);
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+#spProductsPage *,
+#spProductsPage *::before,
+#spProductsPage *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   PAGE INTRODUCTION
+========================================================= */
+
+.sp-products-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.sp-products-welcome h2 {
+  margin: 0 0 9px;
+  color: var(--products-text);
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.sp-products-welcome p {
+  margin: 0;
+  color: var(--products-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sp-products-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 0 20px;
+  border: 1px solid rgba(54, 212, 119, 0.35);
+  border-radius: 10px;
+  background: var(--products-green);
+  color: #052311;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sp-products-primary-btn:hover {
+  background: var(--products-green-light);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(54, 212, 119, 0.15);
+}
+
+.sp-products-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   SUMMARY CARDS
+========================================================= */
+
+.sp-products-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.sp-products-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 20px;
+  border: 1px solid var(--products-border);
+  border-radius: var(--products-radius);
+  background: linear-gradient(
+    145deg,
+    #0d2116,
+    #09150f
+  );
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  transition: 0.2s ease;
+}
+
+.sp-products-summary-card:hover {
+  border-color: rgba(54, 212, 119, 0.35);
+  transform: translateY(-2px);
+}
+
+.sp-products-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: rgba(54, 212, 119, 0.13);
+  color: var(--products-green-light);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.sp-products-active-icon {
+  background: rgba(54, 212, 119, 0.13);
+  color: #63e895;
+}
+
+.sp-products-inactive-icon {
+  background: rgba(255, 184, 77, 0.12);
+  color: #ffc56d;
+}
+
+.sp-products-category-icon {
+  background: rgba(115, 171, 255, 0.12);
+  color: #8bbaff;
+}
+
+.sp-products-summary-card span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--products-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sp-products-summary-card h3 {
+  margin: 0;
+  color: var(--products-text);
+  font-size: 25px;
+  font-weight: 750;
+}
+
+/* =========================================================
+   GENERAL PANELS
+========================================================= */
+
+.sp-products-panel {
+  margin-bottom: 23px;
+  padding: 23px;
+  border: 1px solid var(--products-border);
+  border-radius: var(--products-radius);
+  background: linear-gradient(
+    145deg,
+    rgba(13, 32, 22, 0.97),
+    rgba(7, 18, 12, 0.98)
+  );
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.sp-products-panel-heading,
+.sp-products-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 21px;
+}
+
+.sp-products-panel-heading h3,
+.sp-products-table-heading h3 {
+  margin: 0 0 7px;
+  color: var(--products-text);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.sp-products-panel-heading p,
+.sp-products-table-heading p {
+  margin: 0;
+  color: var(--products-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   FILTERS
+========================================================= */
+
+.sp-products-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.7fr) repeat(3, minmax(135px, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.sp-products-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sp-products-filter-field label,
+.sp-products-form-field label {
+  color: #c4d8ca;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#spProductsPage input,
+#spProductsPage select,
+#spProductsPage textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(145, 169, 154, 0.22);
+  border-radius: 9px;
+  outline: none;
+  background: #07130c;
+  color: var(--products-text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#spProductsPage input::placeholder {
+  color: #6e8878;
+}
+
+#spProductsPage input:focus,
+#spProductsPage select:focus,
+#spProductsPage textarea:focus {
+  border-color: var(--products-green);
+  box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.1);
+}
+
+#spProductsPage select {
+  cursor: pointer;
+}
+
+#spProductsPage select option {
+  background: #091710;
+  color: var(--products-text);
+}
+
+.sp-products-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-products-filter-btn,
+.sp-products-reset-btn,
+.sp-products-refresh-btn,
+.sp-products-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid var(--products-border);
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sp-products-filter-btn {
+  background: var(--products-green);
+  border-color: var(--products-green);
+  color: #052311;
+}
+
+.sp-products-filter-btn:hover {
+  background: var(--products-green-light);
+}
+
+.sp-products-reset-btn,
+.sp-products-refresh-btn,
+.sp-products-cancel-btn {
+  background: #102319;
+  color: #c9ddcf;
+}
+
+.sp-products-reset-btn:hover,
+.sp-products-refresh-btn:hover,
+.sp-products-cancel-btn:hover {
+  border-color: var(--products-green);
+  color: var(--products-green-light);
+}
+
+.sp-products-refresh-btn {
+  min-height: 37px;
+}
+
+/* =========================================================
+   MESSAGES
+========================================================= */
+
+.sp-products-message {
+  margin-bottom: 17px;
+  padding: 13px 16px;
+  border: 1px solid var(--products-border);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sp-products-message-success {
+  border-color: rgba(54, 212, 119, 0.3);
+  background: rgba(54, 212, 119, 0.1);
+  color: #8af0ad;
+}
+
+.sp-products-message-error {
+  border-color: rgba(255, 119, 119, 0.3);
+  background: rgba(255, 119, 119, 0.09);
+  color: #ff9999;
+}
+
+.sp-products-message-info {
+  border-color: rgba(115, 171, 255, 0.25);
+  background: rgba(115, 171, 255, 0.08);
+  color: #a9caff;
+}
+
+/* =========================================================
+   PRODUCT TABLE
+========================================================= */
+
+.sp-products-table-panel {
+  overflow: hidden;
+}
+
+.sp-products-table-heading {
+  margin-bottom: 20px;
+}
+
+.sp-products-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(145, 169, 154, 0.13);
+  border-radius: 11px;
+  background: #07130c;
+}
+
+.sp-products-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--products-text);
+}
+
+.sp-products-table thead {
+  background: #10271a;
+}
+
+.sp-products-table th {
+  padding: 15px 14px;
+  border-bottom: 1px solid rgba(145, 169, 154, 0.2);
+  color: #a9c7b3;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.35px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sp-products-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid rgba(145, 169, 154, 0.1);
+  color: #d5e5d9;
+  font-size: 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.sp-products-table tbody tr {
+  background: #091710;
+  transition: background 0.18s ease;
+}
+
+.sp-products-table tbody tr:nth-child(even) {
+  background: #0b1b12;
+}
+
+.sp-products-table tbody tr:hover {
+  background: #a8edbd;
+}
+
+.sp-products-table tbody tr:hover td {
+  color: #073b1d;
+}
+
+.sp-products-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sp-products-product-name {
+  display: block;
+  color: #edf8ef;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.sp-products-product-unit {
+  display: block;
+  margin-top: 5px;
+  color: var(--products-muted);
+  font-size: 10px;
+}
+
+.sp-products-table tbody tr:hover .sp-products-product-name,
+.sp-products-table tbody tr:hover .sp-products-product-unit {
+  color: #073b1d;
+}
+
+/* =========================================================
+   PRODUCT STATUS
+========================================================= */
+
+.sp-products-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.sp-products-status-active {
+  border: 1px solid rgba(54, 212, 119, 0.25);
+  background: rgba(54, 212, 119, 0.12);
+  color: #8af0ad;
+}
+
+.sp-products-status-inactive {
+  border: 1px solid rgba(255, 184, 77, 0.25);
+  background: rgba(255, 184, 77, 0.1);
+  color: #ffc56d;
+}
+
+.sp-products-table tbody tr:hover .sp-products-status {
+  border-color: transparent;
+  background: rgba(7, 59, 29, 0.12);
+  color: #073b1d;
+}
+
+/* =========================================================
+   TABLE ACTIONS
+========================================================= */
+
+.sp-products-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-products-action-btn {
+  min-height: 29px;
+  padding: 0 9px;
+  border: 1px solid rgba(54, 212, 119, 0.25);
+  border-radius: 6px;
+  background: rgba(54, 212, 119, 0.1);
+  color: #8af0ad;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sp-products-action-btn:hover {
+  background: var(--products-green);
+  color: #052311;
+}
+
+.sp-products-action-history {
+  border-color: rgba(115, 171, 255, 0.25);
+  background: rgba(115, 171, 255, 0.09);
+  color: #a9caff;
+}
+
+.sp-products-action-danger {
+  border-color: rgba(255, 119, 119, 0.25);
+  background: rgba(255, 119, 119, 0.1);
+  color: #ff9999;
+}
+
+.sp-products-action-danger:hover {
+  background: #ff7777;
+  color: #260606;
+}
+
+.sp-products-actions span {
+  color: var(--products-muted);
+  font-size: 11px;
+}
+
+.sp-products-table tbody tr:hover .sp-products-action-btn {
+  border-color: rgba(7, 59, 29, 0.2);
+  background: rgba(7, 59, 29, 0.1);
+  color: #073b1d;
+}
+
+.sp-products-table tbody tr:hover .sp-products-action-btn:hover {
+  background: #073b1d;
+  color: #ffffff;
+}
+
+/* =========================================================
+   TABLE FOOTER
+========================================================= */
+
+.sp-products-table-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 15px;
+  color: var(--products-muted);
+  font-size: 11px;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.sp-products-loading {
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.sp-products-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 13px;
+  border: 3px solid rgba(54, 212, 119, 0.15);
+  border-top-color: var(--products-green);
+  border-radius: 50%;
+  animation: spProductsSpin 0.8s linear infinite;
+}
+
+@keyframes spProductsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sp-products-loading p {
+  margin: 0;
+  color: var(--products-muted);
+  font-size: 12px;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.sp-products-empty {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.sp-products-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--products-border);
+  border-radius: 16px;
+  background: rgba(54, 212, 119, 0.09);
+  color: var(--products-green-light);
+  font-size: 25px;
+}
+
+.sp-products-empty h3 {
+  margin: 0 0 9px;
+  color: var(--products-text);
+  font-size: 16px;
+}
+
+.sp-products-empty p {
+  margin: 0;
+  color: var(--products-muted);
+  font-size: 12px;
+}
+
+/* =========================================================
+   MODAL OVERLAYS
+========================================================= */
+
+.sp-products-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.sp-products-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border: 1px solid rgba(138, 240, 173, 0.19);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    #102319,
+    #07130c
+  );
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.55);
+  animation: spProductsModalIn 0.2s ease;
+}
+
+@keyframes spProductsModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sp-products-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 23px 25px;
+  border-bottom: 1px solid var(--products-border);
+}
+
+.sp-products-modal-header h3 {
+  margin: 0 0 8px;
+  color: var(--products-text);
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.sp-products-modal-header p {
+  margin: 0;
+  color: var(--products-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sp-products-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--products-border);
+  border-radius: 9px;
+  background: #13281b;
+  color: #b8d2c0;
+  font-size: 23px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sp-products-modal-close:hover {
+  border-color: var(--products-danger);
+  background: rgba(255, 119, 119, 0.1);
+  color: var(--products-danger);
+}
+
+/* =========================================================
+   PRODUCT FORM
+========================================================= */
+
+#spProductsForm {
+  padding: 22px 25px 25px;
+}
+
+.sp-products-form-section {
+  margin-bottom: 23px;
+  padding: 19px;
+  border: 1px solid rgba(145, 169, 154, 0.14);
+  border-radius: 12px;
+  background: rgba(5, 13, 9, 0.42);
+}
+
+.sp-products-form-section h4 {
+  margin: 0 0 17px;
+  color: var(--products-green-light);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.sp-products-form-description {
+  margin: -7px 0 16px;
+  color: var(--products-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.sp-products-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.sp-products-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sp-products-form-field small {
+  color: var(--products-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#spProductsForm input,
+#spProductsForm select {
+  min-height: 43px;
+}
+
+#spProductsForm input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+#spProductsCreateModeContainer {
+  display: block;
+}
+
+#spProductsNewProductContainer,
+#spProductsExistingProductContainer {
+  margin-top: 17px;
+}
+
+/* =========================================================
+   BRANCH ASSIGNMENT
+========================================================= */
+
+.sp-products-branch-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sp-products-branch-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 10px 13px;
+  border: 1px solid rgba(145, 169, 154, 0.17);
+  border-radius: 9px;
+  background: #091710;
+  color: #d7e9dc;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sp-products-branch-option:hover {
+  border-color: rgba(54, 212, 119, 0.4);
+  background: #10271a;
+}
+
+.sp-products-branch-option input {
+  width: 16px !important;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px !important;
+  margin: 0;
+  accent-color: var(--products-green);
+  cursor: pointer;
+}
+
+.sp-products-branch-option input:disabled {
+  opacity: 0.7;
+}
+
+/* =========================================================
+   FORM ACTIONS
+========================================================= */
+
+.sp-products-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.sp-products-form-actions .sp-products-primary-btn,
+.sp-products-form-actions .sp-products-cancel-btn {
+  min-width: 115px;
+}
+
+/* =========================================================
+   PRICE HISTORY MODAL
+========================================================= */
+
+.sp-products-history-modal {
+  max-width: 1050px;
+}
+
+.sp-products-history-modal .sp-products-table-wrapper {
+  margin: 20px 25px;
+  width: calc(100% - 50px);
+}
+
+.sp-products-history-modal .sp-products-table {
+  min-width: 850px;
+}
+
+.sp-products-history-modal .sp-products-form-actions {
+  padding: 0 25px 22px;
+}
+
+/* =========================================================
+   STATUS CONFIRMATION MODAL
+========================================================= */
+
+.sp-products-confirm-modal {
+  max-width: 500px;
+}
+
+.sp-products-confirm-modal .sp-products-form-actions {
+  padding: 20px 25px 25px;
+}
+
+/* =========================================================
+   SCROLLBARS
+========================================================= */
+
+#spProductsPage ::-webkit-scrollbar,
+.sp-products-modal::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+#spProductsPage ::-webkit-scrollbar-track,
+.sp-products-modal::-webkit-scrollbar-track {
+  background: #07130c;
+}
+
+#spProductsPage ::-webkit-scrollbar-thumb,
+.sp-products-modal::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #28563a;
+}
+
+#spProductsPage ::-webkit-scrollbar-thumb:hover,
+.sp-products-modal::-webkit-scrollbar-thumb:hover {
+  background: var(--products-green);
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 1200px) {
+  .sp-products-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sp-products-filter-actions {
+    grid-column: 1 / -1;
+  }
+
+  .sp-products-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  #spProductsPage {
+    padding: 18px;
+  }
+
+  .sp-products-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sp-products-welcome h2 {
+    font-size: 23px;
+  }
+
+  .sp-products-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .sp-products-summary-card {
+    min-height: 95px;
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .sp-products-summary-icon {
+    width: 37px;
+    height: 37px;
+    font-size: 19px;
+  }
+
+  .sp-products-summary-card h3 {
+    font-size: 21px;
+  }
+
+  .sp-products-panel {
+    padding: 17px;
+  }
+
+  .sp-products-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-products-filter-actions {
+    grid-column: auto;
+  }
+
+  .sp-products-filter-actions button {
+    flex: 1;
+  }
+
+  .sp-products-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-products-modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .sp-products-modal {
+    max-height: 95vh;
+  }
+
+  .sp-products-modal-header,
+  #spProductsForm {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .sp-products-history-modal .sp-products-table-wrapper {
+    margin-left: 15px;
+    margin-right: 15px;
+    width: calc(100% - 30px);
+  }
+
+  .sp-products-branch-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  #spProductsPage {
+    padding: 13px;
+  }
+
+  .sp-products-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-products-summary-card {
+    min-height: 83px;
+  }
+
+  .sp-products-table-heading {
+    align-items: flex-start;
+  }
+
+  .sp-products-form-section {
+    padding: 14px;
+  }
+
+  .sp-products-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sp-products-form-actions button {
+    width: 100%;
+  }
+}
+</style>
+
+
+<!-- =====================================================
+     STOCKPILOT - PRODUCTS PAGE
+     Product Catalogue and Branch Product Management
+====================================================== -->
+
+<section id="spProductsPage" class="sp-products-page" style="display: none;">
+
+  <!-- PAGE INTRODUCTION -->
+  <div class="sp-products-welcome">
+    <div>
+      <h2>Product Management</h2>
+      <p>
+        Manage your product catalogue, branch prices, reorder levels,
+        and product availability.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="sp-products-primary-btn"
+      id="spProductsAddButton"
+      onclick="openProductsCreateModal()">
+      + Add Product
+    </button>
+  </div>
+
+
+  <!-- SUMMARY CARDS -->
+  <div class="sp-products-summary">
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon">▦</div>
+      <div>
+        <span>Total Products</span>
+        <h3 id="spProductsTotal">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon sp-products-active-icon">✓</div>
+      <div>
+        <span>Active Products</span>
+        <h3 id="spProductsActive">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon sp-products-inactive-icon">◷</div>
+      <div>
+        <span>Inactive Products</span>
+        <h3 id="spProductsInactive">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon sp-products-category-icon">▤</div>
+      <div>
+        <span>Categories</span>
+        <h3 id="spProductsCategories">0</h3>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- FILTER PANEL -->
+  <div class="sp-products-panel">
+
+    <div class="sp-products-panel-heading">
+      <div>
+        <h3>Product Catalogue</h3>
+        <p>Search and manage products across your branches.</p>
+      </div>
+    </div>
+
+    <div class="sp-products-filters">
+
+      <div class="sp-products-filter-field sp-products-search-field">
+        <label for="spProductsSearch">Search Products</label>
+        <input
+          type="text"
+          id="spProductsSearch"
+          placeholder="Search by product name or SKU...">
+      </div>
+
+      <div class="sp-products-filter-field" id="spProductsBranchFilterContainer">
+        <label for="spProductsBranchFilter">Branch</label>
+        <select id="spProductsBranchFilter">
+          <option value="">All Branches</option>
+        </select>
+      </div>
+
+      <div class="sp-products-filter-field">
+        <label for="spProductsCategoryFilter">Category</label>
+        <select id="spProductsCategoryFilter">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div class="sp-products-filter-field">
+        <label for="spProductsStatusFilter">Status</label>
+        <select id="spProductsStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="sp-products-filter-actions">
+        <button
+          type="button"
+          class="sp-products-filter-btn"
+          id="spProductsApplyFilters">
+          Apply Filters
+        </button>
+
+        <button
+          type="button"
+          class="sp-products-reset-btn"
+          id="spProductsResetFilters">
+          Reset
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MESSAGE AREA -->
+  <div
+    id="spProductsMessage"
+    class="sp-products-message"
+    style="display: none;"
+    role="status">
+  </div>
+
+
+  <!-- PRODUCT TABLE PANEL -->
+  <div class="sp-products-panel sp-products-table-panel">
+
+    <div class="sp-products-table-heading">
+
+      <div>
+        <h3>Products</h3>
+        <p id="spProductsTableDescription">
+          View and manage your registered products.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="sp-products-refresh-btn"
+        id="spProductsRefreshButton">
+        ↻ Refresh
+      </button>
+
+    </div>
+
+    <!-- LOADING -->
+    <div id="spProductsLoading" class="sp-products-loading" style="display: none;">
+      <div class="sp-products-spinner"></div>
+      <p>Loading products...</p>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="spProductsEmpty" class="sp-products-empty" style="display: none;">
+      <div class="sp-products-empty-icon">▦</div>
+      <h3>No Products Found</h3>
+      <p>
+        There are no products matching your current filters.
+      </p>
+    </div>
+
+    <!-- TABLE -->
+    <div class="sp-products-table-wrapper" id="spProductsTableWrapper">
+
+      <table class="sp-products-table">
+
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Branch</th>
+            <th>Cost Price</th>
+            <th>Selling Price</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="spProductsTableBody">
+          <!-- Product rows will be inserted by ProductsScript.html -->
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="sp-products-table-footer">
+      <span id="spProductsRecordCount">0 products</span>
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CREATE / EDIT PRODUCT MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spProductsFormModal"
+    style="display: none;">
+
+    <div class="sp-products-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3 id="spProductsModalTitle">Add Product</h3>
+          <p id="spProductsModalSubtitle">
+            Add a product to your product catalogue.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeProductsFormModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+
+      <form id="spProductsForm">
+
+        <div
+          id="spProductsFormMessage"
+          class="sp-products-message"
+          style="display: none;"
+          role="alert">
+        </div>
+
+        <!-- PRODUCT SELECTION MODE -->
+        <div id="spProductsCreateModeContainer">
+
+          <div class="sp-products-form-section">
+
+            <h4>Product Selection</h4>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsSelectionMode">Product Type</label>
+
+              <select id="spProductsSelectionMode">
+                <option value="new">Create a New Product</option>
+                <option value="existing">Use Existing Catalogue Product</option>
+              </select>
+
+              <small>
+                Create a new catalogue item or assign an existing product
+                to a branch.
+              </small>
+            </div>
+
+            <!-- EXISTING PRODUCT -->
+            <div
+              id="spProductsExistingProductContainer"
+              style="display: none;">
+
+              <div class="sp-products-form-field">
+                <label for="spProductsExistingProduct">Select Existing Product *</label>
+
+                <select id="spProductsExistingProduct">
+                  <option value="">Select a product</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- NEW PRODUCT DETAILS -->
+            <div id="spProductsNewProductContainer">
+
+              <div class="sp-products-form-grid">
+
+                <div class="sp-products-form-field">
+                  <label for="spProductsProductName">Product Name *</label>
+                  <input
+                    type="text"
+                    id="spProductsProductName"
+                    placeholder="e.g. Premium Rice 50kg">
+                </div>
+
+                <div class="sp-products-form-field">
+                  <label for="spProductsSKU">SKU *</label>
+                  <input
+                    type="text"
+                    id="spProductsSKU"
+                    placeholder="e.g. RICE-050">
+                </div>
+
+                <div class="sp-products-form-field">
+                  <label for="spProductsUnit">Unit *</label>
+                  <input
+                    type="text"
+                    id="spProductsUnit"
+                    placeholder="e.g. Bag, Carton, Piece">
+                </div>
+
+                <div class="sp-products-form-field">
+                  <label for="spProductsNewCategory">Category *</label>
+                  <select id="spProductsNewCategory">
+                    <option value="">Select Category</option>
+                  </select>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- BRANCH ASSIGNMENT -->
+          <div class="sp-products-form-section" id="spProductsBranchAssignmentSection">
+
+            <h4>Branch Assignment</h4>
+
+            <p class="sp-products-form-description">
+              Select the branch or branches where this product should be available.
+            </p>
+
+            <div id="spProductsBranchOptions" class="sp-products-branch-options">
+              <!-- Branch checkboxes will be inserted by ProductsScript.html -->
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PRODUCT PRICING -->
+        <div class="sp-products-form-section">
+
+          <h4>Pricing and Stock Settings</h4>
+
+          <div class="sp-products-form-grid">
+
+            <div class="sp-products-form-field">
+              <label for="spProductsCostPrice">Cost Price *</label>
+              <input
+                type="number"
+                id="spProductsCostPrice"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                required>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsSellingPrice">Selling Price *</label>
+              <input
+                type="number"
+                id="spProductsSellingPrice"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                required>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsReorderLevel">Reorder Level *</label>
+              <input
+                type="number"
+                id="spProductsReorderLevel"
+                min="0"
+                step="1"
+                placeholder="e.g. 10"
+                required>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- EDIT MODE: SHARED PRODUCT DETAILS -->
+        <div
+          class="sp-products-form-section"
+          id="spProductsSharedDetailsSection"
+          style="display: none;">
+
+          <h4>Shared Catalogue Information</h4>
+
+          <p class="sp-products-form-description">
+            These details belong to the shared product catalogue.
+            Only the Business Owner can change them.
+          </p>
+
+          <div class="sp-products-form-grid">
+
+            <div class="sp-products-form-field">
+              <label for="spProductsEditProductName">Product Name</label>
+              <input
+                type="text"
+                id="spProductsEditProductName">
+            </div>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsEditSKU">SKU</label>
+              <input
+                type="text"
+                id="spProductsEditSKU">
+            </div>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsEditUnit">Unit</label>
+              <input
+                type="text"
+                id="spProductsEditUnit">
+            </div>
+
+            <div class="sp-products-form-field">
+              <label for="spProductsEditCategory">Category</label>
+              <select id="spProductsEditCategory">
+                <option value="">Select Category</option>
+              </select>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="sp-products-form-actions">
+
+          <button
+            type="button"
+            class="sp-products-cancel-btn"
+            onclick="closeProductsFormModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="sp-products-primary-btn"
+            id="spProductsSaveButton">
+            Save Product
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       PRICE HISTORY MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spProductsHistoryModal"
+    style="display: none;">
+
+    <div class="sp-products-modal sp-products-history-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3>Product Price History</h3>
+          <p id="spProductsHistorySubtitle">
+            Review previous cost and selling price changes.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeProductsHistoryModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+      <div id="spProductsHistoryLoading" class="sp-products-loading" style="display: none;">
+        <div class="sp-products-spinner"></div>
+        <p>Loading price history...</p>
+      </div>
+
+      <div
+        id="spProductsHistoryEmpty"
+        class="sp-products-empty"
+        style="display: none;">
+
+        <h3>No Price History</h3>
+        <p>No previous price changes were found for this product.</p>
+
+      </div>
+
+      <div class="sp-products-table-wrapper" id="spProductsHistoryTableWrapper">
+
+        <table class="sp-products-table">
+
+          <thead>
+            <tr>
+              <th>Date Changed</th>
+              <th>Old Cost Price</th>
+              <th>New Cost Price</th>
+              <th>Old Selling Price</th>
+              <th>New Selling Price</th>
+              <th>Changed By</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+
+          <tbody id="spProductsHistoryTableBody">
+            <!-- Price history rows will be inserted by ProductsScript.html -->
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="sp-products-form-actions">
+
+        <button
+          type="button"
+          class="sp-products-cancel-btn"
+          onclick="closeProductsHistoryModal()">
+          Close
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       STATUS CONFIRMATION MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spProductsStatusModal"
+    style="display: none;">
+
+    <div class="sp-products-modal sp-products-confirm-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3 id="spProductsStatusTitle">Change Product Status</h3>
+          <p id="spProductsStatusDescription">
+            Are you sure you want to change this product's status?
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeProductsStatusModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+      <div class="sp-products-form-actions">
+
+        <button
+          type="button"
+          class="sp-products-cancel-btn"
+          onclick="closeProductsStatusModal()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="sp-products-primary-btn"
+          id="spProductsConfirmStatusButton">
+          Confirm
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

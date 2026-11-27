@@ -1,0 +1,1131 @@
+<!-- =========================================
+     STOCKPILOT INVENTORY MANAGEMENT PAGE
+========================================= -->
+
+<style>
+  /* =========================================
+     INVENTORY PAGE BASE
+  ========================================= */
+
+  .sp-inventory-page {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    padding: 26px;
+    background: #050d09;
+    color: #edf8ef;
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+  }
+
+  .sp-inventory-page *,
+  .sp-inventory-page *::before,
+  .sp-inventory-page *::after {
+    box-sizing: border-box;
+  }
+
+  .sp-inventory-page h2,
+  .sp-inventory-page h3,
+  .sp-inventory-page h4,
+  .sp-inventory-page p {
+    margin-top: 0;
+  }
+
+
+  /* =========================================
+     PAGE INTRODUCTION
+  ========================================= */
+
+  .sp-inventory-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .sp-inventory-welcome h2 {
+    color: #edf8ef;
+    font-size: 27px;
+    font-weight: 750;
+    margin-bottom: 9px;
+    letter-spacing: -0.5px;
+  }
+
+  .sp-inventory-welcome p {
+    color: #91a99a;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .sp-inventory-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+    min-height: 43px;
+    border: 1px solid rgba(54, 212, 119, 0.35);
+    border-radius: 9px;
+    background: rgba(54, 212, 119, 0.12);
+    color: #8af0ad;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .sp-inventory-refresh-btn:hover {
+    background: #36d477;
+    border-color: #36d477;
+    color: #052411;
+    transform: translateY(-1px);
+  }
+
+
+  /* =========================================
+     INVENTORY SUMMARY CARDS
+  ========================================= */
+
+  .sp-inventory-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+  }
+
+  .sp-inventory-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 125px;
+    padding: 21px;
+    border: 1px solid rgba(138, 240, 173, 0.11);
+    border-radius: 13px;
+    background: linear-gradient(
+      145deg,
+      #0d1e14,
+      #09150e
+    );
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .sp-inventory-summary-card:hover {
+    border-color: rgba(54, 212, 119, 0.38);
+    transform: translateY(-2px);
+  }
+
+  .sp-inventory-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 49px;
+    height: 49px;
+    border-radius: 12px;
+    background: rgba(54, 212, 119, 0.12);
+    color: #8af0ad;
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  .sp-inventory-summary-card span {
+    display: block;
+    color: #91a99a;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+  }
+
+  .sp-inventory-summary-card h3 {
+    color: #edf8ef;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-inventory-summary-card small {
+    display: block;
+    color: #718c79;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .sp-inventory-warning-card .sp-inventory-summary-icon {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf55;
+  }
+
+  .sp-inventory-warning-card:hover {
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+
+  /* =========================================
+     INVENTORY PANELS
+  ========================================= */
+
+  .sp-inventory-panel {
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 23px;
+    border: 1px solid rgba(138, 240, 173, 0.10);
+    border-radius: 13px;
+    background: linear-gradient(
+      145deg,
+      #0b1911,
+      #08130d
+    );
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+  }
+
+  .sp-inventory-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 21px;
+  }
+
+  .sp-inventory-panel-heading h3 {
+    color: #edf8ef;
+    font-size: 17px;
+    font-weight: 750;
+    margin-bottom: 7px;
+  }
+
+  .sp-inventory-panel-heading p {
+    color: #819b89;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+
+  /* =========================================
+     INVENTORY FILTERS
+  ========================================= */
+
+  .sp-inventory-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.7fr) repeat(3, minmax(150px, 1fr));
+    gap: 15px;
+    align-items: end;
+    margin-bottom: 22px;
+  }
+
+  .sp-inventory-filters > div {
+    min-width: 0;
+  }
+
+  .sp-inventory-filters label {
+    display: block;
+    color: #a9c0af;
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 9px;
+  }
+
+  .sp-inventory-filters input,
+  .sp-inventory-filters select {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid rgba(138, 240, 173, 0.16);
+    border-radius: 8px;
+    outline: none;
+    background: #07120c;
+    color: #edf8ef;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .sp-inventory-filters input::placeholder {
+    color: #607a68;
+  }
+
+  .sp-inventory-filters input:focus,
+  .sp-inventory-filters select:focus {
+    border-color: #36d477;
+    box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.10);
+  }
+
+  .sp-inventory-filters select option {
+    background: #0b1911;
+    color: #edf8ef;
+  }
+
+  .sp-inventory-filters input::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+
+
+  /* =========================================
+     INVENTORY TABLES
+  ========================================= */
+
+  .sp-inventory-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(138, 240, 173, 0.12);
+    border-radius: 10px;
+    background: #07120c;
+  }
+
+  .sp-inventory-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #dcebe0;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .sp-inventory-table thead {
+    background: #10251a;
+  }
+
+  .sp-inventory-table th {
+    padding: 16px 15px;
+    color: #a9c8b2;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(138, 240, 173, 0.13);
+  }
+
+  .sp-inventory-table td {
+    padding: 15px;
+    color: #c5d8ca;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(138, 240, 173, 0.07);
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+
+  .sp-inventory-table tbody tr {
+    background: #09160f;
+    transition: background 0.18s ease;
+  }
+
+  .sp-inventory-table tbody tr:nth-child(even) {
+    background: #0b1911;
+  }
+
+  .sp-inventory-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sp-inventory-table tbody tr:hover {
+    background: #a8edbd;
+  }
+
+  .sp-inventory-table tbody tr:hover td {
+    color: #073b1d;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-product-name {
+    color: #073b1d;
+  }
+
+  .sp-inventory-product-name {
+    color: #edf8ef !important;
+    font-weight: 700;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-status {
+    color: inherit;
+  }
+
+  .sp-inventory-empty {
+    padding: 32px 18px !important;
+    color: #819b89 !important;
+    text-align: center;
+    font-size: 13px !important;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-empty {
+    color: #073b1d !important;
+  }
+
+
+  /* =========================================
+     STOCK STATUS BADGES
+  ========================================= */
+
+  .sp-inventory-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .sp-inventory-status.in-stock {
+    background: rgba(54, 212, 119, 0.13);
+    color: #75e9a0;
+  }
+
+  .sp-inventory-status.low-stock {
+    background: rgba(245, 158, 11, 0.13);
+    color: #fbbf55;
+  }
+
+  .sp-inventory-status.out-of-stock {
+    background: rgba(239, 68, 68, 0.13);
+    color: #ff8585;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-status.in-stock {
+    background: rgba(5, 112, 45, 0.15);
+    color: #075b2b;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-status.low-stock {
+    background: rgba(180, 100, 0, 0.15);
+    color: #804500;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-status.out-of-stock {
+    background: rgba(180, 30, 30, 0.12);
+    color: #8d1616;
+  }
+
+
+  /* =========================================
+     INVENTORY ACTION BUTTON
+  ========================================= */
+
+  .sp-inventory-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 7px 12px;
+    border: 1px solid rgba(54, 212, 119, 0.3);
+    border-radius: 6px;
+    background: rgba(54, 212, 119, 0.10);
+    color: #8af0ad;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sp-inventory-action-btn:hover {
+    background: #36d477;
+    border-color: #36d477;
+    color: #052411;
+  }
+
+  .sp-inventory-table tbody tr:hover .sp-inventory-action-btn {
+    background: #073b1d;
+    border-color: #073b1d;
+    color: #a8edbd;
+  }
+
+
+  /* =========================================
+     INVENTORY MESSAGE
+  ========================================= */
+
+  .sp-inventory-message {
+    display: none;
+    margin-top: 17px;
+    padding: 13px 15px;
+    border: 1px solid rgba(54, 212, 119, 0.2);
+    border-radius: 8px;
+    background: rgba(54, 212, 119, 0.08);
+    color: #8af0ad;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .sp-inventory-message.info {
+    border-color: rgba(54, 212, 119, 0.2);
+    background: rgba(54, 212, 119, 0.08);
+    color: #8af0ad;
+  }
+
+  .sp-inventory-message.success {
+    border-color: rgba(54, 212, 119, 0.3);
+    background: rgba(54, 212, 119, 0.1);
+    color: #8af0ad;
+  }
+
+  .sp-inventory-message.error {
+    border-color: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.09);
+    color: #ff8585;
+  }
+
+
+  /* =========================================
+     PRODUCT STOCK DETAILS MODAL
+  ========================================= */
+
+  .sp-inventory-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+  }
+
+  .sp-inventory-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
+  }
+
+  .sp-inventory-modal-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 850px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 25px;
+    border: 1px solid rgba(138, 240, 173, 0.18);
+    border-radius: 15px;
+    background: linear-gradient(
+      145deg,
+      #102219,
+      #08130d
+    );
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+    animation: spInventoryModalAppear 0.2s ease;
+  }
+
+  @keyframes spInventoryModalAppear {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .sp-inventory-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid rgba(138, 240, 173, 0.13);
+  }
+
+  .sp-inventory-modal-header h3 {
+    color: #edf8ef;
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 8px;
+  }
+
+  .sp-inventory-modal-header p {
+    color: #91a99a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .sp-inventory-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(138, 240, 173, 0.17);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #a9c8b2;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sp-inventory-modal-close:hover {
+    background: rgba(239, 68, 68, 0.13);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #ff8585;
+  }
+
+
+  /* =========================================
+     INVENTORY DETAIL CARDS
+  ========================================= */
+
+  .sp-inventory-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .sp-inventory-detail-card {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid rgba(138, 240, 173, 0.12);
+    border-radius: 10px;
+    background: rgba(54, 212, 119, 0.045);
+  }
+
+  .sp-inventory-detail-card span {
+    display: block;
+    color: #91a99a;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .sp-inventory-detail-card strong {
+    display: block;
+    color: #edf8ef;
+    font-size: 16px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-inventory-detail-card .sp-inventory-status {
+    margin-top: 2px;
+  }
+
+
+  /* =========================================
+     RESPONSIVE DESIGN
+  ========================================= */
+
+  @media (max-width: 1150px) {
+
+    .sp-inventory-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sp-inventory-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+  }
+
+
+  @media (max-width: 700px) {
+
+    .sp-inventory-page {
+      padding: 17px;
+    }
+
+    .sp-inventory-welcome {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .sp-inventory-welcome h2 {
+      font-size: 23px;
+    }
+
+    .sp-inventory-refresh-btn {
+      width: 100%;
+    }
+
+    .sp-inventory-summary {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .sp-inventory-summary-card {
+      min-height: 105px;
+      padding: 17px;
+    }
+
+    .sp-inventory-summary-card h3 {
+      font-size: 23px;
+    }
+
+    .sp-inventory-filters {
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .sp-inventory-panel {
+      padding: 16px;
+    }
+
+    .sp-inventory-panel-heading h3 {
+      font-size: 16px;
+    }
+
+    .sp-inventory-modal {
+      padding: 12px;
+    }
+
+    .sp-inventory-modal-content {
+      max-height: 92vh;
+      padding: 18px;
+    }
+
+    .sp-inventory-modal-header h3 {
+      font-size: 17px;
+    }
+
+    .sp-inventory-detail-grid {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+
+  @media (max-width: 400px) {
+
+    .sp-inventory-page {
+      padding: 12px;
+    }
+
+    .sp-inventory-summary-card {
+      gap: 12px;
+    }
+
+    .sp-inventory-summary-icon {
+      width: 43px;
+      height: 43px;
+    }
+
+  }
+
+</style>
+
+
+<!-- =========================================
+     INVENTORY MANAGEMENT PAGE
+========================================= -->
+
+<section id="spInventoryPage" class="sp-inventory-page">
+
+  <!-- PAGE INTRODUCTION -->
+  <div class="sp-inventory-welcome">
+
+    <div>
+      <h2>Inventory Management</h2>
+
+      <p>
+        Monitor stock levels, inventory value, and product availability
+        across your branches.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="sp-inventory-refresh-btn"
+      id="spRefreshInventory"
+    >
+      ↻ Refresh Inventory
+    </button>
+
+  </div>
+
+
+  <!-- =========================================
+       INVENTORY SUMMARY
+  ========================================= -->
+
+  <div class="sp-inventory-summary">
+
+    <!-- TOTAL PRODUCTS -->
+    <div class="sp-inventory-summary-card">
+
+      <div class="sp-inventory-summary-icon">
+        ▦
+      </div>
+
+      <div>
+        <span>Total Products</span>
+
+        <h3 id="spInventoryTotalProducts">0</h3>
+
+        <small>Products in the catalogue</small>
+      </div>
+
+    </div>
+
+
+    <!-- TOTAL STOCK UNITS -->
+    <div class="sp-inventory-summary-card">
+
+      <div class="sp-inventory-summary-icon">
+        ▤
+      </div>
+
+      <div>
+        <span>Total Stock Units</span>
+
+        <h3 id="spInventoryTotalUnits">0</h3>
+
+        <small>Available units across branches</small>
+      </div>
+
+    </div>
+
+
+    <!-- INVENTORY VALUE -->
+    <div class="sp-inventory-summary-card">
+
+      <div class="sp-inventory-summary-icon">
+        ₦
+      </div>
+
+      <div>
+        <span>Inventory Value</span>
+
+        <h3 id="spInventoryTotalValue">₦0.00</h3>
+
+        <small>Based on product cost prices</small>
+      </div>
+
+    </div>
+
+
+    <!-- LOW STOCK PRODUCTS -->
+    <div class="sp-inventory-summary-card sp-inventory-warning-card">
+
+      <div class="sp-inventory-summary-icon">
+        !
+      </div>
+
+      <div>
+        <span>Low-Stock Products</span>
+
+        <h3 id="spInventoryLowStock">0</h3>
+
+        <small>Products requiring attention</small>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       PRODUCT INVENTORY
+  ========================================= -->
+
+  <div class="sp-inventory-panel">
+
+    <div class="sp-inventory-panel-heading">
+
+      <div>
+        <h3>Product Inventory</h3>
+
+        <p>
+          Search and monitor stock availability across your branches.
+        </p>
+      </div>
+
+    </div>
+
+
+    <!-- INVENTORY FILTERS -->
+    <div class="sp-inventory-filters">
+
+      <!-- SEARCH -->
+      <div class="sp-inventory-search">
+
+        <label for="spInventorySearch">
+          Search Products
+        </label>
+
+        <input
+          type="search"
+          id="spInventorySearch"
+          placeholder="Search product name or SKU..."
+        >
+
+      </div>
+
+
+      <!-- BRANCH FILTER -->
+      <div>
+
+        <label for="spInventoryBranchFilter">
+          Branch
+        </label>
+
+        <select id="spInventoryBranchFilter">
+
+          <option value="">
+            All Accessible Branches
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- CATEGORY FILTER -->
+      <div>
+
+        <label for="spInventoryCategoryFilter">
+          Category
+        </label>
+
+        <select id="spInventoryCategoryFilter">
+
+          <option value="">
+            All Categories
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- STOCK STATUS FILTER -->
+      <div>
+
+        <label for="spInventoryStatusFilter">
+          Stock Status
+        </label>
+
+        <select id="spInventoryStatusFilter">
+
+          <option value="">
+            All Stock Statuses
+          </option>
+
+          <option value="In stock">
+            In Stock
+          </option>
+
+          <option value="Low stock">
+            Low Stock
+          </option>
+
+          <option value="Out of stock">
+            Out of Stock
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- PRODUCT INVENTORY TABLE -->
+    <div class="sp-inventory-table-container">
+
+      <table class="sp-inventory-table">
+
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Total Stock</th>
+            <th>Cost Price</th>
+            <th>Inventory Value</th>
+            <th>Stock Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="spInventoryTableBody">
+
+          <tr>
+            <td colspan="8" class="sp-inventory-empty">
+              Inventory data will appear here.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- INVENTORY MESSAGE -->
+    <div
+      id="spInventoryMessage"
+      class="sp-inventory-message"
+      style="display:none;"
+    ></div>
+
+  </div>
+
+
+  <!-- =========================================
+       STOCK BY BRANCH
+  ========================================= -->
+
+  <div class="sp-inventory-panel">
+
+    <div class="sp-inventory-panel-heading">
+
+      <div>
+        <h3>Stock by Branch</h3>
+
+        <p>
+          Compare product quantities across your accessible branches.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="sp-inventory-table-container">
+
+      <table class="sp-inventory-table">
+
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Branch</th>
+            <th>Available Quantity</th>
+            <th>Reorder Level</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="spInventoryBranchTableBody">
+
+          <tr>
+            <td colspan="6" class="sp-inventory-empty">
+              Branch stock details will appear here.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       LOW STOCK MONITORING
+  ========================================= -->
+
+  <div class="sp-inventory-panel">
+
+    <div class="sp-inventory-panel-heading">
+
+      <div>
+        <h3>Low-Stock Monitoring</h3>
+
+        <p>
+          Products at or below their configured reorder levels.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="sp-inventory-table-container">
+
+      <table class="sp-inventory-table">
+
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Branch</th>
+            <th>Available Stock</th>
+            <th>Reorder Level</th>
+            <th>Shortage</th>
+          </tr>
+        </thead>
+
+        <tbody id="spInventoryLowStockBody">
+
+          <tr>
+            <td colspan="6" class="sp-inventory-empty">
+              Low-stock products will appear here.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       PRODUCT STOCK DETAILS MODAL
+  ========================================= -->
+
+  <div
+    id="spInventoryDetailsModal"
+    class="sp-inventory-modal"
+    style="display:none;"
+  >
+
+    <!-- MODAL BACKDROP -->
+    <div
+      class="sp-inventory-modal-backdrop"
+      id="spInventoryDetailsBackdrop"
+    ></div>
+
+
+    <!-- MODAL CONTENT -->
+    <div class="sp-inventory-modal-content">
+
+      <!-- MODAL HEADER -->
+      <div class="sp-inventory-modal-header">
+
+        <div>
+
+          <h3 id="spInventoryDetailsTitle">
+            Product Stock Details
+          </h3>
+
+          <p id="spInventoryDetailsSubtitle"></p>
+
+        </div>
+
+
+        <button
+          type="button"
+          id="spCloseInventoryDetails"
+          class="sp-inventory-modal-close"
+          aria-label="Close product stock details"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <!-- DYNAMIC PRODUCT DETAILS -->
+      <div id="spInventoryDetailsContent"></div>
+
+    </div>
+
+  </div>
+
+</section>

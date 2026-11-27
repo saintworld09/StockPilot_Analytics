@@ -1,0 +1,1270 @@
+<script>
+/**
+ * STOCKPILOT
+ * PURCHASE MANAGEMENT FRONTEND
+ *
+ * Connected to:
+ * Purchases.gs
+ */
+
+(function () {
+  "use strict";
+
+  const PURCHASE_CURRENCY = "₦";
+
+  let purchaseFormData = null;
+  let purchasePageInitialized = false;
+  let purchaseHistoryLoaded = false;
+  let purchaseDetailsCurrentId = null;
+
+  let purchaseProductRowCounter = 0;
+
+  const purchaseElements = {
+    page: document.getElementById("spPurchasesPage"),
+
+    form: document.getElementById("spNewPurchaseForm"),
+    date: document.getElementById("spPurchaseDate"),
+    branch: document.getElementById("spPurchaseBranch"),
+    supplier: document.getElementById("spPurchaseSupplier"),
+    rows: document.getElementById("spPurchaseProductRows"),
+    addRow: document.getElementById("spAddPurchaseProduct"),
+
+    productMessage: document.getElementById("spPurchaseProductMessage"),
+    totalItems: document.getElementById("spPurchaseTotalItems"),
+    total: document.getElementById("spPurchaseTotal"),
+
+    formMessage: document.getElementById("spCreatePurchaseMessage"),
+    resetForm: document.getElementById("spResetPurchaseForm"),
+    submitButton: document.getElementById("spSubmitPurchaseButton"),
+
+    totalCount: document.getElementById("spPurchasesTotalCount"),
+    totalValue: document.getElementById("spPurchasesTotalValue"),
+    completedCount: document.getElementById("spPurchasesCompletedCount"),
+    cancelledCount: document.getElementById("spPurchasesCancelledCount"),
+
+    refreshHistory: document.getElementById("spRefreshPurchasesHistory"),
+    search: document.getElementById("spPurchasesSearch"),
+    startDate: document.getElementById("spPurchasesStartDate"),
+    endDate: document.getElementById("spPurchasesEndDate"),
+    statusFilter: document.getElementById("spPurchasesStatusFilter"),
+    branchFilter: document.getElementById("spPurchasesBranchFilter"),
+    historyMessage: document.getElementById("spPurchasesHistoryMessage"),
+    historyBody: document.getElementById("spPurchasesHistoryBody"),
+
+    detailsModal: document.getElementById("spPurchaseDetailsModal"),
+    detailsBackdrop: document.getElementById("spClosePurchaseDetailsBackdrop"),
+    closeDetails: document.getElementById("spClosePurchaseDetails"),
+    detailsReference: document.getElementById("spPurchaseDetailsReference"),
+    detailsContent: document.getElementById("spPurchaseDetailsContent"),
+    cancelPurchase: document.getElementById("spCancelPurchaseButton"),
+    closeDetailsFooter: document.getElementById("spClosePurchaseDetailsFooter")
+  };
+
+  function getPurchaseSessionToken() {
+    return sessionStorage.getItem("stockpilot_session_token") || "";
+  }
+
+  function getPurchaseCurrentUser() {
+    try {
+      return JSON.parse(
+        sessionStorage.getItem("stockpilot_user") || "{}"
+      );
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function getPurchaseUserRole() {
+    const user = getPurchaseCurrentUser();
+    return String(user.role || "");
+  }
+
+  function isPurchaseOwner() {
+    return getPurchaseUserRole() === "Business Owner";
+  }
+
+  function formatPurchaseMoney(value) {
+    const amount = Number(value) || 0;
+
+    return PURCHASE_CURRENCY + " " +
+      amount.toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+  }
+
+  function escapePurchaseHtml(value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function getPurchaseToday() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+  }
+
+  function showPurchaseMessage(element, message, type) {
+    if (!element) return;
+
+    element.textContent = message || "";
+    element.className = "sp-form-message";
+
+    if (type === "success") {
+      element.classList.add("success");
+    } else if (type === "error") {
+      element.classList.add("error");
+    } else if (type === "info") {
+      element.classList.add("info");
+    }
+  }
+
+  function clearPurchaseMessages() {
+    showPurchaseMessage(purchaseElements.formMessage, "", "");
+    showPurchaseMessage(purchaseElements.productMessage, "", "");
+    showPurchaseMessage(purchaseElements.historyMessage, "", "");
+  }
+
+  function setPurchaseButtonLoading(button, loading, loadingText, normalText) {
+    if (!button) return;
+
+    button.disabled = Boolean(loading);
+    button.textContent = loading
+      ? loadingText
+      : normalText;
+  }
+
+  function runPurchaseServer(functionName, args, onSuccess, onFailure) {
+    const token = getPurchaseSessionToken();
+
+    if (!token) {
+      if (typeof onFailure === "function") {
+        onFailure({
+          message: "Your session has expired. Please sign in again."
+        });
+      }
+      return;
+    }
+
+    let runner = google.script.run
+      .withSuccessHandler(function (response) {
+        if (typeof onSuccess === "function") {
+          onSuccess(response);
+        }
+      })
+      .withFailureHandler(function (error) {
+        if (typeof onFailure === "function") {
+          onFailure(error || {
+            message: "An unexpected error occurred."
+          });
+        }
+      });
+
+    if (typeof runner[functionName] !== "function") {
+      if (typeof onFailure === "function") {
+        onFailure({
+          message: "The server function " + functionName +
+            " could not be found."
+        });
+      }
+      return;
+    }
+
+    runner[functionName].apply(runner, [token].concat(args || []));
+  }
+
+  function getSelectedPurchaseBranchId() {
+    if (!isPurchaseOwner()) {
+      return purchaseFormData &&
+        purchaseFormData.assignedBranch
+        ? purchaseFormData.assignedBranch.id
+        : "";
+    }
+
+    return purchaseElements.branch
+      ? purchaseElements.branch.value
+      : "";
+  }
+
+  function getPurchaseProductsForSelectedBranch() {
+    if (!purchaseFormData || !Array.isArray(purchaseFormData.products)) {
+      return [];
+    }
+
+    const branchId = getSelectedPurchaseBranchId();
+
+    if (!branchId) return [];
+
+    return purchaseFormData.products.filter(product =>
+      String(product.branchId) === String(branchId)
+    );
+  }
+
+  function populatePurchaseBranchOptions() {
+    if (!purchaseElements.branch || !purchaseFormData) return;
+
+    if (isPurchaseOwner()) {
+      const branches = purchaseFormData.branches || [];
+
+      purchaseElements.branch.innerHTML =
+        '<option value="">Select branch</option>' +
+        branches.map(branch =>
+          '<option value="' + escapePurchaseHtml(branch.id) + '">' +
+            escapePurchaseHtml(branch.name) +
+          '</option>'
+        ).join("");
+
+      purchaseElements.branch.disabled = false;
+    } else {
+      const assignedBranch = purchaseFormData.assignedBranch;
+
+      purchaseElements.branch.innerHTML = assignedBranch
+        ? '<option value="' + escapePurchaseHtml(assignedBranch.id) + '">' +
+            escapePurchaseHtml(assignedBranch.name) +
+          '</option>'
+        : '<option value="">No assigned branch</option>';
+
+      purchaseElements.branch.disabled = true;
+    }
+  }
+
+  function populatePurchaseSupplierOptions() {
+    if (!purchaseElements.supplier || !purchaseFormData) return;
+
+    const suppliers = purchaseFormData.suppliers || [];
+
+    purchaseElements.supplier.innerHTML =
+      '<option value="">Select supplier</option>' +
+      suppliers.map(supplier =>
+        '<option value="' + escapePurchaseHtml(supplier.id) + '">' +
+          escapePurchaseHtml(supplier.name) +
+        '</option>'
+      ).join("");
+  }
+
+  function populatePurchaseHistoryBranchFilter(options) {
+    const element = purchaseElements.branchFilter;
+
+    if (!element) return;
+
+    if (!isPurchaseOwner()) {
+      element.innerHTML = '<option value="ALL">My Branch</option>';
+      element.disabled = true;
+      return;
+    }
+
+    const branches = options || [];
+
+    element.innerHTML =
+      '<option value="ALL">All Branches</option>' +
+      branches.map(branch =>
+        '<option value="' + escapePurchaseHtml(branch.id) + '">' +
+          escapePurchaseHtml(branch.name) +
+        '</option>'
+      ).join("");
+
+    element.disabled = false;
+  }
+
+  function createPurchaseProductRow() {
+    if (!purchaseElements.rows) return;
+
+    const products = getPurchaseProductsForSelectedBranch();
+
+    if (!products.length) {
+      showPurchaseMessage(
+        purchaseElements.productMessage,
+        "No active products are assigned to the selected branch.",
+        "error"
+      );
+      return;
+    }
+
+    purchaseProductRowCounter++;
+
+    const rowId = "spPurchaseProductRow_" + purchaseProductRowCounter;
+
+    const row = document.createElement("div");
+    row.className = "sp-purchase-product-row";
+    row.id = rowId;
+
+    row.innerHTML = `
+      <div class="sp-purchase-product-field">
+        <label>Product</label>
+        <select class="sp-purchase-product-select" required>
+          <option value="">Select product</option>
+          ${products.map(product => `
+            <option
+              value="${escapePurchaseHtml(product.productId)}"
+              data-cost="${Number(product.costPrice) || 0}"
+              data-unit="${escapePurchaseHtml(product.unit || "")}"
+              data-sku="${escapePurchaseHtml(product.sku || "")}">
+              ${escapePurchaseHtml(product.productName)}
+              ${product.sku ? " (" + escapePurchaseHtml(product.sku) + ")" : ""}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+
+      <div class="sp-purchase-product-field">
+        <label>Quantity</label>
+        <input
+          type="number"
+          class="sp-purchase-quantity"
+          min="1"
+          step="1"
+          value="1"
+          required>
+      </div>
+
+      <div class="sp-purchase-product-field">
+        <label>Unit Cost (₦)</label>
+        <input
+          type="number"
+          class="sp-purchase-unit-cost"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+          required>
+      </div>
+
+      <div class="sp-purchase-product-field">
+        <label>Line Total</label>
+        <input
+          type="text"
+          class="sp-purchase-line-total"
+          value="₦ 0.00"
+          readonly>
+      </div>
+
+      <div class="sp-purchase-product-action">
+        <button
+          type="button"
+          class="sp-btn sp-btn-danger sp-purchase-remove-row">
+          Remove
+        </button>
+      </div>
+    `;
+
+    purchaseElements.rows.appendChild(row);
+
+    const productSelect = row.querySelector(".sp-purchase-product-select");
+    const quantityInput = row.querySelector(".sp-purchase-quantity");
+    const unitCostInput = row.querySelector(".sp-purchase-unit-cost");
+    const removeButton = row.querySelector(".sp-purchase-remove-row");
+
+    productSelect.addEventListener("change", function () {
+      const selectedOption = productSelect.options[productSelect.selectedIndex];
+
+      if (selectedOption && selectedOption.value) {
+        const defaultCost = Number(selectedOption.dataset.cost);
+
+        unitCostInput.value = Number.isFinite(defaultCost)
+          ? defaultCost.toFixed(2)
+          : "";
+      } else {
+        unitCostInput.value = "";
+      }
+
+      calculatePurchaseTotals();
+    });
+
+    quantityInput.addEventListener("input", calculatePurchaseTotals);
+    unitCostInput.addEventListener("input", calculatePurchaseTotals);
+
+    removeButton.addEventListener("click", function () {
+      row.remove();
+      calculatePurchaseTotals();
+    });
+
+    showPurchaseMessage(purchaseElements.productMessage, "", "");
+    calculatePurchaseTotals();
+  }
+
+  function calculatePurchaseTotals() {
+    if (!purchaseElements.rows) return;
+
+    const rows = Array.from(
+      purchaseElements.rows.querySelectorAll(".sp-purchase-product-row")
+    );
+
+    let totalItems = 0;
+    let grandTotal = 0;
+
+    rows.forEach(row => {
+      const quantityInput = row.querySelector(".sp-purchase-quantity");
+      const unitCostInput = row.querySelector(".sp-purchase-unit-cost");
+      const lineTotalInput = row.querySelector(".sp-purchase-line-total");
+
+      const quantity = Number(quantityInput.value) || 0;
+      const unitCost = Number(unitCostInput.value) || 0;
+
+      const lineTotal = quantity * unitCost;
+
+      totalItems += quantity;
+      grandTotal += lineTotal;
+
+      if (lineTotalInput) {
+        lineTotalInput.value = formatPurchaseMoney(lineTotal);
+      }
+    });
+
+    if (purchaseElements.totalItems) {
+      purchaseElements.totalItems.textContent =
+        totalItems.toLocaleString("en-NG");
+    }
+
+    if (purchaseElements.total) {
+      purchaseElements.total.textContent =
+        formatPurchaseMoney(grandTotal);
+    }
+  }
+
+  function collectPurchaseFormData() {
+    const rows = Array.from(
+      purchaseElements.rows.querySelectorAll(".sp-purchase-product-row")
+    );
+
+    const items = rows.map(row => ({
+      productId: row.querySelector(".sp-purchase-product-select").value,
+      quantity: row.querySelector(".sp-purchase-quantity").value,
+      unitCost: row.querySelector(".sp-purchase-unit-cost").value
+    }));
+
+    return {
+      branchId: getSelectedPurchaseBranchId(),
+      supplierId: purchaseElements.supplier.value,
+      purchaseDate: purchaseElements.date.value,
+      items: items
+    };
+  }
+
+  function resetPurchaseForm() {
+    if (!purchaseElements.form) return;
+
+    purchaseElements.form.reset();
+
+    if (purchaseElements.date) {
+      purchaseElements.date.value = getPurchaseToday();
+    }
+
+    if (purchaseElements.rows) {
+      purchaseElements.rows.innerHTML = "";
+    }
+
+    if (isPurchaseOwner() && purchaseElements.branch) {
+      purchaseElements.branch.value = "";
+    }
+
+    showPurchaseMessage(purchaseElements.formMessage, "", "");
+    showPurchaseMessage(purchaseElements.productMessage, "", "");
+
+    calculatePurchaseTotals();
+  }
+
+
+    function loadPurchaseFormData() {
+    showPurchaseMessage(
+      purchaseElements.formMessage,
+      "Loading purchase form...",
+      "info"
+    );
+
+    runPurchaseServer(
+      "getPurchasesFormData",
+      [],
+      function (response) {
+        if (!response || !response.success) {
+          showPurchaseMessage(
+            purchaseElements.formMessage,
+            "Unable to load purchase form data.",
+            "error"
+          );
+          return;
+        }
+
+        purchaseFormData = response;
+
+        populatePurchaseBranchOptions();
+        populatePurchaseSupplierOptions();
+
+        if (purchaseElements.date) {
+          purchaseElements.date.value = getPurchaseToday();
+          purchaseElements.date.max = getPurchaseToday();
+        }
+
+        if (purchaseElements.rows) {
+          purchaseElements.rows.innerHTML = "";
+        }
+
+        calculatePurchaseTotals();
+
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          "",
+          ""
+        );
+
+        if (isPurchaseOwner() && purchaseElements.branch) {
+          purchaseElements.branch.addEventListener(
+            "change",
+            handlePurchaseBranchChange
+          );
+        }
+
+        createPurchaseProductRow();
+      },
+      function (error) {
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          error.message || "Unable to load purchase form data.",
+          "error"
+        );
+      }
+    );
+  }
+
+  function handlePurchaseBranchChange() {
+    if (purchaseElements.rows) {
+      purchaseElements.rows.innerHTML = "";
+    }
+
+    showPurchaseMessage(
+      purchaseElements.productMessage,
+      "",
+      ""
+    );
+
+    createPurchaseProductRow();
+    calculatePurchaseTotals();
+  }
+
+  function submitNewPurchase(event) {
+    if (event) {
+      event.preventDefault();
+    }
+
+    if (!purchaseElements.form) return;
+
+    const formData = collectPurchaseFormData();
+
+    if (!formData.purchaseDate) {
+      showPurchaseMessage(
+        purchaseElements.formMessage,
+        "Please select the purchase date.",
+        "error"
+      );
+      return;
+    }
+
+    if (!formData.branchId) {
+      showPurchaseMessage(
+        purchaseElements.formMessage,
+        "Please select a branch.",
+        "error"
+      );
+      return;
+    }
+
+    if (!formData.supplierId) {
+      showPurchaseMessage(
+        purchaseElements.formMessage,
+        "Please select a supplier.",
+        "error"
+      );
+      return;
+    }
+
+    if (!formData.items.length) {
+      showPurchaseMessage(
+        purchaseElements.formMessage,
+        "Please add at least one product.",
+        "error"
+      );
+      return;
+    }
+
+    for (let i = 0; i < formData.items.length; i++) {
+      const item = formData.items[i];
+
+      if (!item.productId) {
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          "Please select a product for every product row.",
+          "error"
+        );
+        return;
+      }
+
+      const quantity = Number(item.quantity);
+      const unitCost = Number(item.unitCost);
+
+      if (
+        !Number.isInteger(quantity) ||
+        quantity <= 0
+      ) {
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          "Product quantities must be positive whole numbers.",
+          "error"
+        );
+        return;
+      }
+
+      if (!Number.isFinite(unitCost) || unitCost < 0) {
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          "Please enter a valid unit cost for every product.",
+          "error"
+        );
+        return;
+      }
+    }
+
+    setPurchaseButtonLoading(
+      purchaseElements.submitButton,
+      true,
+      "Recording Purchase...",
+      "Record Purchase"
+    );
+
+    showPurchaseMessage(
+      purchaseElements.formMessage,
+      "Recording purchase. Please wait...",
+      "info"
+    );
+
+    runPurchaseServer(
+      "createPurchase",
+      [formData],
+      function (response) {
+        setPurchaseButtonLoading(
+          purchaseElements.submitButton,
+          false,
+          "",
+          "Record Purchase"
+        );
+
+        if (!response || !response.success) {
+          showPurchaseMessage(
+            purchaseElements.formMessage,
+            "The purchase could not be recorded.",
+            "error"
+          );
+          return;
+        }
+
+        resetPurchaseForm();
+
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          response.message || "Purchase recorded successfully.",
+          "success"
+        );
+
+        loadPurchasesHistory();
+      },
+      function (error) {
+        setPurchaseButtonLoading(
+          purchaseElements.submitButton,
+          false,
+          "",
+          "Record Purchase"
+        );
+
+        showPurchaseMessage(
+          purchaseElements.formMessage,
+          error.message || "Unable to record purchase.",
+          "error"
+        );
+      }
+    );
+  }
+
+  function getPurchaseHistoryFilters() {
+    return {
+      search: purchaseElements.search
+        ? purchaseElements.search.value.trim()
+        : "",
+
+      dateFrom: purchaseElements.startDate
+        ? purchaseElements.startDate.value
+        : "",
+
+      dateTo: purchaseElements.endDate
+        ? purchaseElements.endDate.value
+        : "",
+
+      status: purchaseElements.statusFilter
+        ? purchaseElements.statusFilter.value
+        : "ALL",
+
+      branchId: purchaseElements.branchFilter
+        ? purchaseElements.branchFilter.value
+        : "ALL"
+    };
+  }
+
+  function loadPurchasesHistory() {
+    if (!purchaseElements.historyBody) return;
+
+    purchaseElements.historyBody.innerHTML =
+      '<tr><td colspan="8" class="sp-table-empty">' +
+      "Loading purchase history..." +
+      "</td></tr>";
+
+    showPurchaseMessage(
+      purchaseElements.historyMessage,
+      "",
+      ""
+    );
+
+    if (purchaseElements.refreshHistory) {
+      purchaseElements.refreshHistory.disabled = true;
+    }
+
+    runPurchaseServer(
+      "getPurchasesPageData",
+      [getPurchaseHistoryFilters()],
+      function (response) {
+        if (purchaseElements.refreshHistory) {
+          purchaseElements.refreshHistory.disabled = false;
+        }
+
+        if (!response || !response.success) {
+          purchaseElements.historyBody.innerHTML =
+            '<tr><td colspan="8" class="sp-table-empty">' +
+            "Unable to load purchase history." +
+            "</td></tr>";
+          return;
+        }
+
+        purchaseHistoryLoaded = true;
+
+        updatePurchaseSummary(response.summary || {});
+
+        if (response.filterOptions) {
+          populatePurchaseHistoryBranchFilter(
+            response.filterOptions.branches || []
+          );
+        }
+
+        renderPurchasesHistory(response.transactions || []);
+      },
+      function (error) {
+        if (purchaseElements.refreshHistory) {
+          purchaseElements.refreshHistory.disabled = false;
+        }
+
+        purchaseElements.historyBody.innerHTML =
+          '<tr><td colspan="8" class="sp-table-empty">' +
+          escapePurchaseHtml(
+            error.message || "Unable to load purchase history."
+          ) +
+          "</td></tr>";
+
+        showPurchaseMessage(
+          purchaseElements.historyMessage,
+          error.message || "Unable to load purchase history.",
+          "error"
+        );
+      }
+    );
+  }
+
+  function updatePurchaseSummary(summary) {
+    if (purchaseElements.totalCount) {
+      purchaseElements.totalCount.textContent =
+        Number(summary.totalTransactions || 0).toLocaleString("en-NG");
+    }
+
+    if (purchaseElements.totalValue) {
+      purchaseElements.totalValue.textContent =
+        formatPurchaseMoney(summary.totalAmount || 0);
+    }
+
+    if (purchaseElements.completedCount) {
+      purchaseElements.completedCount.textContent =
+        Number(summary.completedPurchases || 0).toLocaleString("en-NG");
+    }
+
+    if (purchaseElements.cancelledCount) {
+      purchaseElements.cancelledCount.textContent =
+        Number(summary.cancelledPurchases || 0).toLocaleString("en-NG");
+    }
+  }
+
+  function renderPurchasesHistory(transactions) {
+    if (!purchaseElements.historyBody) return;
+
+    if (!transactions.length) {
+      purchaseElements.historyBody.innerHTML =
+        '<tr><td colspan="8" class="sp-table-empty">' +
+        "No purchase records found." +
+        "</td></tr>";
+      return;
+    }
+
+    purchaseElements.historyBody.innerHTML = transactions.map(purchase => {
+      const status = String(purchase.status || "");
+      const isCancelled = status === "Cancelled";
+
+      const statusClass = isCancelled
+        ? "cancelled"
+        : "completed";
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapePurchaseHtml(purchase.purchaseId)}</strong>
+          </td>
+
+          <td>${escapePurchaseHtml(purchase.purchaseDate)}</td>
+
+          <td>${escapePurchaseHtml(purchase.branchName)}</td>
+
+          <td>
+            <strong>${escapePurchaseHtml(purchase.supplierName)}</strong>
+            ${
+              purchase.supplierPhone
+                ? `<small>${escapePurchaseHtml(purchase.supplierPhone)}</small>`
+                : ""
+            }
+          </td>
+
+          <td>${Number(purchase.itemCount || 0)}</td>
+
+          <td>${formatPurchaseMoney(purchase.totalAmount)}</td>
+
+          <td>
+            <span class="sp-status-badge ${statusClass}">
+              ${escapePurchaseHtml(status)}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="sp-btn sp-btn-secondary sp-purchase-view-button"
+              data-purchase-id="${escapePurchaseHtml(purchase.purchaseId)}">
+              View
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    purchaseElements.historyBody
+      .querySelectorAll(".sp-purchase-view-button")
+      .forEach(button => {
+        button.addEventListener("click", function () {
+          openPurchaseDetails(button.dataset.purchaseId);
+        });
+      });
+  }
+
+  function openPurchaseDetails(purchaseId) {
+    if (!purchaseId) return;
+
+    purchaseDetailsCurrentId = purchaseId;
+
+    if (purchaseElements.detailsModal) {
+      purchaseElements.detailsModal.style.display = "flex";
+    }
+
+    if (purchaseElements.detailsReference) {
+      purchaseElements.detailsReference.textContent = purchaseId;
+    }
+
+    if (purchaseElements.detailsContent) {
+      purchaseElements.detailsContent.innerHTML =
+        '<p class="sp-purchase-loading">Loading purchase details...</p>';
+    }
+
+    if (purchaseElements.cancelPurchase) {
+      purchaseElements.cancelPurchase.style.display = "none";
+    }
+
+    runPurchaseServer(
+      "getPurchaseDetails",
+      [purchaseId],
+      function (response) {
+        if (!response || !response.success) {
+          if (purchaseElements.detailsContent) {
+            purchaseElements.detailsContent.innerHTML =
+              '<p class="sp-purchase-error">' +
+              "Unable to load purchase details." +
+              "</p>";
+          }
+          return;
+        }
+
+        renderPurchaseDetails(response);
+      },
+      function (error) {
+        if (purchaseElements.detailsContent) {
+          purchaseElements.detailsContent.innerHTML =
+            '<p class="sp-purchase-error">' +
+            escapePurchaseHtml(
+              error.message || "Unable to load purchase details."
+            ) +
+            "</p>";
+        }
+      }
+    );
+  }
+
+  function renderPurchaseDetails(response) {
+    const transaction = response.transaction || {};
+    const details = response.details || [];
+
+    if (!purchaseElements.detailsContent) return;
+
+    const productRows = details.map(detail => `
+      <tr>
+        <td>
+          <strong>${escapePurchaseHtml(detail.productName)}</strong>
+          ${
+            detail.sku
+              ? `<small>${escapePurchaseHtml(detail.sku)}</small>`
+              : ""
+          }
+        </td>
+
+        <td>${Number(detail.quantity || 0).toLocaleString("en-NG")}</td>
+
+        <td>${formatPurchaseMoney(detail.unitCost)}</td>
+
+        <td>${formatPurchaseMoney(detail.lineTotal)}</td>
+      </tr>
+    `).join("");
+
+    const status = String(transaction.status || "");
+    const isCancelled = status === "Cancelled";
+
+    purchaseElements.detailsContent.innerHTML = `
+      <div class="sp-purchase-detail-grid">
+
+        <div class="sp-purchase-detail-item">
+          <span>Purchase ID</span>
+          <strong>${escapePurchaseHtml(transaction.purchaseId)}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Purchase Date</span>
+          <strong>${escapePurchaseHtml(transaction.purchaseDate)}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Branch</span>
+          <strong>${escapePurchaseHtml(transaction.branchName)}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Supplier</span>
+          <strong>${escapePurchaseHtml(transaction.supplierName)}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Contact Person</span>
+          <strong>${escapePurchaseHtml(transaction.supplierContactPerson || "—")}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Supplier Phone</span>
+          <strong>${escapePurchaseHtml(transaction.supplierPhone || "—")}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Supplier Email</span>
+          <strong>${escapePurchaseHtml(transaction.supplierEmail || "—")}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Recorded By</span>
+          <strong>${escapePurchaseHtml(transaction.recordedBy)}</strong>
+        </div>
+
+        <div class="sp-purchase-detail-item">
+          <span>Status</span>
+          <strong>
+            <span class="sp-status-badge ${isCancelled ? "cancelled" : "completed"}">
+              ${escapePurchaseHtml(status)}
+            </span>
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="sp-purchase-detail-address">
+        <span>Supplier Address</span>
+        <strong>${escapePurchaseHtml(transaction.supplierAddress || "—")}</strong>
+      </div>
+
+      <div class="sp-purchase-detail-table-wrapper">
+        <h4>Purchased Products</h4>
+
+        <table class="sp-purchase-detail-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Unit Cost</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${productRows || `
+              <tr>
+                <td colspan="4">No product details found.</td>
+              </tr>
+            `}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sp-purchase-detail-total">
+        <span>Total Purchase Amount</span>
+        <strong>${formatPurchaseMoney(transaction.totalAmount)}</strong>
+      </div>
+    `;
+
+    if (purchaseElements.cancelPurchase) {
+      const canCancel =
+        !isCancelled &&
+        (isPurchaseOwner() || getPurchaseUserRole() === "Branch Manager");
+
+      purchaseElements.cancelPurchase.style.display =
+        canCancel ? "inline-flex" : "none";
+    }
+  }
+
+  function closePurchaseDetailsModal() {
+    if (purchaseElements.detailsModal) {
+      purchaseElements.detailsModal.style.display = "none";
+    }
+
+    purchaseDetailsCurrentId = null;
+  }
+
+  function cancelSelectedPurchase() {
+    if (!purchaseDetailsCurrentId) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel purchase " +
+      purchaseDetailsCurrentId +
+      "?\n\nThis will reverse its contribution to inventory stock."
+    );
+
+    if (!confirmed) return;
+
+    setPurchaseButtonLoading(
+      purchaseElements.cancelPurchase,
+      true,
+      "Cancelling...",
+      "Cancel Purchase"
+    );
+
+    runPurchaseServer(
+      "cancelPurchase",
+      [purchaseDetailsCurrentId],
+      function (response) {
+        setPurchaseButtonLoading(
+          purchaseElements.cancelPurchase,
+          false,
+          "",
+          "Cancel Purchase"
+        );
+
+        if (!response || !response.success) {
+          window.alert("The purchase could not be cancelled.");
+          return;
+        }
+
+        window.alert(
+          response.message || "Purchase cancelled successfully."
+        );
+
+        closePurchaseDetailsModal();
+        loadPurchasesHistory();
+      },
+      function (error) {
+        setPurchaseButtonLoading(
+          purchaseElements.cancelPurchase,
+          false,
+          "",
+          "Cancel Purchase"
+        );
+
+        window.alert(
+          error.message || "Unable to cancel this purchase."
+        );
+      }
+    );
+  }
+
+  function clearPurchaseHistoryFilters() {
+    if (purchaseElements.search) {
+      purchaseElements.search.value = "";
+    }
+
+    if (purchaseElements.startDate) {
+      purchaseElements.startDate.value = "";
+    }
+
+    if (purchaseElements.endDate) {
+      purchaseElements.endDate.value = "";
+    }
+
+    if (purchaseElements.statusFilter) {
+      purchaseElements.statusFilter.value = "ALL";
+    }
+
+    if (purchaseElements.branchFilter) {
+      purchaseElements.branchFilter.value = "ALL";
+    }
+
+    loadPurchasesHistory();
+  }
+
+  function initializePurchaseEvents() {
+    if (purchaseElements.form) {
+      purchaseElements.form.addEventListener(
+        "submit",
+        submitNewPurchase
+      );
+    }
+
+    if (purchaseElements.addRow) {
+      purchaseElements.addRow.addEventListener(
+        "click",
+        createPurchaseProductRow
+      );
+    }
+
+    if (purchaseElements.resetForm) {
+      purchaseElements.resetForm.addEventListener(
+        "click",
+        resetPurchaseForm
+      );
+    }
+
+    if (purchaseElements.refreshHistory) {
+      purchaseElements.refreshHistory.addEventListener(
+        "click",
+        loadPurchasesHistory
+      );
+    }
+
+    if (purchaseElements.search) {
+      purchaseElements.search.addEventListener(
+        "input",
+        function () {
+          loadPurchasesHistory();
+        }
+      );
+    }
+
+    [
+      purchaseElements.startDate,
+      purchaseElements.endDate,
+      purchaseElements.statusFilter,
+      purchaseElements.branchFilter
+    ].forEach(element => {
+      if (element) {
+        element.addEventListener(
+          "change",
+          loadPurchasesHistory
+        );
+      }
+    });
+
+    if (purchaseElements.detailsBackdrop) {
+      purchaseElements.detailsBackdrop.addEventListener(
+        "click",
+        closePurchaseDetailsModal
+      );
+    }
+
+    if (purchaseElements.closeDetails) {
+      purchaseElements.closeDetails.addEventListener(
+        "click",
+        closePurchaseDetailsModal
+      );
+    }
+
+    if (purchaseElements.closeDetailsFooter) {
+      purchaseElements.closeDetailsFooter.addEventListener(
+        "click",
+        closePurchaseDetailsModal
+      );
+    }
+
+    if (purchaseElements.cancelPurchase) {
+      purchaseElements.cancelPurchase.addEventListener(
+        "click",
+        cancelSelectedPurchase
+      );
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (
+        event.key === "Escape" &&
+        purchaseElements.detailsModal &&
+        purchaseElements.detailsModal.style.display === "flex"
+      ) {
+        closePurchaseDetailsModal();
+      }
+    });
+  }
+
+  /**
+   * Called when the Purchases page is opened.
+   * Safe to call again when navigating back to the page.
+   */
+  window.initializePurchasesPage = function () {
+    if (!purchaseElements.page) return;
+
+    if (!purchasePageInitialized) {
+      initializePurchaseEvents();
+      purchasePageInitialized = true;
+    }
+
+    if (!purchaseFormData) {
+      loadPurchaseFormData();
+    }
+
+    if (!purchaseHistoryLoaded) {
+      loadPurchasesHistory();
+    }
+  };
+
+  /**
+   * Allows the navigation code to refresh
+   * purchase history whenever required.
+   */
+  window.refreshPurchasesPage = function () {
+    loadPurchasesHistory();
+  };
+
+  /**
+   * Reset cached data if the user signs out.
+   */
+  window.resetPurchasesPage = function () {
+    purchaseFormData = null;
+    purchaseHistoryLoaded = false;
+    purchaseDetailsCurrentId = null;
+    purchasePageInitialized = false;
+  };
+
+})();
+</script>
+

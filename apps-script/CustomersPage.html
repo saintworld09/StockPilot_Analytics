@@ -1,0 +1,1974 @@
+
+<!-- =====================================================
+     STOCKPILOT - CUSTOMERS PAGE
+     Premium Green & Black Glassmorphism Design
+     Customer Management and Purchase History
+====================================================== -->
+
+<section id="spCustomersPage" class="sp-products-page" style="display: none;">
+
+  <style>
+    /* =========================================
+       STOCKPILOT CUSTOMERS
+       PREMIUM GREEN & BLACK GLASS THEME
+       ========================================= */
+
+    #spCustomersPage {
+      --cp-bg: #07120d;
+      --cp-surface: rgba(13, 31, 21, 0.88);
+      --cp-surface-light: rgba(20, 44, 29, 0.78);
+      --cp-border: rgba(109, 180, 126, 0.17);
+      --cp-border-bright: rgba(89, 205, 119, 0.35);
+      --cp-green: #36d477;
+      --cp-green-light: #8af0ad;
+      --cp-text: #edf8ef;
+      --cp-muted: #91a99a;
+
+      width: 100%;
+      min-height: 100%;
+      padding: 30px;
+      color: var(--cp-text);
+      font-family: Arial, Helvetica, sans-serif;
+      box-sizing: border-box;
+
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(27, 128, 65, 0.19), transparent 35%),
+        radial-gradient(ellipse at 95% 35%, rgba(18, 100, 48, 0.12), transparent 32%),
+        linear-gradient(145deg, #050d09 0%, #091710 48%, #07120d 100%);
+    }
+
+    #spCustomersPage *,
+    #spCustomersPage *::before,
+    #spCustomersPage *::after {
+      box-sizing: border-box;
+    }
+
+    /* =========================================
+       PAGE INTRODUCTION
+       ========================================= */
+
+    #spCustomersPage .sp-products-welcome {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+
+      padding: 37px 38px;
+      margin-bottom: 25px;
+
+      border: 1px solid rgba(91, 190, 119, 0.25);
+      border-radius: 22px;
+
+      color: #ffffff;
+
+      background:
+        radial-gradient(circle at 85% 20%, rgba(68, 224, 117, 0.20), transparent 30%),
+        radial-gradient(circle at 10% 100%, rgba(20, 125, 62, 0.28), transparent 45%),
+        linear-gradient(120deg, rgba(5, 24, 13, 0.98), rgba(10, 48, 26, 0.96) 55%, rgba(7, 34, 19, 0.98));
+
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.27),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    }
+
+    #spCustomersPage .sp-products-welcome::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 280px;
+      height: 280px;
+      right: 5%;
+      top: -175px;
+      border: 1px solid rgba(126, 239, 157, 0.17);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 25px rgba(126, 239, 157, 0.025),
+        0 0 0 55px rgba(126, 239, 157, 0.025),
+        0 0 0 85px rgba(126, 239, 157, 0.018);
+      pointer-events: none;
+    }
+
+    #spCustomersPage .sp-products-welcome h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 12px;
+      color: #ffffff;
+      font-size: 29px;
+      line-height: 1.3;
+      font-weight: 750;
+      letter-spacing: -0.9px;
+    }
+
+    #spCustomersPage .sp-products-welcome p {
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
+      margin: 0;
+      color: rgba(226, 246, 232, 0.69);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    /* =========================================
+       PRIMARY BUTTON
+       ========================================= */
+
+    #spCustomersPage .sp-products-primary-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+
+      min-height: 46px;
+      padding: 12px 20px;
+
+      border: 1px solid rgba(125, 244, 160, 0.42);
+      border-radius: 10px;
+
+      color: #052010;
+      background: linear-gradient(135deg, #78eca0 0%, #36d477 48%, #19a951 100%);
+
+      box-shadow:
+        0 7px 20px rgba(24, 181, 83, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      cursor: pointer;
+
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-primary-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow:
+        0 10px 27px rgba(24, 181, 83, 0.27),
+        0 0 20px rgba(54, 212, 119, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    #spCustomersPage .sp-products-primary-btn:active {
+      transform: translateY(0);
+    }
+
+    #spCustomersPage .sp-products-primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* =========================================
+       SUMMARY CARDS
+       ========================================= */
+
+    #spCustomersPage .sp-products-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    #spCustomersPage .sp-products-summary-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+
+      display: flex;
+      align-items: center;
+      gap: 19px;
+
+      min-height: 140px;
+      padding: 25px 27px;
+
+      border: 1px solid var(--cp-border);
+      border-radius: 18px;
+
+      background:
+        linear-gradient(145deg, rgba(25, 57, 36, 0.73), rgba(8, 23, 14, 0.88));
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #spCustomersPage .sp-products-summary-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      width: 48px;
+      height: 2px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, transparent, var(--cp-green), transparent);
+      opacity: 0.85;
+    }
+
+    #spCustomersPage .sp-products-summary-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--cp-border-bright);
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.30),
+        0 0 22px rgba(40, 205, 101, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    #spCustomersPage .sp-products-summary-card > div:last-child {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    #spCustomersPage .sp-products-summary-card span {
+      display: block;
+      margin-bottom: 12px;
+      color: #91aa99;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.35px;
+    }
+
+    #spCustomersPage .sp-products-summary-card h3 {
+      margin: 0;
+      color: #f2fff5;
+      font-size: 34px;
+      line-height: 1.1;
+      font-weight: 750;
+      letter-spacing: -1px;
+      overflow-wrap: anywhere;
+    }
+
+    #spCustomersPage .sp-products-summary-card:nth-child(2) h3 {
+      color: #57e68d;
+    }
+
+    #spCustomersPage .sp-products-summary-card:nth-child(3) h3 {
+      color: #e6c17d;
+    }
+
+    #spCustomersPage .sp-products-summary-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 48px;
+
+      width: 48px;
+      height: 48px;
+
+      border: 1px solid rgba(93, 218, 132, 0.25);
+      border-radius: 14px;
+
+      color: #8af0ad;
+      background: rgba(45, 168, 88, 0.14);
+
+      font-size: 23px;
+      font-weight: 700;
+
+      box-shadow: 0 0 20px rgba(54, 212, 119, 0.07);
+    }
+
+    #spCustomersPage .sp-products-active-icon {
+      color: #6df0a0;
+      border-color: rgba(83, 224, 132, 0.3);
+      background: rgba(30, 157, 75, 0.18);
+    }
+
+    #spCustomersPage .sp-products-inactive-icon {
+      color: #e6c17d;
+      border-color: rgba(230, 193, 125, 0.25);
+      background: rgba(166, 120, 42, 0.13);
+    }
+
+    #spCustomersPage .sp-products-category-icon {
+      color: #a7d5fa;
+      border-color: rgba(105, 169, 221, 0.25);
+      background: rgba(35, 88, 130, 0.16);
+    }
+
+    /* =========================================
+       GLASS PANELS
+       ========================================= */
+
+    #spCustomersPage .sp-products-panel {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+
+      margin-bottom: 23px;
+      padding: 27px;
+
+      border: 1px solid rgba(105, 171, 119, 0.19);
+      border-radius: 20px;
+
+      background:
+        linear-gradient(145deg, rgba(19, 42, 27, 0.86), rgba(8, 22, 14, 0.91));
+
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #spCustomersPage .sp-products-panel:hover {
+      border-color: rgba(89, 205, 119, 0.29);
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.29),
+        0 0 24px rgba(40, 205, 101, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    #spCustomersPage .sp-products-panel-heading,
+    #spCustomersPage .sp-products-table-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 23px;
+    }
+
+    #spCustomersPage .sp-products-panel-heading h3,
+    #spCustomersPage .sp-products-table-heading h3 {
+      margin: 0 0 9px;
+      color: #effbf1;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.35px;
+    }
+
+    #spCustomersPage .sp-products-panel-heading h3::before,
+    #spCustomersPage .sp-products-table-heading h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      margin-right: 11px;
+      vertical-align: -3px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #8af0ad, #20a956);
+      box-shadow: 0 0 12px rgba(54, 212, 119, 0.4);
+    }
+
+    #spCustomersPage .sp-products-panel-heading p,
+    #spCustomersPage .sp-products-table-heading p {
+      margin: 0;
+      color: #91a99a;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* =========================================
+       FILTERS
+       ========================================= */
+
+    #spCustomersPage .sp-products-filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.6fr) minmax(145px, 1fr) minmax(140px, 1fr) auto;
+      align-items: end;
+      gap: 16px;
+    }
+
+    #spCustomersPage .sp-products-filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    #spCustomersPage .sp-products-filter-field label {
+      color: #c1d6c7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15px;
+    }
+
+    #spCustomersPage .sp-products-filter-field input,
+    #spCustomersPage .sp-products-filter-field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 13px;
+
+      border: 1px solid rgba(112, 165, 120, 0.23);
+      border-radius: 10px;
+      outline: none;
+
+      color: #e8f5eb;
+      background: rgba(4, 17, 10, 0.65);
+
+      font-family: inherit;
+      font-size: 12px;
+
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.18);
+
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-filter-field input::placeholder {
+      color: #708778;
+    }
+
+    #spCustomersPage .sp-products-filter-field input:hover,
+    #spCustomersPage .sp-products-filter-field select:hover {
+      border-color: rgba(89, 205, 119, 0.43);
+      background: rgba(8, 28, 16, 0.86);
+    }
+
+    #spCustomersPage .sp-products-filter-field input:focus,
+    #spCustomersPage .sp-products-filter-field select:focus {
+      border-color: #36c970;
+      background: rgba(7, 30, 16, 0.96);
+      box-shadow:
+        0 0 0 3px rgba(54, 201, 112, 0.12),
+        0 0 18px rgba(54, 201, 112, 0.07);
+    }
+
+    #spCustomersPage .sp-products-filter-field select {
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    #spCustomersPage .sp-products-filter-field select option {
+      color: #e8f5eb;
+      background: #0c2014;
+    }
+
+    #spCustomersPage .sp-products-filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    #spCustomersPage .sp-products-filter-btn,
+    #spCustomersPage .sp-products-reset-btn,
+    #spCustomersPage .sp-products-refresh-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+
+      min-height: 45px;
+      padding: 11px 15px;
+
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+
+      transition: all 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-filter-btn {
+      border: 1px solid rgba(125, 244, 160, 0.36);
+      color: #052010;
+      background: linear-gradient(135deg, #78eca0, #36d477 55%, #19a951);
+      box-shadow: 0 5px 16px rgba(24, 181, 83, 0.14);
+    }
+
+    #spCustomersPage .sp-products-filter-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow: 0 8px 20px rgba(24, 181, 83, 0.23);
+    }
+
+    #spCustomersPage .sp-products-reset-btn {
+      border: 1px solid rgba(153, 182, 161, 0.22);
+      color: #c5d9cb;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    #spCustomersPage .sp-products-reset-btn:hover {
+      color: #ffffff;
+      border-color: rgba(89, 205, 119, 0.38);
+      background: rgba(54, 212, 119, 0.11);
+    }
+
+    #spCustomersPage .sp-products-refresh-btn {
+      border: 1px solid rgba(89, 205, 119, 0.28);
+      color: #8af0ad;
+      background: rgba(38, 151, 77, 0.13);
+    }
+
+    #spCustomersPage .sp-products-refresh-btn:hover {
+      color: #062311;
+      border-color: #5bdd8b;
+      background: #8af0ad;
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       MESSAGES
+       ========================================= */
+
+    #spCustomersPage .sp-products-message {
+      margin: 0 0 18px;
+      padding: 13px 15px;
+
+      border: 1px solid rgba(105, 171, 119, 0.22);
+      border-radius: 11px;
+
+      color: #bfe9cc;
+      background: rgba(22, 112, 55, 0.13);
+
+      font-size: 12px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    #spCustomersPage .sp-products-message.success {
+      color: #8af0ad;
+      background: rgba(22, 112, 55, 0.17);
+      border-color: rgba(69, 201, 108, 0.28);
+    }
+
+    #spCustomersPage .sp-products-message.error {
+      color: #ffaaa3;
+      background: rgba(133, 39, 39, 0.19);
+      border-color: rgba(229, 104, 96, 0.29);
+    }
+
+    #spCustomersPage .sp-products-message.info {
+      color: #a7d5fa;
+      background: rgba(35, 88, 130, 0.18);
+      border-color: rgba(105, 169, 221, 0.27);
+    }
+
+    /* =========================================
+       TABLE
+       ========================================= */
+
+    #spCustomersPage .sp-products-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+
+      border: 1px solid rgba(104, 159, 114, 0.18);
+      border-radius: 13px;
+
+      background: rgba(4, 17, 10, 0.38);
+    }
+
+    #spCustomersPage .sp-products-table {
+      width: 100%;
+      min-width: 1050px;
+
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+    }
+
+    /* TABLE HEADER */
+
+    #spCustomersPage .sp-products-table thead {
+      background: #123d25 !important;
+    }
+
+    #spCustomersPage .sp-products-table th {
+      padding: 16px 14px;
+
+      border-bottom: 1px solid rgba(105, 220, 137, 0.28);
+
+      color: #a8edbd !important;
+      background: linear-gradient(180deg, #17482c, #10351f) !important;
+
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.65px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* NORMAL TABLE ROWS */
+
+    #spCustomersPage .sp-products-table tbody tr {
+      background: rgba(13, 36, 22, 0.88) !important;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-table tbody tr:nth-child(even) {
+      background: rgba(19, 47, 29, 0.92) !important;
+    }
+
+    #spCustomersPage .sp-products-table tbody tr td {
+      padding: 15px 14px;
+
+      border-bottom: 1px solid rgba(105, 171, 119, 0.15);
+
+      color: #d7eadd !important;
+      background: transparent !important;
+
+      font-size: 12px;
+      vertical-align: middle;
+      white-space: normal;
+
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* TABLE HOVER */
+
+    #spCustomersPage .sp-products-table tbody tr:hover,
+    #spCustomersPage .sp-products-table tbody tr:hover td {
+      background: #a8edbd !important;
+      color: #073b1d !important;
+    }
+
+    #spCustomersPage .sp-products-table tbody tr:hover td {
+      border-bottom-color: #7bd99a !important;
+    }
+
+    #spCustomersPage .sp-products-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    #spCustomersPage .sp-products-table tbody tr td button {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TABLE FOOTER */
+
+    #spCustomersPage .sp-products-table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+
+      margin-top: 17px;
+      padding: 13px 3px 0;
+
+      border-top: 1px solid rgba(105, 171, 119, 0.13);
+
+      color: #91a99a;
+      font-size: 11px;
+    }
+
+    /* =========================================
+       LOADING STATE
+       ========================================= */
+
+    #spCustomersPage .sp-products-loading {
+      padding: 35px 18px;
+      text-align: center;
+      color: #a8c2af;
+    }
+
+    #spCustomersPage .sp-products-loading p {
+      margin: 13px 0 0;
+      color: #91a99a;
+      font-size: 12px;
+    }
+
+    #spCustomersPage .sp-products-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto;
+
+      border: 3px solid rgba(138, 240, 173, 0.14);
+      border-top-color: #57e68d;
+      border-radius: 50%;
+
+      animation: cpSpinner 0.8s linear infinite;
+    }
+
+    @keyframes cpSpinner {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* =========================================
+       EMPTY STATE
+       ========================================= */
+
+    #spCustomersPage .sp-products-empty {
+      padding: 35px 20px;
+      text-align: center;
+
+      border: 1px dashed rgba(105, 171, 119, 0.22);
+      border-radius: 12px;
+
+      color: #91a99a;
+      background: rgba(5, 19, 11, 0.55);
+    }
+
+    #spCustomersPage .sp-products-empty-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 15px;
+
+      border: 1px solid rgba(93, 218, 132, 0.22);
+      border-radius: 15px;
+
+      color: #8af0ad;
+      background: rgba(45, 168, 88, 0.13);
+
+      font-size: 25px;
+    }
+
+    #spCustomersPage .sp-products-empty h3 {
+      margin: 0 0 9px;
+      color: #dff5e5;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    #spCustomersPage .sp-products-empty p {
+      margin: 0;
+      color: #91a99a;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* =========================================
+       MODAL OVERLAYS
+       ========================================= */
+
+    #spCustomersPage .sp-products-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      padding: 24px;
+
+      background: rgba(1, 8, 4, 0.82);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+    }
+
+    #spCustomersPage .sp-products-modal {
+      position: relative;
+
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100vh - 48px);
+
+      overflow-y: auto;
+
+      padding: 28px;
+
+      border: 1px solid rgba(105, 190, 124, 0.25);
+      border-radius: 20px;
+
+      color: #edf8ef;
+
+      background:
+        radial-gradient(circle at 100% 0%, rgba(39, 143, 75, 0.12), transparent 32%),
+        linear-gradient(145deg, #102a19, #07160d 75%);
+
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+      animation: cpModalEnter 0.22s ease;
+    }
+
+    #spCustomersPage .sp-products-history-modal {
+      max-width: 950px;
+    }
+
+    #spCustomersPage .sp-products-confirm-modal {
+      max-width: 480px;
+    }
+
+    @keyframes cpModalEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* =========================================
+       MODAL HEADER
+       ========================================= */
+
+    #spCustomersPage .sp-products-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+
+      margin-bottom: 25px;
+      padding-bottom: 19px;
+
+      border-bottom: 1px solid rgba(105, 171, 119, 0.18);
+    }
+
+    #spCustomersPage .sp-products-modal-header h3 {
+      margin: 0 0 9px;
+      color: #f0fff3;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.4px;
+    }
+
+    #spCustomersPage .sp-products-modal-header p {
+      margin: 0;
+      color: #91a99a;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    #spCustomersPage .sp-products-modal-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 35px;
+
+      width: 35px;
+      height: 35px;
+
+      border: 1px solid rgba(150, 190, 159, 0.2);
+      border-radius: 9px;
+
+      color: #c5d9cb;
+      background: rgba(255, 255, 255, 0.045);
+
+      font-family: inherit;
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+
+      transition: all 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-modal-close:hover {
+      color: #ffffff;
+      border-color: rgba(255, 112, 102, 0.5);
+      background: rgba(172, 57, 49, 0.25);
+      transform: rotate(90deg);
+    }
+
+    /* =========================================
+       FORM SECTIONS
+       ========================================= */
+
+    #spCustomersPage .sp-products-form-section {
+      margin-bottom: 24px;
+      padding: 20px;
+
+      border: 1px solid rgba(105, 171, 119, 0.17);
+      border-radius: 14px;
+
+      background: rgba(4, 18, 10, 0.43);
+    }
+
+    #spCustomersPage .sp-products-form-section h4 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      margin: 0 0 19px;
+
+      color: #a8edbd;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    #spCustomersPage .sp-products-form-section h4::before {
+      content: "";
+      width: 3px;
+      height: 17px;
+      border-radius: 4px;
+      background: #36d477;
+      box-shadow: 0 0 10px rgba(54, 212, 119, 0.35);
+    }
+
+    #spCustomersPage .sp-products-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    #spCustomersPage .sp-products-form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #spCustomersPage .sp-products-form-field label {
+      color: #c1d6c7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15px;
+    }
+
+    #spCustomersPage .sp-products-form-field input,
+    #spCustomersPage .sp-products-form-field select,
+    #spCustomersPage .sp-products-form-field textarea {
+      width: 100%;
+      min-height: 45px;
+      padding: 11px 13px;
+
+      border: 1px solid rgba(112, 165, 120, 0.23);
+      border-radius: 9px;
+      outline: none;
+
+      color: #e8f5eb;
+      background: rgba(4, 17, 10, 0.65);
+
+      font-family: inherit;
+      font-size: 12px;
+
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.18);
+
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-form-field input::placeholder,
+    #spCustomersPage .sp-products-form-field textarea::placeholder {
+      color: #708778;
+    }
+
+    #spCustomersPage .sp-products-form-field input:hover,
+    #spCustomersPage .sp-products-form-field select:hover,
+    #spCustomersPage .sp-products-form-field textarea:hover {
+      border-color: rgba(89, 205, 119, 0.43);
+      background: rgba(8, 28, 16, 0.86);
+    }
+
+    #spCustomersPage .sp-products-form-field input:focus,
+    #spCustomersPage .sp-products-form-field select:focus,
+    #spCustomersPage .sp-products-form-field textarea:focus {
+      border-color: #36c970;
+      background: rgba(7, 30, 16, 0.96);
+      box-shadow:
+        0 0 0 3px rgba(54, 201, 112, 0.12),
+        0 0 18px rgba(54, 201, 112, 0.07);
+    }
+
+    #spCustomersPage .sp-products-form-field select {
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    #spCustomersPage .sp-products-form-field select option {
+      color: #e8f5eb;
+      background: #0c2014;
+    }
+
+    #spCustomersPage .sp-products-form-field textarea {
+      min-height: 85px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    #spCustomersPage .sp-products-form-field small {
+      color: #829b8a;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    /* DETAILS INFORMATION */
+
+    #spCustomersPage .sp-products-form-field > p {
+      min-height: 42px;
+      margin: 0;
+      padding: 11px 12px;
+
+      border: 1px solid rgba(105, 171, 119, 0.13);
+      border-radius: 8px;
+
+      color: #e2f5e7;
+      background: rgba(20, 44, 29, 0.65);
+
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       MODAL SUMMARY CARDS
+       ========================================= */
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+
+      min-width: 0;
+      min-height: 95px;
+      padding: 15px;
+
+      border: 1px solid rgba(109, 180, 126, 0.17);
+      border-radius: 12px;
+
+      background: linear-gradient(145deg, rgba(25, 57, 36, 0.73), rgba(8, 23, 14, 0.88));
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 35px;
+
+      width: 35px;
+      height: 35px;
+
+      border: 1px solid rgba(93, 218, 132, 0.25);
+      border-radius: 10px;
+
+      color: #8af0ad;
+      background: rgba(45, 168, 88, 0.14);
+
+      font-size: 17px;
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-card span {
+      display: block;
+      margin-bottom: 7px;
+      color: #91aa99;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-card h3 {
+      margin: 0;
+      color: #f2fff5;
+      font-size: 17px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-card:nth-child(2) h3 {
+      color: #57e68d;
+    }
+
+    #spCustomersPage .sp-products-form-section .sp-products-summary-card:nth-child(3) h3 {
+      color: #a7d5fa;
+    }
+
+    /* =========================================
+       FORM ACTIONS
+       ========================================= */
+
+    #spCustomersPage .sp-products-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 11px;
+
+      margin-top: 23px;
+      padding-top: 18px;
+
+      border-top: 1px solid rgba(105, 171, 119, 0.16);
+    }
+
+    #spCustomersPage .sp-products-cancel-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      min-height: 44px;
+      padding: 11px 20px;
+
+      border: 1px solid rgba(153, 182, 161, 0.23);
+      border-radius: 9px;
+
+      color: #c5d9cb;
+      background: rgba(255, 255, 255, 0.045);
+
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+
+      transition: all 0.2s ease;
+    }
+
+    #spCustomersPage .sp-products-cancel-btn:hover {
+      color: #ffffff;
+      border-color: rgba(255, 112, 102, 0.42);
+      background: rgba(172, 57, 49, 0.18);
+    }
+
+    /* =========================================
+       FOCUS ACCESSIBILITY
+       ========================================= */
+
+    #spCustomersPage button:focus-visible,
+    #spCustomersPage input:focus-visible,
+    #spCustomersPage select:focus-visible,
+    #spCustomersPage textarea:focus-visible {
+      outline: 2px solid rgba(92, 235, 137, 0.48);
+      outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE DESIGN
+       ========================================= */
+
+    @media (max-width: 1200px) {
+      #spCustomersPage .sp-products-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #spCustomersPage .sp-products-filter-actions {
+        align-self: end;
+      }
+    }
+
+    @media (max-width: 900px) {
+      #spCustomersPage {
+        padding: 23px;
+      }
+
+      #spCustomersPage .sp-products-summary {
+        gap: 13px;
+      }
+
+      #spCustomersPage .sp-products-summary-card {
+        padding: 20px;
+      }
+
+      #spCustomersPage .sp-products-summary-icon {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+      }
+
+      #spCustomersPage .sp-products-summary-card h3 {
+        font-size: 29px;
+      }
+
+      #spCustomersPage .sp-products-panel {
+        padding: 23px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      #spCustomersPage {
+        padding: 17px;
+      }
+
+      #spCustomersPage .sp-products-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 26px 23px;
+        border-radius: 17px;
+      }
+
+      #spCustomersPage .sp-products-welcome h2 {
+        font-size: 23px;
+      }
+
+      #spCustomersPage .sp-products-welcome p {
+        font-size: 12px;
+      }
+
+      #spCustomersPage .sp-products-welcome .sp-products-primary-btn {
+        width: 100%;
+      }
+
+      #spCustomersPage .sp-products-summary {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
+      #spCustomersPage .sp-products-summary-card {
+        min-height: 105px;
+        padding: 19px 21px;
+      }
+
+      #spCustomersPage .sp-products-summary-card h3 {
+        font-size: 29px;
+      }
+
+      #spCustomersPage .sp-products-panel {
+        padding: 19px;
+        border-radius: 16px;
+      }
+
+      #spCustomersPage .sp-products-panel-heading,
+      #spCustomersPage .sp-products-table-heading {
+        align-items: flex-start;
+      }
+
+      #spCustomersPage .sp-products-panel-heading h3,
+      #spCustomersPage .sp-products-table-heading h3 {
+        font-size: 16px;
+      }
+
+      #spCustomersPage .sp-products-filters {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      #spCustomersPage .sp-products-filter-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #spCustomersPage .sp-products-filter-btn,
+      #spCustomersPage .sp-products-reset-btn {
+        width: 100%;
+      }
+
+      #spCustomersPage .sp-products-table-heading {
+        flex-direction: column;
+      }
+
+      #spCustomersPage .sp-products-refresh-btn {
+        width: 100%;
+      }
+
+      #spCustomersPage .sp-products-modal-overlay {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      #spCustomersPage .sp-products-modal {
+        max-height: calc(100vh - 24px);
+        padding: 20px;
+        border-radius: 16px;
+      }
+
+      #spCustomersPage .sp-products-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #spCustomersPage .sp-products-form-section {
+        padding: 15px;
+      }
+
+      #spCustomersPage .sp-products-form-section .sp-products-summary {
+        grid-template-columns: 1fr;
+      }
+
+      #spCustomersPage .sp-products-form-actions {
+        flex-wrap: wrap;
+      }
+
+      #spCustomersPage .sp-products-form-actions button {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 400px) {
+      #spCustomersPage {
+        padding: 12px;
+      }
+
+      #spCustomersPage .sp-products-panel {
+        padding: 15px;
+      }
+
+      #spCustomersPage .sp-products-welcome h2 {
+        font-size: 20px;
+      }
+
+      #spCustomersPage .sp-products-modal {
+        padding: 16px;
+      }
+
+      #spCustomersPage .sp-products-modal-header h3 {
+        font-size: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #spCustomersPage *,
+      #spCustomersPage *::before,
+      #spCustomersPage *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+
+  <!-- PAGE INTRODUCTION -->
+  <div class="sp-products-welcome">
+    <div>
+      <h2>Customer Management</h2>
+      <p>
+        Manage your customers, maintain customer records,
+        and review their purchase history.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="sp-products-primary-btn"
+      id="spCustomersAddButton"
+      onclick="openCustomersCreateModal()">
+      + Add Customer
+    </button>
+  </div>
+
+
+  <!-- SUMMARY CARDS -->
+  <div class="sp-products-summary">
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon">♙</div>
+      <div>
+        <span>Total Customers</span>
+        <h3 id="spCustomersTotal">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon sp-products-active-icon">✓</div>
+      <div>
+        <span>Active Customers</span>
+        <h3 id="spCustomersActive">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-products-summary-card">
+      <div class="sp-products-summary-icon sp-products-inactive-icon">◷</div>
+      <div>
+        <span>Inactive Customers</span>
+        <h3 id="spCustomersInactive">0</h3>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- FILTER PANEL -->
+  <div class="sp-products-panel">
+
+    <div class="sp-products-panel-heading">
+      <div>
+        <h3>Customer Directory</h3>
+        <p>Search and manage registered customers.</p>
+      </div>
+    </div>
+
+    <div class="sp-products-filters">
+
+      <div class="sp-products-filter-field sp-products-search-field">
+        <label for="spCustomersSearch">Search Customers</label>
+        <input
+          type="text"
+          id="spCustomersSearch"
+          placeholder="Search by name, phone, email or ID...">
+      </div>
+
+      <div
+        class="sp-products-filter-field"
+        id="spCustomersBranchFilterContainer">
+
+        <label for="spCustomersBranchFilter">Branch</label>
+
+        <select id="spCustomersBranchFilter">
+          <option value="">All Branches</option>
+        </select>
+
+      </div>
+
+      <div class="sp-products-filter-field">
+
+        <label for="spCustomersStatusFilter">Status</label>
+
+        <select id="spCustomersStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+
+      </div>
+
+      <div class="sp-products-filter-actions">
+
+        <button
+          type="button"
+          class="sp-products-filter-btn"
+          id="spCustomersApplyFilters">
+          Apply Filters
+        </button>
+
+        <button
+          type="button"
+          class="sp-products-reset-btn"
+          id="spCustomersResetFilters">
+          Reset
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MESSAGE AREA -->
+  <div
+    id="spCustomersMessage"
+    class="sp-products-message"
+    style="display: none;"
+    role="status">
+  </div>
+
+
+  <!-- CUSTOMER TABLE PANEL -->
+  <div class="sp-products-panel sp-products-table-panel">
+
+    <div class="sp-products-table-heading">
+
+      <div>
+        <h3>Registered Customers</h3>
+        <p id="spCustomersTableDescription">
+          View customer information and purchase summaries.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="sp-products-refresh-btn"
+        id="spCustomersRefreshButton">
+        ↻ Refresh
+      </button>
+
+    </div>
+
+
+    <!-- LOADING -->
+    <div
+      id="spCustomersLoading"
+      class="sp-products-loading"
+      style="display: none;">
+
+      <div class="sp-products-spinner"></div>
+      <p>Loading customers...</p>
+
+    </div>
+
+
+    <!-- EMPTY STATE -->
+    <div
+      id="spCustomersEmpty"
+      class="sp-products-empty"
+      style="display: none;">
+
+      <div class="sp-products-empty-icon">♙</div>
+
+      <h3>No Customers Found</h3>
+
+      <p>
+        There are no customers matching your current filters.
+      </p>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div
+      class="sp-products-table-wrapper"
+      id="spCustomersTableWrapper">
+
+      <table class="sp-products-table">
+
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Customer Type</th>
+            <th>Branch</th>
+            <th>Total Purchases</th>
+            <th>Total Spent</th>
+            <th>Last Purchase</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="spCustomersTableBody">
+          <!-- Customer rows will be inserted by CustomersScript.html -->
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <div class="sp-products-table-footer">
+      <span id="spCustomersRecordCount">0 customers</span>
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CREATE / EDIT CUSTOMER MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spCustomersFormModal"
+    style="display: none;">
+
+    <div class="sp-products-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3 id="spCustomersModalTitle">Add Customer</h3>
+
+          <p id="spCustomersModalSubtitle">
+            Register a new customer in your branch.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeCustomersFormModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+
+      <form id="spCustomersForm">
+
+        <div
+          id="spCustomersFormMessage"
+          class="sp-products-message"
+          style="display: none;"
+          role="alert">
+        </div>
+
+
+        <!-- CUSTOMER INFORMATION -->
+        <div class="sp-products-form-section">
+
+          <h4>Customer Information</h4>
+
+          <div class="sp-products-form-grid">
+
+            <div class="sp-products-form-field">
+
+              <label for="spCustomersName">Customer Name *</label>
+
+              <input
+                type="text"
+                id="spCustomersName"
+                placeholder="Enter customer name"
+                required>
+
+            </div>
+
+
+            <div class="sp-products-form-field">
+
+              <label for="spCustomersPhone">Phone Number</label>
+
+              <input
+                type="tel"
+                id="spCustomersPhone"
+                placeholder="Enter phone number">
+
+            </div>
+
+
+            <div class="sp-products-form-field">
+
+              <label for="spCustomersEmail">Email Address</label>
+
+              <input
+                type="email"
+                id="spCustomersEmail"
+                placeholder="Enter email address">
+
+            </div>
+
+
+            <div class="sp-products-form-field">
+
+              <label for="spCustomersType">Customer Type</label>
+
+              <input
+                type="text"
+                id="spCustomersType"
+                placeholder="e.g. Retail, Wholesale">
+
+            </div>
+
+
+            <div
+              class="sp-products-form-field"
+              style="grid-column: 1 / -1;">
+
+              <label for="spCustomersAddress">Address</label>
+
+              <textarea
+                id="spCustomersAddress"
+                rows="3"
+                placeholder="Enter customer address">
+              </textarea>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- BRANCH ASSIGNMENT -->
+        <div
+          class="sp-products-form-section"
+          id="spCustomersBranchAssignmentSection">
+
+          <h4>Branch Assignment</h4>
+
+          <div class="sp-products-form-field">
+
+            <label for="spCustomersFormBranch">Customer Branch *</label>
+
+            <select id="spCustomersFormBranch">
+              <option value="">Select Branch</option>
+            </select>
+
+            <small>
+              Customers created by Managers and Sales Representatives
+              are automatically assigned to their own branch.
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="sp-products-form-actions">
+
+          <button
+            type="button"
+            class="sp-products-cancel-btn"
+            onclick="closeCustomersFormModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="sp-products-primary-btn"
+            id="spCustomersSaveButton">
+            Save Customer
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CUSTOMER DETAILS AND PURCHASE HISTORY MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spCustomersDetailsModal"
+    style="display: none;">
+
+    <div class="sp-products-modal sp-products-history-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3 id="spCustomersDetailsTitle">Customer Details</h3>
+
+          <p id="spCustomersDetailsSubtitle">
+            Customer information and purchase history.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeCustomersDetailsModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+
+      <!-- DETAILS LOADING -->
+      <div
+        id="spCustomersDetailsLoading"
+        class="sp-products-loading"
+        style="display: none;">
+
+        <div class="sp-products-spinner"></div>
+        <p>Loading customer details...</p>
+
+      </div>
+
+
+      <!-- CUSTOMER INFORMATION -->
+      <div id="spCustomersDetailsContent">
+
+        <div class="sp-products-form-section">
+
+          <h4>Customer Information</h4>
+
+          <div class="sp-products-form-grid">
+
+            <div class="sp-products-form-field">
+              <label>Customer ID</label>
+              <p id="spCustomersDetailsId">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Customer Name</label>
+              <p id="spCustomersDetailsName">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Phone Number</label>
+              <p id="spCustomersDetailsPhone">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Email Address</label>
+              <p id="spCustomersDetailsEmail">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Customer Type</label>
+              <p id="spCustomersDetailsType">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Branch</label>
+              <p id="spCustomersDetailsBranch">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Registration Date</label>
+              <p id="spCustomersDetailsRegistrationDate">-</p>
+            </div>
+
+            <div class="sp-products-form-field">
+              <label>Status</label>
+              <p id="spCustomersDetailsStatus">-</p>
+            </div>
+
+            <div
+              class="sp-products-form-field"
+              style="grid-column: 1 / -1;">
+
+              <label>Address</label>
+              <p id="spCustomersDetailsAddress">-</p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PURCHASE SUMMARY -->
+        <div class="sp-products-form-section">
+
+          <h4>Purchase Summary</h4>
+
+          <div class="sp-products-summary">
+
+            <div class="sp-products-summary-card">
+
+              <div class="sp-products-summary-icon">▤</div>
+
+              <div>
+                <span>Total Purchases</span>
+                <h3 id="spCustomersDetailsTotalPurchases">0</h3>
+              </div>
+
+            </div>
+
+
+            <div class="sp-products-summary-card">
+
+              <div class="sp-products-summary-icon sp-products-active-icon">₦</div>
+
+              <div>
+                <span>Total Amount Spent</span>
+                <h3 id="spCustomersDetailsTotalSpent">₦0.00</h3>
+              </div>
+
+            </div>
+
+
+            <div class="sp-products-summary-card">
+
+              <div class="sp-products-summary-icon sp-products-category-icon">◷</div>
+
+              <div>
+                <span>Last Purchase</span>
+                <h3 id="spCustomersDetailsLastPurchase">-</h3>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PURCHASE HISTORY -->
+        <div class="sp-products-form-section">
+
+          <h4>Purchase History</h4>
+
+          <div
+            id="spCustomersHistoryEmpty"
+            class="sp-products-empty"
+            style="display: none;">
+
+            <h3>No Purchase History</h3>
+
+            <p>
+              This customer has not made any recorded purchases yet.
+            </p>
+
+          </div>
+
+
+          <div
+            class="sp-products-table-wrapper"
+            id="spCustomersHistoryTableWrapper">
+
+            <table class="sp-products-table">
+
+              <thead>
+                <tr>
+                  <th>Sale ID</th>
+                  <th>Sale Date</th>
+                  <th>Payment Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody id="spCustomersHistoryTableBody">
+                <!-- Purchase history rows will be inserted by CustomersScript.html -->
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- DETAILS ACTIONS -->
+      <div class="sp-products-form-actions">
+
+        <button
+          type="button"
+          class="sp-products-cancel-btn"
+          onclick="closeCustomersDetailsModal()">
+          Close
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CUSTOMER STATUS CONFIRMATION MODAL
+  ====================================================== -->
+
+  <div
+    class="sp-products-modal-overlay"
+    id="spCustomersStatusModal"
+    style="display: none;">
+
+    <div class="sp-products-modal sp-products-confirm-modal">
+
+      <div class="sp-products-modal-header">
+
+        <div>
+          <h3 id="spCustomersStatusTitle">Change Customer Status</h3>
+
+          <p id="spCustomersStatusDescription">
+            Are you sure you want to change this customer's status?
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-modal-close"
+          onclick="closeCustomersStatusModal()"
+          aria-label="Close">
+          &times;
+        </button>
+
+      </div>
+
+
+      <div class="sp-products-form-actions">
+
+        <button
+          type="button"
+          class="sp-products-cancel-btn"
+          onclick="closeCustomersStatusModal()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="sp-products-primary-btn"
+          id="spCustomersConfirmStatusButton">
+          Confirm
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+<!-- END CUSTOMERS PAGE -->

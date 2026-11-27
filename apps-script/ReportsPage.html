@@ -1,0 +1,1434 @@
+
+<!-- =====================================================
+     STOCKPILOT - REPORTS PAGE
+     Business Reports and Performance Analytics
+====================================================== -->
+
+<section id="spReportsPage" class="sp-products-page" style="display: none;">
+
+  <!-- PAGE INTRODUCTION -->
+  <div class="sp-products-welcome">
+    <div>
+      <h2>Business Reports</h2>
+      <p>
+        Monitor business performance, analyze sales,
+        and review inventory and branch activities.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="sp-products-primary-btn"
+      id="spReportsRefreshButton">
+      ↻ Refresh Reports
+    </button>
+  </div>
+
+
+  <!-- =====================================================
+       REPORT FILTERS
+  ====================================================== -->
+
+  <div class="sp-products-panel">
+
+    <div class="sp-products-panel-heading">
+      <div>
+        <h3>Report Filters</h3>
+        <p>Select a reporting period and branch to analyze.</p>
+      </div>
+    </div>
+
+    <div class="sp-products-filters">
+
+      <div class="sp-products-filter-field">
+        <label for="spReportsStartDate">Start Date</label>
+        <input type="date" id="spReportsStartDate">
+      </div>
+
+      <div class="sp-products-filter-field">
+        <label for="spReportsEndDate">End Date</label>
+        <input type="date" id="spReportsEndDate">
+      </div>
+
+      <div
+        class="sp-products-filter-field"
+        id="spReportsBranchFilterContainer">
+
+        <label for="spReportsBranchFilter">Branch</label>
+
+        <select id="spReportsBranchFilter">
+          <option value="">All Branches</option>
+        </select>
+
+      </div>
+
+      <div class="sp-products-filter-actions">
+
+        <button
+          type="button"
+          class="sp-products-filter-btn"
+          id="spReportsApplyFilters">
+          Generate Report
+        </button>
+
+        <button
+          type="button"
+          class="sp-products-reset-btn"
+          id="spReportsResetFilters">
+          Reset
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       REPORT MESSAGE
+  ====================================================== -->
+
+  <div
+    id="spReportsMessage"
+    class="sp-products-message"
+    style="display: none;"
+    role="status">
+  </div>
+
+
+  <!-- =====================================================
+       REPORT LOADING
+  ====================================================== -->
+
+  <div
+    id="spReportsLoading"
+    class="sp-products-loading"
+    style="display: none;">
+
+    <div class="sp-products-spinner"></div>
+    <p>Generating business reports...</p>
+
+  </div>
+
+
+  <!-- =====================================================
+       REPORT CONTENT
+  ====================================================== -->
+
+  <div id="spReportsContent">
+
+
+    <!-- =================================================
+         SALES OVERVIEW
+    ================================================== -->
+
+    <div class="sp-products-panel">
+
+      <div class="sp-products-panel-heading">
+        <div>
+          <h3>Sales Overview</h3>
+          <p>Key sales performance indicators for the selected period.</p>
+        </div>
+      </div>
+
+      <div class="sp-products-summary">
+
+        <!-- TOTAL REVENUE -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-active-icon">
+            ₦
+          </div>
+
+          <div>
+            <span>Total Revenue</span>
+            <h3 id="spReportsTotalRevenue">₦0.00</h3>
+          </div>
+        </div>
+
+        <!-- TOTAL SALES -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon">▤</div>
+
+          <div>
+            <span>Total Sales</span>
+            <h3 id="spReportsTotalSales">0</h3>
+          </div>
+        </div>
+
+        <!-- AVERAGE SALE -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-category-icon">
+            ◷
+          </div>
+
+          <div>
+            <span>Average Sale Value</span>
+            <h3 id="spReportsAverageSale">₦0.00</h3>
+          </div>
+        </div>
+
+        <!-- COMPLETED SALES -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-active-icon">
+            ✓
+          </div>
+
+          <div>
+            <span>Completed Sales</span>
+            <h3 id="spReportsCompletedSales">0</h3>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SALES ANALYSIS
+    ================================================== -->
+
+    <div class="sp-products-panel">
+
+      <div class="sp-products-panel-heading">
+        <div>
+          <h3>Sales Analysis</h3>
+          <p>Understand monthly revenue and payment distribution.</p>
+        </div>
+      </div>
+
+      <div class="sp-products-form-grid">
+
+        <!-- MONTHLY REVENUE -->
+        <div class="sp-products-form-section">
+
+          <h4>Revenue by Month</h4>
+
+          <p>
+            Compare monthly revenue generated from completed sales.
+          </p>
+
+          <div
+            id="spReportsMonthlyRevenue"
+            class="sp-reports-chart-container">
+
+            <div class="sp-reports-chart-placeholder">
+              Monthly revenue will appear here when report data is loaded.
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PAYMENT METHODS -->
+        <div class="sp-products-form-section">
+
+          <h4>Payment Method Breakdown</h4>
+
+          <p>
+            Distribution of completed sales by payment method.
+          </p>
+
+          <div
+            id="spReportsPaymentBreakdown"
+            class="sp-reports-breakdown-container">
+
+            <div class="sp-reports-chart-placeholder">
+              Payment breakdown will appear here when report data is loaded.
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SALES REPRESENTATIVE PERFORMANCE
+    ================================================== -->
+
+    <div class="sp-products-panel">
+
+      <div class="sp-products-table-heading">
+        <div>
+          <h3>Sales Representative Performance</h3>
+          <p>
+            Compare revenue generated and total product quantities
+            sold by each sales representative.
+          </p>
+        </div>
+      </div>
+
+      <div class="sp-products-table-wrapper">
+
+        <table class="sp-products-table">
+
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Sales Representative</th>
+              <th>Total Sales</th>
+              <th>Quantity Sold</th>
+              <th>Total Revenue</th>
+            </tr>
+          </thead>
+
+          <tbody id="spReportsSalesRepPerformanceBody">
+
+            <tr>
+              <td colspan="5" style="text-align: center;">
+                Sales representative performance will appear here.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         PRODUCT PERFORMANCE
+    ================================================== -->
+
+    <div class="sp-products-panel">
+
+      <div class="sp-products-table-heading">
+        <div>
+          <h3>Product Performance</h3>
+          <p>
+            Identify the products generating the most sales.
+          </p>
+        </div>
+      </div>
+
+      <div class="sp-products-table-wrapper">
+
+        <table class="sp-products-table">
+
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Quantity Sold</th>
+              <th>Total Revenue</th>
+            </tr>
+          </thead>
+
+          <tbody id="spReportsTopProductsBody">
+
+            <tr>
+              <td colspan="5" style="text-align: center;">
+                Product performance data will appear here.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         BRANCH PERFORMANCE
+    ================================================== -->
+
+    <div
+      class="sp-products-panel"
+      id="spReportsBranchPerformanceSection">
+
+      <div class="sp-products-table-heading">
+        <div>
+          <h3>Branch Performance</h3>
+          <p>
+            Compare sales performance across business branches.
+          </p>
+        </div>
+      </div>
+
+      <div class="sp-products-table-wrapper">
+
+        <table class="sp-products-table">
+
+          <thead>
+            <tr>
+              <th>Branch</th>
+              <th>Total Sales</th>
+              <th>Total Revenue</th>
+              <th>Average Sale</th>
+              <th>Completed Sales</th>
+            </tr>
+          </thead>
+
+          <tbody id="spReportsBranchPerformanceBody">
+
+            <tr>
+              <td colspan="5" style="text-align: center;">
+                Branch performance data will appear here.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         INVENTORY SUMMARY
+    ================================================== -->
+
+    <div class="sp-products-panel">
+
+      <div class="sp-products-panel-heading">
+        <div>
+          <h3>Inventory Summary</h3>
+          <p>
+            Review current stock availability and inventory value.
+          </p>
+        </div>
+      </div>
+
+      <div class="sp-products-summary">
+
+        <!-- TOTAL PRODUCTS -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon">▦</div>
+
+          <div>
+            <span>Total Products</span>
+            <h3 id="spReportsTotalProducts">0</h3>
+          </div>
+        </div>
+
+        <!-- TOTAL STOCK QUANTITY -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-active-icon">
+            📦
+          </div>
+
+          <div>
+            <span>Total Stock Quantity</span>
+            <h3 id="spReportsTotalStock">0</h3>
+          </div>
+        </div>
+
+        <!-- INVENTORY VALUE -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-category-icon">
+            ₦
+          </div>
+
+          <div>
+            <span>Inventory Value</span>
+            <h3 id="spReportsInventoryValue">₦0.00</h3>
+          </div>
+        </div>
+
+        <!-- LOW STOCK -->
+        <div class="sp-products-summary-card">
+          <div class="sp-products-summary-icon sp-products-inactive-icon">
+            !
+          </div>
+
+          <div>
+            <span>Low Stock Products</span>
+            <h3 id="spReportsLowStock">0</h3>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SALES TRANSACTION REPORT
+    ================================================== -->
+
+    <div class="sp-products-panel sp-products-table-panel">
+
+      <div class="sp-products-table-heading">
+
+        <div>
+          <h3>Sales Transaction Report</h3>
+          <p>
+            Detailed sales transactions for the selected reporting period.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="sp-products-refresh-btn"
+          id="spReportsExportSalesButton">
+          ↓ Export CSV
+        </button>
+
+      </div>
+
+
+      <!-- EMPTY STATE -->
+      <div
+        id="spReportsSalesEmpty"
+        class="sp-products-empty"
+        style="display: none;">
+
+        <div class="sp-products-empty-icon">▤</div>
+
+        <h3>No Sales Records Found</h3>
+
+        <p>
+          No sales transactions match the selected reporting filters.
+        </p>
+
+      </div>
+
+
+      <!-- SCROLLABLE SALES TABLE -->
+      <div
+        class="sp-products-table-wrapper sp-reports-transactions-scroll"
+        id="spReportsSalesTableWrapper">
+
+        <table class="sp-products-table">
+
+          <thead>
+            <tr>
+              <th>Sale ID</th>
+              <th>Date</th>
+              <th>Branch</th>
+              <th>Customer</th>
+              <th>Sales Representative</th>
+              <th>Payment Method</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="spReportsSalesTableBody">
+
+            <tr>
+              <td colspan="8" style="text-align: center;">
+                Sales transaction data will appear here.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <div class="sp-products-table-footer">
+        <span id="spReportsSalesRecordCount">
+          0 sales records
+        </span>
+      </div>
+
+    </div>
+
+
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     REPORTS PAGE-SPECIFIC STYLES
+====================================================== -->
+
+<style>
+
+  /* =====================================================
+     REPORTS PAGE FOUNDATION
+  ====================================================== */
+
+  #spReportsPage {
+    --reports-bg: #050d09;
+    --reports-panel: rgba(13, 31, 21, 0.84);
+    --reports-panel-light: rgba(20, 44, 29, 0.76);
+    --reports-green: #36d477;
+    --reports-green-light: #8af0ad;
+    --reports-text: #edf8ef;
+    --reports-muted: #91a99a;
+    --reports-border: rgba(109, 180, 126, 0.17);
+    --reports-border-strong: rgba(89, 205, 119, 0.35);
+
+    width: 100%;
+    min-height: 100vh;
+    padding: 28px;
+    color: var(--reports-text);
+    background:
+      radial-gradient(
+        ellipse at 10% 0%,
+        rgba(24, 112, 57, 0.19),
+        transparent 38%
+      ),
+      radial-gradient(
+        ellipse at 95% 15%,
+        rgba(20, 92, 48, 0.13),
+        transparent 35%
+      ),
+      linear-gradient(
+        135deg,
+        #050d09 0%,
+        #07120d 48%,
+        #091710 100%
+      );
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+  }
+
+  #spReportsPage *,
+  #spReportsPage *::before,
+  #spReportsPage *::after {
+    box-sizing: border-box;
+  }
+
+  #spReportsPage button,
+  #spReportsPage input,
+  #spReportsPage select {
+    font-family: inherit;
+  }
+
+
+  /* =====================================================
+     PAGE INTRODUCTION
+  ====================================================== */
+
+  #spReportsPage .sp-products-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+    padding: 26px 28px;
+    border: 1px solid var(--reports-border);
+    border-radius: 20px;
+    background:
+      linear-gradient(
+        120deg,
+        rgba(19, 48, 29, 0.92),
+        rgba(8, 23, 14, 0.94)
+      );
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.23),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #spReportsPage .sp-products-welcome::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      #8af0ad,
+      #22b85d
+    );
+  }
+
+  #spReportsPage .sp-products-welcome h2 {
+    margin: 0 0 9px;
+    color: #f0fff3;
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+
+  #spReportsPage .sp-products-welcome p {
+    margin: 0;
+    color: #a3bbaa;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+
+  /* =====================================================
+     BUTTONS
+  ====================================================== */
+
+  #spReportsPage button {
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  #spReportsPage button:focus-visible,
+  #spReportsPage input:focus-visible,
+  #spReportsPage select:focus-visible {
+    outline: 2px solid #8af0ad;
+    outline-offset: 3px;
+  }
+
+  #spReportsPage .sp-products-primary-btn,
+  #spReportsPage .sp-products-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 11px 19px;
+    border: 1px solid rgba(138, 240, 173, 0.45);
+    border-radius: 11px;
+    background: linear-gradient(
+      135deg,
+      #45df7e,
+      #20b95c
+    );
+    color: #052713;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(34, 190, 91, 0.17);
+  }
+
+  #spReportsPage .sp-products-primary-btn:hover,
+  #spReportsPage .sp-products-filter-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(
+      135deg,
+      #8af0ad,
+      #43dc7b
+    );
+    box-shadow: 0 9px 24px rgba(54, 212, 119, 0.27);
+  }
+
+  #spReportsPage .sp-products-reset-btn,
+  #spReportsPage .sp-products-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 41px;
+    padding: 10px 16px;
+    border: 1px solid rgba(119, 170, 132, 0.28);
+    border-radius: 10px;
+    background: rgba(30, 57, 39, 0.65);
+    color: #c9e3d0;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  #spReportsPage .sp-products-reset-btn:hover,
+  #spReportsPage .sp-products-refresh-btn:hover {
+    border-color: rgba(138, 240, 173, 0.6);
+    background: rgba(41, 91, 55, 0.8);
+    color: #a8edbd;
+    transform: translateY(-1px);
+  }
+
+
+  /* =====================================================
+     PANELS
+  ====================================================== */
+
+  #spReportsPage .sp-products-panel {
+    position: relative;
+    margin-bottom: 24px;
+    padding: 25px;
+    border: 1px solid var(--reports-border);
+    border-radius: 19px;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(19, 42, 27, 0.88),
+        rgba(8, 22, 14, 0.94)
+      );
+    box-shadow:
+      0 13px 35px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+  }
+
+  #spReportsPage .sp-products-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 25px;
+    right: 25px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(95, 218, 129, 0.35),
+      transparent
+    );
+  }
+
+  #spReportsPage .sp-products-panel-heading,
+  #spReportsPage .sp-products-table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  #spReportsPage .sp-products-panel-heading h3,
+  #spReportsPage .sp-products-table-heading h3 {
+    margin: 0 0 7px;
+    color: #e8f7eb;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.25px;
+  }
+
+  #spReportsPage .sp-products-panel-heading p,
+  #spReportsPage .sp-products-table-heading p {
+    margin: 0;
+    color: var(--reports-muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+
+  /* =====================================================
+     REPORT FILTERS
+  ====================================================== */
+
+  #spReportsPage .sp-products-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+    align-items: end;
+    gap: 16px;
+  }
+
+  #spReportsPage .sp-products-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  #spReportsPage .sp-products-filter-field label {
+    color: #c9e3d0;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  #spReportsPage .sp-products-filter-field input,
+  #spReportsPage .sp-products-filter-field select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid rgba(109, 180, 126, 0.25);
+    border-radius: 9px;
+    background: rgba(4, 17, 10, 0.76);
+    color: #e7f6eb;
+    font-size: 13px;
+    color-scheme: dark;
+    outline: none;
+  }
+
+  #spReportsPage .sp-products-filter-field input:hover,
+  #spReportsPage .sp-products-filter-field select:hover {
+    border-color: rgba(89, 205, 119, 0.55);
+  }
+
+  #spReportsPage .sp-products-filter-field input:focus,
+  #spReportsPage .sp-products-filter-field select:focus {
+    border-color: #45d77b;
+    box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.11);
+  }
+
+  #spReportsPage .sp-products-filter-field input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.8) sepia(0.3) saturate(0.8);
+  }
+
+  #spReportsPage .sp-products-filter-field select option {
+    background: #10271a;
+    color: #e7f6eb;
+  }
+
+  #spReportsPage .sp-products-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+
+  /* =====================================================
+     REPORT MESSAGES AND LOADING
+  ====================================================== */
+
+  #spReportsPage .sp-products-message {
+    margin-bottom: 20px;
+    padding: 14px 17px;
+    border: 1px solid rgba(89, 205, 119, 0.3);
+    border-radius: 11px;
+    background: rgba(25, 83, 43, 0.3);
+    color: #a8edbd;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  #spReportsPage .sp-products-loading {
+    padding: 35px 20px;
+    margin-bottom: 22px;
+    border: 1px solid var(--reports-border);
+    border-radius: 15px;
+    background: rgba(12, 31, 19, 0.8);
+    text-align: center;
+    color: #b5d7be;
+  }
+
+  #spReportsPage .sp-products-loading p {
+    margin: 13px 0 0;
+    font-size: 13px;
+  }
+
+  #spReportsPage .sp-products-spinner {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto;
+    border: 3px solid rgba(138, 240, 173, 0.15);
+    border-top-color: #48db80;
+    border-radius: 50%;
+    animation: spReportsSpin 0.8s linear infinite;
+  }
+
+  @keyframes spReportsSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+
+  /* =====================================================
+     SUMMARY CARDS
+  ====================================================== */
+
+  #spReportsPage .sp-products-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  #spReportsPage .sp-products-summary-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 105px;
+    padding: 17px;
+    border: 1px solid rgba(105, 180, 123, 0.19);
+    border-radius: 14px;
+    background:
+      linear-gradient(
+        135deg,
+        rgba(27, 60, 37, 0.76),
+        rgba(10, 29, 17, 0.9)
+      );
+    box-shadow:
+      0 7px 20px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  #spReportsPage .sp-products-summary-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(89, 205, 119, 0.45);
+    box-shadow:
+      0 12px 25px rgba(0, 0, 0, 0.19),
+      0 0 18px rgba(54, 212, 119, 0.07);
+  }
+
+  #spReportsPage .sp-products-summary-card > div:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #spReportsPage .sp-products-summary-card span {
+    display: block;
+    margin-bottom: 9px;
+    color: #a7c1ad;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  #spReportsPage .sp-products-summary-card h3 {
+    margin: 0;
+    color: #f0fff3;
+    font-size: clamp(12px, 1.1vw, 16px);
+    font-weight: 750;
+    line-height: 1.3;
+    white-space: nowrap;
+    letter-spacing: -0.3px;
+  }
+
+  #spReportsPage .sp-products-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border: 1px solid rgba(119, 209, 142, 0.19);
+    border-radius: 12px;
+    background: rgba(49, 112, 66, 0.23);
+    color: #9debb2;
+    font-size: 19px;
+    font-weight: 750;
+  }
+
+  #spReportsPage .sp-products-active-icon {
+    border-color: rgba(82, 220, 125, 0.25);
+    background: rgba(44, 156, 76, 0.2);
+    color: #6ee998;
+  }
+
+  #spReportsPage .sp-products-category-icon {
+    border-color: rgba(103, 190, 136, 0.24);
+    background: rgba(38, 105, 72, 0.22);
+    color: #91dcb0;
+  }
+
+  #spReportsPage .sp-products-inactive-icon {
+    border-color: rgba(230, 166, 84, 0.23);
+    background: rgba(141, 89, 31, 0.19);
+    color: #f0bd78;
+  }
+
+
+  /* =====================================================
+     SALES ANALYSIS AND CHARTS
+  ====================================================== */
+
+  #spReportsPage .sp-products-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  #spReportsPage .sp-products-form-section {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid rgba(105, 180, 123, 0.17);
+    border-radius: 14px;
+    background: rgba(6, 22, 12, 0.57);
+  }
+
+  #spReportsPage .sp-products-form-section h4 {
+    margin: 0 0 8px;
+    color: #dff5e5;
+    font-size: 14px;
+    font-weight: 750;
+  }
+
+  #spReportsPage .sp-products-form-section > p {
+    margin: 0 0 17px;
+    color: #91a99a;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  #spReportsPage #spReportsMonthlyRevenue {
+    width: 100%;
+    min-height: 300px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #spReportsPage .sp-reports-chart-container,
+  #spReportsPage .sp-reports-breakdown-container {
+    width: 100%;
+    min-width: 0;
+    color: #d9eee0;
+  }
+
+  #spReportsPage .sp-reports-chart-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    padding: 25px;
+    border: 1px dashed rgba(105, 180, 123, 0.25);
+    border-radius: 12px;
+    background: rgba(15, 39, 23, 0.45);
+    color: #789984;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  #spReportsPage .sp-reports-chart-container canvas,
+  #spReportsPage .sp-reports-breakdown-container canvas,
+  #spReportsPage .sp-reports-chart-container svg,
+  #spReportsPage .sp-reports-breakdown-container svg {
+    max-width: 100%;
+  }
+
+
+  /* =====================================================
+     REPORT TABLES
+  ====================================================== */
+
+  #spReportsPage .sp-products-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(109, 180, 126, 0.19);
+    border-radius: 12px;
+    background: rgba(4, 16, 9, 0.72);
+  }
+
+  #spReportsPage .sp-products-table {
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+    color: #d7eadc;
+    font-size: 12px;
+  }
+
+  #spReportsPage .sp-products-table thead th {
+    padding: 15px 14px;
+    border-bottom: 1px solid rgba(89, 205, 119, 0.27);
+    background: #12351f;
+    color: #a8edbd;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: left;
+    white-space: nowrap;
+    letter-spacing: 0.25px;
+  }
+
+  #spReportsPage .sp-products-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(109, 180, 126, 0.11);
+    background: rgba(9, 27, 15, 0.91);
+    color: #d7eadc;
+    font-size: 12px;
+    line-height: 1.6;
+    vertical-align: middle;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease;
+  }
+
+  #spReportsPage .sp-products-table tbody tr:nth-child(even) td {
+    background: rgba(16, 37, 23, 0.93);
+  }
+
+  #spReportsPage .sp-products-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  #spReportsPage .sp-products-table tbody tr:hover td {
+    background: #a8edbd !important;
+    color: #073b1d !important;
+  }
+
+  #spReportsPage .sp-products-table tbody tr:hover td * {
+    color: #073b1d !important;
+  }
+
+  #spReportsPage .sp-products-table tbody td[colspan] {
+    padding: 25px 15px;
+    color: #91a99a;
+    text-align: center;
+  }
+
+  #spReportsPage .sp-products-table tbody tr:hover td[colspan] {
+    color: #073b1d;
+  }
+
+  #spReportsPage .sp-products-table tbody td:first-child,
+  #spReportsPage .sp-products-table thead th:first-child {
+    padding-left: 17px;
+  }
+
+  #spReportsPage .sp-products-table tbody td:last-child,
+  #spReportsPage .sp-products-table thead th:last-child {
+    padding-right: 17px;
+  }
+
+
+  /* =====================================================
+     SALES REPRESENTATIVE TABLE
+  ====================================================== */
+
+  #spReportsPage #spReportsSalesRepPerformanceBody td {
+    vertical-align: middle;
+  }
+
+
+  /* =====================================================
+     SCROLLABLE TRANSACTION TABLE
+  ====================================================== */
+
+  #spReportsPage .sp-reports-transactions-scroll {
+    max-height: 430px;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+    border: 1px solid rgba(109, 180, 126, 0.22);
+    border-radius: 12px;
+    background: rgba(4, 16, 9, 0.8);
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll table {
+    min-width: 1050px;
+    margin-bottom: 0;
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #12351f;
+    box-shadow: 0 1px 0 rgba(89, 205, 119, 0.25);
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll::-webkit-scrollbar,
+  #spReportsPage .sp-products-table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll::-webkit-scrollbar-thumb,
+  #spReportsPage .sp-products-table-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(78, 151, 96, 0.65);
+    border: 2px solid #0a1b10;
+    border-radius: 10px;
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll::-webkit-scrollbar-thumb:hover,
+  #spReportsPage .sp-products-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #49c977;
+  }
+
+  #spReportsPage .sp-reports-transactions-scroll::-webkit-scrollbar-track,
+  #spReportsPage .sp-products-table-wrapper::-webkit-scrollbar-track {
+    background: rgba(5, 17, 9, 0.8);
+    border-radius: 10px;
+  }
+
+
+  /* =====================================================
+     EMPTY STATE
+  ====================================================== */
+
+  #spReportsPage .sp-products-empty {
+    padding: 38px 20px;
+    margin-bottom: 17px;
+    border: 1px dashed rgba(109, 180, 126, 0.25);
+    border-radius: 13px;
+    background: rgba(8, 25, 14, 0.65);
+    text-align: center;
+  }
+
+  #spReportsPage .sp-products-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 53px;
+    height: 53px;
+    margin: 0 auto 15px;
+    border: 1px solid rgba(89, 205, 119, 0.25);
+    border-radius: 15px;
+    background: rgba(39, 110, 57, 0.2);
+    color: #8af0ad;
+    font-size: 23px;
+  }
+
+  #spReportsPage .sp-products-empty h3 {
+    margin: 0 0 8px;
+    color: #e4f6e9;
+    font-size: 15px;
+  }
+
+  #spReportsPage .sp-products-empty p {
+    margin: 0;
+    color: #91a99a;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+
+  /* =====================================================
+     TABLE FOOTER
+  ====================================================== */
+
+  #spReportsPage .sp-products-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    padding: 12px 15px;
+    border: 1px solid rgba(109, 180, 126, 0.13);
+    border-radius: 9px;
+    background: rgba(9, 27, 15, 0.62);
+    color: #a3bbaa;
+    font-size: 11px;
+  }
+
+
+  /* =====================================================
+     RESPONSIVE DESIGN
+  ====================================================== */
+
+  @media (max-width: 1100px) {
+
+    #spReportsPage {
+      padding: 22px;
+    }
+
+    #spReportsPage .sp-products-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #spReportsPage .sp-products-filter-actions {
+      grid-column: 1 / -1;
+    }
+
+    #spReportsPage .sp-products-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+  }
+
+
+  @media (max-width: 760px) {
+
+    #spReportsPage {
+      padding: 15px;
+    }
+
+    #spReportsPage .sp-products-welcome {
+      padding: 21px;
+    }
+
+    #spReportsPage .sp-products-panel {
+      padding: 19px;
+      border-radius: 15px;
+    }
+
+    #spReportsPage .sp-products-form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #spReportsPage .sp-products-panel-heading,
+    #spReportsPage .sp-products-table-heading {
+      align-items: flex-start;
+    }
+
+    #spReportsPage .sp-products-table-heading > button {
+      width: 100%;
+    }
+
+  }
+
+
+  @media (max-width: 520px) {
+
+    #spReportsPage {
+      padding: 11px;
+    }
+
+    #spReportsPage .sp-products-welcome {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 19px;
+    }
+
+    #spReportsPage .sp-products-welcome button {
+      width: 100%;
+    }
+
+    #spReportsPage .sp-products-filters {
+      grid-template-columns: 1fr;
+    }
+
+    #spReportsPage .sp-products-filter-actions {
+      grid-column: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    #spReportsPage .sp-products-filter-actions button {
+      width: 100%;
+    }
+
+    #spReportsPage .sp-products-summary {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    #spReportsPage .sp-products-summary-card {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 120px;
+      padding: 13px;
+    }
+
+    #spReportsPage .sp-products-summary-card h3 {
+      font-size: 13px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    #spReportsPage .sp-products-summary-card span {
+      font-size: 10px;
+    }
+
+    #spReportsPage .sp-products-form-section {
+      padding: 15px;
+    }
+
+  }
+
+
+  @media (prefers-reduced-motion: reduce) {
+
+    #spReportsPage *,
+    #spReportsPage *::before,
+    #spReportsPage *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+  }
+
+</style>

@@ -1,0 +1,1080 @@
+
+<script>
+(function () {
+
+  // =========================================
+  // STOCKPILOT - USER MANAGEMENT SCRIPT
+  // =========================================
+
+  let userManagementLoading = false;
+  let pendingStaffStatusChange = null;
+
+
+  // =========================================
+  // GET CURRENT USER ROLE
+  // =========================================
+
+  function getUserManagementCurrentRole() {
+
+    if (typeof window.getStockPilotCurrentUserRole === "function") {
+      return String(window.getStockPilotCurrentUserRole() || "");
+    }
+
+    return "";
+
+  }
+
+
+  // =========================================
+  // DISPLAY USER MANAGEMENT MESSAGE
+  // =========================================
+
+  function showUserManagementMessage(elementId, message, type) {
+
+    const element = document.getElementById(elementId);
+
+    if (!element) return;
+
+    element.textContent = message || "";
+
+    element.className = "sp-user-message " + (type || "");
+
+  }
+
+
+  // =========================================
+  // LOAD USER MANAGEMENT DATA
+  // =========================================
+
+  function loadUserManagementData() {
+
+    if (getUserManagementCurrentRole() !== "Business Owner") {
+      return;
+    }
+
+    if (userManagementLoading) return;
+
+    const token = sessionStorage.getItem("stockpilot_session_token");
+
+    const directoryBody = document.getElementById(
+      "spUserDirectoryBody"
+    );
+
+    if (!token) {
+
+      showUserManagementMessage(
+        "spUserDirectoryMessage",
+        "Your login session could not be found. Please sign in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    userManagementLoading = true;
+
+    if (directoryBody) {
+
+      directoryBody.replaceChildren();
+
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 5;
+      cell.className = "sp-user-empty";
+      cell.textContent = "Loading staff directory...";
+
+      row.appendChild(cell);
+      directoryBody.appendChild(row);
+
+    }
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        userManagementLoading = false;
+
+        if (!response || !response.success) {
+
+          showUserManagementMessage(
+            "spUserDirectoryMessage",
+            "Unable to load staff information.",
+            "error"
+          );
+
+          return;
+        }
+
+        renderUserManagementData(response);
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        userManagementLoading = false;
+
+        showUserManagementMessage(
+          "spUserDirectoryMessage",
+          error && error.message
+            ? error.message
+            : "An error occurred while loading staff information.",
+          "error"
+        );
+
+        if (directoryBody) {
+
+          directoryBody.replaceChildren();
+
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+
+          cell.colSpan = 5;
+          cell.className = "sp-user-empty";
+          cell.textContent = "Unable to load staff directory.";
+
+          row.appendChild(cell);
+          directoryBody.appendChild(row);
+
+        }
+
+      })
+
+      .getUserManagementData(token);
+
+  }
+
+
+  // =========================================
+  // RENDER USER MANAGEMENT DATA
+  // =========================================
+
+  function renderUserManagementData(data) {
+
+    const totalUsers = document.getElementById("spTotalUsers");
+
+    const activeUsers = document.getElementById("spActiveUsers");
+
+    const inactiveUsers = document.getElementById("spInactiveUsers");
+
+    const directoryBody = document.getElementById(
+      "spUserDirectoryBody"
+    );
+
+    const branchSelect = document.getElementById(
+      "spNewUserBranch"
+    );
+
+
+    // USER SUMMARY
+
+    if (totalUsers) {
+
+      totalUsers.textContent =
+        Number(data.totalUsers || 0).toLocaleString("en-NG");
+
+    }
+
+    if (activeUsers) {
+
+      activeUsers.textContent =
+        Number(data.activeUsers || 0).toLocaleString("en-NG");
+
+    }
+
+    if (inactiveUsers) {
+
+      inactiveUsers.textContent =
+        Number(data.inactiveUsers || 0).toLocaleString("en-NG");
+
+    }
+
+
+    // STAFF DIRECTORY
+
+    if (directoryBody) {
+
+      directoryBody.replaceChildren();
+
+      const users = Array.isArray(data.users)
+        ? data.users
+        : [];
+
+      if (users.length === 0) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.className = "sp-user-empty";
+        cell.textContent = "No user accounts found.";
+
+        row.appendChild(cell);
+
+        directoryBody.appendChild(row);
+
+      } else {
+
+        users.forEach(function(user) {
+
+          const row = document.createElement("tr");
+
+
+          // STAFF DETAILS
+
+          const staffCell = document.createElement("td");
+
+          const name = document.createElement("div");
+
+          name.className = "sp-user-name-cell";
+
+          name.textContent = user.fullName || "Unnamed User";
+
+
+          const email = document.createElement("div");
+
+          email.style.fontSize = "11px";
+          email.style.color = "#89958d";
+          email.style.marginTop = "5px";
+
+          email.textContent = user.email || "";
+
+
+          const phone = document.createElement("div");
+
+          phone.style.fontSize = "10px";
+          phone.style.color = "#89958d";
+          phone.style.marginTop = "3px";
+
+          phone.textContent = user.phone || "";
+
+
+          staffCell.append(name, email, phone);
+
+
+          // ROLE
+
+          const roleCell = document.createElement("td");
+
+          roleCell.textContent = user.role || "—";
+
+
+          // BRANCH
+
+          const branchCell = document.createElement("td");
+
+          branchCell.textContent = user.branchName || "Unassigned";
+
+
+          // STATUS
+
+          const statusCell = document.createElement("td");
+
+          const statusBadge = document.createElement("span");
+
+          const isActive =
+            String(user.status || "").trim().toLowerCase() === "active";
+
+          statusBadge.className =
+            "sp-user-status " + (isActive ? "active" : "inactive");
+
+          statusBadge.textContent = isActive ? "Active" : "Inactive";
+
+          statusCell.appendChild(statusBadge);
+
+
+          // ACTION
+
+          const actionCell = document.createElement("td");
+
+          if (user.role === "Business Owner") {
+
+            const protectedLabel = document.createElement("span");
+
+            protectedLabel.textContent = "Protected";
+
+            protectedLabel.style.color = "#89958d";
+
+            protectedLabel.style.fontSize = "11px";
+
+            actionCell.appendChild(protectedLabel);
+
+          } else {
+
+            const actionButton = document.createElement("button");
+
+            actionButton.type = "button";
+
+            actionButton.className = isActive
+              ? "sp-user-action-btn deactivate"
+              : "sp-user-action-btn activate";
+
+            actionButton.textContent = isActive
+              ? "Deactivate"
+              : "Activate";
+
+            actionButton.dataset.userId = user.userId;
+
+            actionButton.dataset.userName =
+              user.fullName || "this staff member";
+
+            actionButton.dataset.newStatus =
+              isActive ? "Inactive" : "Active";
+
+            actionButton.addEventListener("click", function() {
+
+              changeStaffUserStatus(
+                actionButton.dataset.userId,
+                actionButton.dataset.userName,
+                actionButton.dataset.newStatus,
+                actionButton
+              );
+
+            });
+
+            actionCell.appendChild(actionButton);
+
+          }
+
+
+          row.append(
+            staffCell,
+            roleCell,
+            branchCell,
+            statusCell,
+            actionCell
+          );
+
+          directoryBody.appendChild(row);
+
+        });
+
+      }
+
+    }
+
+
+    // ACTIVE BRANCHES
+
+    if (branchSelect) {
+
+      const previousBranch = branchSelect.value;
+
+      branchSelect.replaceChildren();
+
+      const defaultOption = document.createElement("option");
+
+      defaultOption.value = "";
+
+      defaultOption.textContent = "Select a branch";
+
+      branchSelect.appendChild(defaultOption);
+
+      const branches = Array.isArray(data.branches)
+        ? data.branches
+        : [];
+
+      branches.forEach(function(branch) {
+
+        const option = document.createElement("option");
+
+        option.value = branch.branchId;
+
+        option.textContent = branch.branchName;
+
+        branchSelect.appendChild(option);
+
+      });
+
+      if (
+        branches.some(branch =>
+          String(branch.branchId) === String(previousBranch)
+        )
+      ) {
+
+        branchSelect.value = previousBranch;
+
+      }
+
+    }
+
+
+    showUserManagementMessage(
+      "spUserDirectoryMessage",
+      "Staff directory loaded successfully.",
+      "success"
+    );
+
+  }
+
+
+  // =========================================
+  // DISPLAY TEMPORARY PASSWORD
+  // =========================================
+
+  function showTemporaryPassword(password, staffName) {
+
+    const messageBox = document.getElementById(
+      "spCreateUserMessage"
+    );
+
+    if (!messageBox) return;
+
+    messageBox.replaceChildren();
+
+    const heading = document.createElement("strong");
+
+    heading.textContent = "Account created successfully!";
+
+
+    const description = document.createElement("p");
+
+    description.textContent =
+      "Share this temporary password securely with " +
+      staffName +
+      ". It will not be displayed again after leaving this page.";
+
+
+    const passwordRow = document.createElement("div");
+
+    passwordRow.style.display = "flex";
+    passwordRow.style.alignItems = "center";
+    passwordRow.style.gap = "10px";
+    passwordRow.style.marginTop = "12px";
+    passwordRow.style.flexWrap = "wrap";
+
+
+    const passwordText = document.createElement("code");
+
+    passwordText.textContent = password;
+
+    passwordText.style.padding = "10px";
+    passwordText.style.background = "#ffffff";
+    passwordText.style.border = "1px solid #dce5de";
+    passwordText.style.borderRadius = "6px";
+    passwordText.style.fontSize = "14px";
+    passwordText.style.fontWeight = "bold";
+    passwordText.style.color = "#087a36";
+
+
+    const copyButton = document.createElement("button");
+
+    copyButton.type = "button";
+
+    copyButton.textContent = "Copy Password";
+
+    copyButton.className = "sp-user-create-btn";
+
+    copyButton.style.width = "auto";
+
+
+    copyButton.addEventListener("click", async function() {
+
+      try {
+
+        await navigator.clipboard.writeText(password);
+
+        copyButton.textContent = "Copied!";
+
+      } catch (error) {
+
+        showUserManagementMessage(
+          "spCreateUserMessage",
+          "Unable to copy automatically. Please select and copy the password manually.",
+          "error"
+        );
+
+      }
+
+    });
+
+
+    passwordRow.append(passwordText, copyButton);
+
+    messageBox.className = "sp-user-message success";
+
+    messageBox.append(
+      heading,
+      description,
+      passwordRow
+    );
+
+  }
+
+
+  // =========================================
+  // CREATE STAFF ACCOUNT
+  // =========================================
+
+  function handleCreateStaffUser(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("spCreateUserForm");
+
+    const submitButton = document.getElementById(
+      "spCreateUserButton"
+    );
+
+    if (!form || !submitButton) return;
+
+    if (!form.reportValidity()) return;
+
+    const token = sessionStorage.getItem("stockpilot_session_token");
+
+    if (!token) {
+
+      showUserManagementMessage(
+        "spCreateUserMessage",
+        "Your login session could not be found. Please sign in again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const formData = {
+
+      fullName: document.getElementById("spNewUserName").value.trim(),
+
+      email: document.getElementById("spNewUserEmail").value.trim(),
+
+      phone: document.getElementById("spNewUserPhone").value.trim(),
+
+      role: document.getElementById("spNewUserRole").value,
+
+      branchId: document.getElementById("spNewUserBranch").value
+
+    };
+
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Creating Account...";
+
+
+    showUserManagementMessage(
+      "spCreateUserMessage",
+      "Creating staff account. Please wait...",
+      "info"
+    );
+
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = "Create Staff Account";
+
+        if (!response || !response.success) {
+
+          showUserManagementMessage(
+            "spCreateUserMessage",
+            "Unable to create the staff account.",
+            "error"
+          );
+
+          return;
+        }
+
+
+        form.reset();
+
+        showTemporaryPassword(
+          response.temporaryPassword,
+          response.user.fullName
+        );
+
+        loadUserManagementData();
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = "Create Staff Account";
+
+        showUserManagementMessage(
+          "spCreateUserMessage",
+          error && error.message
+            ? error.message
+            : "An error occurred while creating the account.",
+          "error"
+        );
+
+      })
+
+      .createStaffUser(token, formData);
+
+  }
+
+
+  // =========================================
+  // OPEN STAFF STATUS CONFIRMATION MODAL
+  // =========================================
+
+  function openStaffStatusModal(userId, userName, newStatus, button) {
+
+    const modal = document.getElementById("spUserStatusModal");
+
+    const modalIcon = document.getElementById(
+      "spUserStatusModalIcon"
+    );
+
+    const modalTitle = document.getElementById(
+      "spUserStatusModalTitle"
+    );
+
+    const modalDescription = document.getElementById(
+      "spUserStatusModalDescription"
+    );
+
+    const modalStaffName = document.getElementById(
+      "spUserStatusModalStaffName"
+    );
+
+    const modalWarning = document.getElementById(
+      "spUserStatusModalWarning"
+    );
+
+    const confirmButton = document.getElementById(
+      "spUserStatusModalConfirm"
+    );
+
+    const cancelButton = document.getElementById(
+      "spUserStatusModalCancel"
+    );
+
+
+    if (
+      !modal ||
+      !modalIcon ||
+      !modalTitle ||
+      !modalDescription ||
+      !modalStaffName ||
+      !modalWarning ||
+      !confirmButton ||
+      !cancelButton
+    ) {
+
+      showUserManagementMessage(
+        "spUserDirectoryMessage",
+        "The staff confirmation modal could not be found. Please check UserManagement.html.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    const isActivating = newStatus === "Active";
+
+    pendingStaffStatusChange = {
+      userId: userId,
+      userName: userName,
+      newStatus: newStatus,
+      button: button
+    };
+
+
+    // UPDATE MODAL ICON
+
+    modalIcon.className =
+      "sp-user-modal-icon " +
+      (isActivating ? "activate" : "deactivate");
+
+    modalIcon.textContent = isActivating ? "✓" : "!";
+
+
+    // UPDATE MODAL TITLE
+
+    modalTitle.textContent = isActivating
+      ? "Activate Staff Account?"
+      : "Deactivate Staff Account?";
+
+
+    // UPDATE STAFF NAME
+
+    modalStaffName.textContent = userName;
+
+
+    // UPDATE DESCRIPTION
+
+    modalDescription.firstChild.textContent = isActivating
+      ? "Are you sure you want to activate "
+      : "Are you sure you want to deactivate ";
+
+    modalDescription.lastChild.textContent = "'s account?";
+
+
+    // UPDATE WARNING
+
+    modalWarning.textContent = isActivating
+      ? "This staff member will regain access to sign in to StockPilot."
+      : "This staff member will no longer be able to sign in to StockPilot.";
+
+
+    // UPDATE CONFIRM BUTTON
+
+    confirmButton.className =
+      "sp-user-modal-btn sp-user-modal-confirm " +
+      (isActivating ? "activate" : "deactivate");
+
+    confirmButton.textContent = isActivating
+      ? "Activate Account"
+      : "Deactivate Account";
+
+    confirmButton.disabled = false;
+
+
+    // RESET CANCEL BUTTON
+
+    cancelButton.disabled = false;
+
+    cancelButton.textContent = "Cancel";
+
+
+    // SHOW MODAL
+
+    modal.classList.add("active");
+
+    modal.setAttribute("aria-hidden", "false");
+
+    confirmButton.focus();
+
+  }
+
+
+  // =========================================
+  // CLOSE STAFF STATUS CONFIRMATION MODAL
+  // =========================================
+
+  function closeStaffStatusModal() {
+
+    const modal = document.getElementById("spUserStatusModal");
+
+    if (!modal) return;
+
+    modal.classList.remove("active");
+
+    modal.setAttribute("aria-hidden", "true");
+
+    pendingStaffStatusChange = null;
+
+  }
+
+
+  // =========================================
+  // CANCEL STAFF STATUS CHANGE
+  // =========================================
+
+  function cancelStaffStatusChange() {
+
+    const confirmButton = document.getElementById(
+      "spUserStatusModalConfirm"
+    );
+
+    if (confirmButton && confirmButton.disabled) {
+      return;
+    }
+
+    closeStaffStatusModal();
+
+  }
+
+
+  // =========================================
+  // CONFIRM STAFF STATUS CHANGE
+  // =========================================
+
+  function confirmStaffStatusChange() {
+
+    if (!pendingStaffStatusChange) return;
+
+    const confirmButton = document.getElementById(
+      "spUserStatusModalConfirm"
+    );
+
+    const cancelButton = document.getElementById(
+      "spUserStatusModalCancel"
+    );
+
+    if (!confirmButton || !cancelButton) return;
+
+    const pending = pendingStaffStatusChange;
+
+    const userId = pending.userId;
+
+    const userName = pending.userName;
+
+    const newStatus = pending.newStatus;
+
+    const button = pending.button;
+
+
+    if (!userId) return;
+
+
+    const token = sessionStorage.getItem("stockpilot_session_token");
+
+    if (!token) {
+
+      closeStaffStatusModal();
+
+      showUserManagementMessage(
+        "spUserDirectoryMessage",
+        "Your login session could not be found. Please sign in again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    // PREVENT MULTIPLE SUBMISSIONS
+
+    confirmButton.disabled = true;
+
+    cancelButton.disabled = true;
+
+    confirmButton.textContent = "Updating...";
+
+
+    if (button) {
+
+      button.disabled = true;
+
+      button.textContent = "Updating...";
+
+    }
+
+
+    // UPDATE STAFF STATUS
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        if (!response || !response.success) {
+
+          if (button) {
+
+            button.disabled = false;
+
+            button.textContent =
+              newStatus === "Active" ? "Activate" : "Deactivate";
+
+          }
+
+          closeStaffStatusModal();
+
+          showUserManagementMessage(
+            "spUserDirectoryMessage",
+            "Unable to update the staff account.",
+            "error"
+          );
+
+          return;
+        }
+
+
+        // CLOSE MODAL
+
+        closeStaffStatusModal();
+
+
+        // DISPLAY SUCCESS MESSAGE
+
+        showUserManagementMessage(
+          "spUserDirectoryMessage",
+          userName + "'s account has been " +
+            newStatus.toLowerCase() +
+            " successfully.",
+          "success"
+        );
+
+
+        // REFRESH STAFF DIRECTORY
+
+        loadUserManagementData();
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        if (button) {
+
+          button.disabled = false;
+
+          button.textContent =
+            newStatus === "Active" ? "Activate" : "Deactivate";
+
+        }
+
+
+        closeStaffStatusModal();
+
+
+        showUserManagementMessage(
+          "spUserDirectoryMessage",
+          error && error.message
+            ? error.message
+            : "Unable to update the account status.",
+          "error"
+        );
+
+      })
+
+      .updateStaffUserStatus(token, userId, newStatus);
+
+  }
+
+
+  // =========================================
+  // ACTIVATE / DEACTIVATE STAFF ACCOUNT
+  // =========================================
+
+  function changeStaffUserStatus(userId, userName, newStatus, button) {
+
+    if (!userId || !button) return;
+
+    if (pendingStaffStatusChange) return;
+
+    openStaffStatusModal(
+      userId,
+      userName,
+      newStatus,
+      button
+    );
+
+  }
+
+
+  // =========================================
+  // INITIALIZE STATUS CONFIRMATION MODAL
+  // =========================================
+
+  function initializeStaffStatusModal() {
+
+    const modal = document.getElementById("spUserStatusModal");
+
+    const confirmButton = document.getElementById(
+      "spUserStatusModalConfirm"
+    );
+
+    const cancelButton = document.getElementById(
+      "spUserStatusModalCancel"
+    );
+
+
+    if (
+      !modal ||
+      !confirmButton ||
+      !cancelButton ||
+      modal.dataset.initialized === "true"
+    ) {
+      return;
+    }
+
+
+    modal.dataset.initialized = "true";
+
+
+    // CONFIRM BUTTON
+
+    confirmButton.addEventListener(
+      "click",
+      confirmStaffStatusChange
+    );
+
+
+    // CANCEL BUTTON
+
+    cancelButton.addEventListener(
+      "click",
+      cancelStaffStatusChange
+    );
+
+
+    // CLOSE WHEN CLICKING OUTSIDE THE MODAL CONTENT
+
+    modal.addEventListener("click", function(event) {
+
+      if (event.target === modal) {
+
+        cancelStaffStatusChange();
+
+      }
+
+    });
+
+
+    // CLOSE WITH ESCAPE KEY
+
+    document.addEventListener("keydown", function(event) {
+
+      if (
+        event.key === "Escape" &&
+        modal.classList.contains("active")
+      ) {
+
+        cancelStaffStatusChange();
+
+      }
+
+    });
+
+  }
+
+
+  // =========================================
+  // INITIALIZE USER MANAGEMENT FORM
+  // =========================================
+
+  function initializeUserManagement() {
+
+    // INITIALIZE CONFIRMATION MODAL
+
+    initializeStaffStatusModal();
+
+
+    // INITIALIZE CREATE USER FORM
+
+    const form = document.getElementById("spCreateUserForm");
+
+    if (!form || form.dataset.initialized === "true") {
+      return;
+    }
+
+    form.dataset.initialized = "true";
+
+    form.addEventListener(
+      "submit",
+      handleCreateStaffUser
+    );
+
+  }
+
+
+  // =========================================
+  // EXPOSE FUNCTIONS TO DASHBOARDS
+  // =========================================
+
+  window.loadUserManagementData = loadUserManagementData;
+
+  window.initializeUserManagement = initializeUserManagement;
+
+
+  // INITIALIZE WHEN THIS SCRIPT LOADS
+
+  initializeUserManagement();
+
+
+})();
+</script>

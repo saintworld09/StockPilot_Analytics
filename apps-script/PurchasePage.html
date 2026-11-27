@@ -1,0 +1,1434 @@
+
+<!-- =========================================
+     STOCKPILOT - PURCHASES PAGE
+     Premium Dark Green Design
+     File: PurchasePage.html
+========================================= -->
+
+<style>
+/* =========================================
+   PURCHASE PAGE - MAIN THEME
+========================================= */
+
+#spPurchasesPage {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(42, 151, 86, 0.12), transparent 30%),
+    radial-gradient(circle at 90% 20%, rgba(35, 111, 68, 0.10), transparent 35%),
+    linear-gradient(145deg, #050d09, #07120d 55%, #091710);
+  color: #edf8ef;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+#spPurchasesPage *,
+#spPurchaseDetailsModal * {
+  box-sizing: border-box;
+}
+
+#spPurchasesPage h2,
+#spPurchasesPage h3,
+#spPurchasesPage h4,
+#spPurchaseDetailsModal h3,
+#spPurchaseDetailsModal h4,
+#spPurchasesPage p,
+#spPurchaseDetailsModal p {
+  margin-top: 0;
+}
+
+#spPurchasesPage button,
+#spPurchaseDetailsModal button,
+#spPurchasesPage input,
+#spPurchasesPage select {
+  font-family: inherit;
+}
+
+/* =========================================
+   PAGE INTRODUCTION
+========================================= */
+
+#spPurchasesPage .sp-page-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+#spPurchasesPage .sp-page-intro h2 {
+  color: #f0fff3;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  margin-bottom: 8px;
+}
+
+#spPurchasesPage .sp-page-intro p {
+  color: #91a99a;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
+#spPurchasesPage .sp-purchases-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+#spPurchasesPage .sp-purchase-summary-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 21px;
+  overflow: hidden;
+  border: 1px solid rgba(121, 192, 144, 0.13);
+  border-radius: 17px;
+  background: linear-gradient(
+    145deg,
+    rgba(19, 43, 29, 0.94),
+    rgba(10, 26, 17, 0.96)
+  );
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+#spPurchasesPage .sp-purchase-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(83, 207, 126, 0.38);
+}
+
+#spPurchasesPage .sp-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(54, 212, 119, 0.12);
+  border: 1px solid rgba(54, 212, 119, 0.16);
+  color: #8af0ad;
+  font-size: 21px;
+}
+
+#spPurchasesPage .sp-purchase-summary-card span {
+  display: block;
+  margin-bottom: 8px;
+  color: #91a99a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#spPurchasesPage .sp-purchase-summary-card h3 {
+  margin-bottom: 0;
+  color: #effff2;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MAIN PANELS
+========================================= */
+
+#spPurchasesPage .sp-purchases-panel {
+  margin-bottom: 25px;
+  padding: 25px;
+  border: 1px solid rgba(121, 192, 144, 0.14);
+  border-radius: 19px;
+  background: linear-gradient(
+    145deg,
+    rgba(15, 35, 23, 0.96),
+    rgba(8, 22, 14, 0.97)
+  );
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.19);
+}
+
+#spPurchasesPage .sp-purchases-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+#spPurchasesPage .sp-purchases-panel-header h3 {
+  margin-bottom: 7px;
+  color: #effff2;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+#spPurchasesPage .sp-purchases-panel-header p {
+  margin-bottom: 0;
+  color: #91a99a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#spPurchasesPage .sp-purchase-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border: 1px solid rgba(54, 212, 119, 0.23);
+  border-radius: 30px;
+  background: rgba(54, 212, 119, 0.10);
+  color: #8af0ad;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
+#spPurchasesPage .sp-purchase-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+  margin-bottom: 27px;
+}
+
+#spPurchasesPage .sp-form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+#spPurchasesPage .sp-form-group label,
+#spPurchasesPage .sp-purchase-product-field label {
+  color: #c6d9cb;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#spPurchasesPage .sp-form-group input,
+#spPurchasesPage .sp-form-group select,
+#spPurchasesPage .sp-purchase-product-field input,
+#spPurchasesPage .sp-purchase-product-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid rgba(126, 169, 139, 0.20);
+  border-radius: 10px;
+  outline: none;
+  background: #0a1b11;
+  color: #effff2;
+  font-size: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#spPurchasesPage input::placeholder {
+  color: #6f8978;
+}
+
+#spPurchasesPage input:focus,
+#spPurchasesPage select:focus {
+  border-color: #36d477;
+  box-shadow: 0 0 0 3px rgba(54, 212, 119, 0.10);
+}
+
+#spPurchasesPage select option {
+  background: #0a1b11;
+  color: #effff2;
+}
+
+#spPurchasesPage input:disabled,
+#spPurchasesPage select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   PURCHASE PRODUCTS SECTION
+========================================= */
+
+#spPurchasesPage .sp-purchase-products-section {
+  margin-top: 10px;
+  padding: 21px;
+  border: 1px solid rgba(121, 192, 144, 0.12);
+  border-radius: 15px;
+  background: rgba(4, 15, 9, 0.48);
+}
+
+#spPurchasesPage .sp-purchase-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+#spPurchasesPage .sp-purchase-section-heading h4 {
+  margin-bottom: 6px;
+  color: #effff2;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+#spPurchasesPage .sp-purchase-section-heading p {
+  margin-bottom: 0;
+  color: #91a99a;
+  font-size: 11px;
+}
+
+#spPurchasesPage .sp-purchase-product-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#spPurchasesPage .sp-purchase-product-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+#spPurchasesPage .sp-purchase-product-table thead th {
+  padding: 13px 12px;
+  background: rgba(29, 83, 47, 0.36);
+  color: #a8edbd;
+  border-bottom: 1px solid rgba(91, 180, 119, 0.19);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* Product rows are dynamically generated as DIV elements */
+
+#spPurchasesPage #spPurchaseProductRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#spPurchasesPage .sp-purchase-product-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 2fr) minmax(85px, 0.8fr) minmax(115px, 1fr) minmax(125px, 1.1fr) 85px;
+  align-items: end;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid rgba(121, 192, 144, 0.13);
+  border-radius: 12px;
+  background: rgba(16, 37, 24, 0.72);
+  transition: border-color 0.2s ease;
+}
+
+#spPurchasesPage .sp-purchase-product-row:hover {
+  border-color: rgba(54, 212, 119, 0.32);
+}
+
+#spPurchasesPage .sp-purchase-product-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+#spPurchasesPage .sp-purchase-product-field input,
+#spPurchasesPage .sp-purchase-product-field select {
+  min-width: 0;
+  min-height: 42px;
+}
+
+#spPurchasesPage .sp-purchase-product-field .sp-purchase-line-total {
+  background: rgba(54, 212, 119, 0.08);
+  border-color: rgba(54, 212, 119, 0.20);
+  color: #8af0ad;
+  font-weight: 750;
+}
+
+#spPurchasesPage .sp-purchase-product-action {
+  display: flex;
+  align-items: end;
+  min-width: 0;
+}
+
+#spPurchasesPage .sp-purchase-product-action button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  font-size: 11px;
+}
+
+/* =========================================
+   PURCHASE TOTALS
+========================================= */
+
+#spPurchasesPage .sp-purchase-calculation-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 19px;
+  border: 1px solid rgba(121, 192, 144, 0.13);
+  border-radius: 13px;
+  background: rgba(5, 18, 10, 0.65);
+}
+
+#spPurchasesPage .sp-purchase-calculation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 320px);
+  gap: 20px;
+}
+
+#spPurchasesPage .sp-purchase-calculation-row span {
+  color: #91a99a;
+  font-size: 12px;
+}
+
+#spPurchasesPage .sp-purchase-calculation-row strong {
+  color: #e9f8ec;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+#spPurchasesPage .sp-purchase-grand-total {
+  padding-top: 14px;
+  border-top: 1px solid rgba(121, 192, 144, 0.16);
+}
+
+#spPurchasesPage .sp-purchase-grand-total span {
+  color: #c6d9cb;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#spPurchasesPage .sp-purchase-grand-total strong {
+  color: #8af0ad;
+  font-size: 22px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+#spPurchasesPage .sp-btn,
+#spPurchaseDetailsModal .sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+#spPurchasesPage .sp-btn:disabled,
+#spPurchaseDetailsModal .sp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#spPurchasesPage .sp-btn-primary,
+#spPurchaseDetailsModal .sp-btn-primary {
+  background: linear-gradient(135deg, #36d477, #1caa59);
+  color: #06200f;
+  box-shadow: 0 5px 15px rgba(34, 190, 97, 0.15);
+}
+
+#spPurchasesPage .sp-btn-primary:hover,
+#spPurchaseDetailsModal .sp-btn-primary:hover {
+  background: linear-gradient(135deg, #55e68e, #28c36b);
+  transform: translateY(-1px);
+}
+
+#spPurchasesPage .sp-btn-secondary,
+#spPurchaseDetailsModal .sp-btn-secondary {
+  background: rgba(54, 212, 119, 0.08);
+  border-color: rgba(54, 212, 119, 0.22);
+  color: #a8edbd;
+}
+
+#spPurchasesPage .sp-btn-secondary:hover,
+#spPurchaseDetailsModal .sp-btn-secondary:hover {
+  background: rgba(54, 212, 119, 0.16);
+  border-color: rgba(54, 212, 119, 0.42);
+  color: #d7ffe2;
+}
+
+#spPurchasesPage .sp-btn-danger,
+#spPurchaseDetailsModal .sp-btn-danger {
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #ff9999;
+}
+
+#spPurchasesPage .sp-btn-danger:hover,
+#spPurchaseDetailsModal .sp-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.19);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+#spPurchasesPage .sp-purchase-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 21px;
+}
+
+/* =========================================
+   FORM MESSAGES
+========================================= */
+
+#spPurchasesPage .sp-form-message {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#spPurchasesPage .sp-form-message.success {
+  background: rgba(54, 212, 119, 0.10);
+  border: 1px solid rgba(54, 212, 119, 0.24);
+  color: #8af0ad;
+}
+
+#spPurchasesPage .sp-form-message.error {
+  background: rgba(239, 68, 68, 0.09);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  color: #ff9999;
+}
+
+#spPurchasesPage .sp-form-message.info {
+  background: rgba(59, 130, 246, 0.09);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  color: #a9caff;
+}
+
+/* =========================================
+   PURCHASE HISTORY FILTERS
+========================================= */
+
+#spPurchasesPage .sp-purchase-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.7fr) repeat(4, minmax(125px, 1fr));
+  align-items: end;
+  gap: 13px;
+  margin-bottom: 21px;
+  padding: 17px;
+  border: 1px solid rgba(121, 192, 144, 0.11);
+  border-radius: 13px;
+  background: rgba(5, 18, 10, 0.50);
+}
+
+#spPurchasesPage .sp-purchase-search-group {
+  min-width: 0;
+}
+
+/* =========================================
+   PURCHASE HISTORY TABLE
+========================================= */
+
+#spPurchasesPage .sp-purchase-history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(121, 192, 144, 0.13);
+  border-radius: 12px;
+}
+
+#spPurchasesPage .sp-purchase-history-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+#spPurchasesPage .sp-purchase-history-table thead th {
+  padding: 15px 13px;
+  background: rgba(29, 83, 47, 0.48);
+  color: #a8edbd;
+  border-bottom: 1px solid rgba(91, 180, 119, 0.23);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody td {
+  padding: 15px 13px;
+  border-bottom: 1px solid rgba(121, 192, 144, 0.09);
+  color: #d0e2d4;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr {
+  background: rgba(11, 29, 17, 0.52);
+  transition: background 0.2s ease;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:hover {
+  background: #a8edbd;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:hover td {
+  color: #073b1d;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:hover small {
+  color: #28613a;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody td strong {
+  color: inherit;
+  font-weight: 750;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody td small {
+  display: block;
+  margin-top: 5px;
+  color: #819b89;
+  font-size: 10px;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#spPurchasesPage .sp-table-empty,
+#spPurchasesPage .sp-purchase-empty-state {
+  padding: 35px 15px !important;
+  text-align: center;
+  color: #91a99a !important;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+#spPurchasesPage .sp-status-badge,
+#spPurchaseDetailsModal .sp-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+#spPurchasesPage .sp-status-badge.completed,
+#spPurchaseDetailsModal .sp-status-badge.completed {
+  background: rgba(54, 212, 119, 0.12);
+  border: 1px solid rgba(54, 212, 119, 0.23);
+  color: #8af0ad;
+}
+
+#spPurchasesPage .sp-status-badge.cancelled,
+#spPurchaseDetailsModal .sp-status-badge.cancelled {
+  background: rgba(239, 68, 68, 0.11);
+  border: 1px solid rgba(239, 68, 68, 0.23);
+  color: #ff9999;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:hover .sp-status-badge.completed {
+  background: #d5f8df;
+  border-color: #7bcf96;
+  color: #12632f;
+}
+
+#spPurchasesPage .sp-purchase-history-table tbody tr:hover .sp-status-badge.cancelled {
+  background: #ffe0e0;
+  border-color: #f2aaaa;
+  color: #a51e1e;
+}
+
+/* =========================================
+   PURCHASE DETAILS MODAL
+========================================= */
+
+#spPurchaseDetailsModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 900px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid rgba(121, 192, 144, 0.22);
+  border-radius: 19px;
+  background: linear-gradient(145deg, #102719, #07140c);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid rgba(121, 192, 144, 0.15);
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-header h3 {
+  margin-bottom: 7px;
+  color: #effff2;
+  font-size: 20px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-header p {
+  margin-bottom: 0;
+  color: #91a99a;
+  font-size: 12px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(121, 192, 144, 0.17);
+  border-radius: 9px;
+  background: rgba(54, 212, 119, 0.08);
+  color: #a8edbd;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-close:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ff9999;
+}
+
+#spPurchaseDetailsModal .sp-purchase-details-content {
+  padding: 23px 0;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(121, 192, 144, 0.12);
+  border-radius: 11px;
+  background: rgba(5, 18, 10, 0.55);
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-item > span {
+  color: #91a99a;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-item > strong {
+  color: #e8f8eb;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-address {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 15px;
+  border: 1px solid rgba(121, 192, 144, 0.12);
+  border-radius: 11px;
+  background: rgba(5, 18, 10, 0.55);
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-address span {
+  color: #91a99a;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-address strong {
+  color: #e8f8eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table-wrapper {
+  margin-top: 23px;
+  overflow-x: auto;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table-wrapper h4 {
+  margin-bottom: 13px;
+  color: #effff2;
+  font-size: 14px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table th {
+  padding: 12px;
+  background: rgba(29, 83, 47, 0.45);
+  color: #a8edbd;
+  text-align: left;
+  font-size: 11px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid rgba(121, 192, 144, 0.11);
+  color: #d0e2d4;
+  font-size: 11px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table td strong {
+  display: block;
+  color: #effff2;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #91a99a;
+  font-size: 10px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid rgba(54, 212, 119, 0.20);
+  border-radius: 12px;
+  background: rgba(54, 212, 119, 0.08);
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-total span {
+  color: #c6d9cb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#spPurchaseDetailsModal .sp-purchase-detail-total strong {
+  color: #8af0ad;
+  font-size: 21px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-loading {
+  color: #a8edbd;
+  font-size: 13px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-error {
+  color: #ff9999;
+  font-size: 13px;
+}
+
+#spPurchaseDetailsModal .sp-purchase-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 11px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(121, 192, 144, 0.15);
+}
+
+/* =========================================
+   SCROLLBARS
+========================================= */
+
+#spPurchasesPage ::-webkit-scrollbar,
+#spPurchaseDetailsModal ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+#spPurchasesPage ::-webkit-scrollbar-track,
+#spPurchaseDetailsModal ::-webkit-scrollbar-track {
+  background: #07120d;
+}
+
+#spPurchasesPage ::-webkit-scrollbar-thumb,
+#spPurchaseDetailsModal ::-webkit-scrollbar-thumb {
+  background: #28583a;
+  border-radius: 10px;
+}
+
+#spPurchasesPage ::-webkit-scrollbar-thumb:hover,
+#spPurchaseDetailsModal ::-webkit-scrollbar-thumb:hover {
+  background: #36a85f;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  #spPurchasesPage .sp-purchases-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #spPurchasesPage .sp-purchase-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #spPurchasesPage .sp-purchase-search-group {
+    grid-column: span 2;
+  }
+
+  #spPurchasesPage .sp-purchase-product-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #spPurchasesPage .sp-purchase-product-action {
+    grid-column: span 2;
+    justify-content: flex-end;
+  }
+
+  #spPurchasesPage .sp-purchase-product-action button {
+    width: auto;
+    min-width: 110px;
+  }
+}
+
+@media (max-width: 700px) {
+  #spPurchasesPage {
+    padding: 17px;
+  }
+
+  #spPurchasesPage .sp-page-intro h2 {
+    font-size: 22px;
+  }
+
+  #spPurchasesPage .sp-purchases-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  #spPurchasesPage .sp-purchase-summary-card {
+    min-height: 100px;
+    padding: 13px;
+    gap: 10px;
+  }
+
+  #spPurchasesPage .sp-summary-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  #spPurchasesPage .sp-purchase-summary-card h3 {
+    font-size: 18px;
+  }
+
+  #spPurchasesPage .sp-purchase-summary-card span {
+    font-size: 10px;
+  }
+
+  #spPurchasesPage .sp-purchases-panel {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  #spPurchasesPage .sp-purchases-panel-header {
+    align-items: flex-start;
+  }
+
+  #spPurchasesPage .sp-purchase-status-badge {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+
+  #spPurchasesPage .sp-purchase-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  #spPurchasesPage .sp-purchase-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #spPurchasesPage .sp-purchase-product-row {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  #spPurchasesPage .sp-purchase-product-action {
+    grid-column: auto;
+  }
+
+  #spPurchasesPage .sp-purchase-product-action button {
+    width: 100%;
+  }
+
+  #spPurchasesPage .sp-purchase-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 13px;
+  }
+
+  #spPurchasesPage .sp-purchase-search-group {
+    grid-column: span 2;
+  }
+
+  #spPurchasesPage .sp-purchase-calculation-section {
+    padding: 15px;
+  }
+
+  #spPurchasesPage .sp-purchase-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  #spPurchasesPage .sp-purchase-form-actions button {
+    width: 100%;
+  }
+
+  #spPurchaseDetailsModal {
+    padding: 12px;
+  }
+
+  #spPurchaseDetailsModal .sp-purchase-modal-content {
+    padding: 17px;
+    max-height: 94vh;
+  }
+
+  #spPurchaseDetailsModal .sp-purchase-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  #spPurchasesPage .sp-purchase-filters {
+    grid-template-columns: 1fr;
+  }
+
+  #spPurchasesPage .sp-purchase-search-group {
+    grid-column: auto;
+  }
+
+  #spPurchaseDetailsModal .sp-purchase-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #spPurchaseDetailsModal .sp-purchase-detail-total {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+
+
+<!-- =========================================
+     STOCKPILOT - PURCHASES PAGE
+========================================= -->
+
+<section id="spPurchasesPage" class="sp-purchases-page">
+
+  <!-- PAGE INTRO -->
+  <div class="sp-page-intro">
+    <div>
+      <h2>Purchases Management</h2>
+      <p>Record stock purchases, manage suppliers, and monitor purchase history.</p>
+    </div>
+  </div>
+
+
+  <!-- PURCHASE SUMMARY -->
+  <div class="sp-purchases-summary">
+
+    <div class="sp-purchase-summary-card">
+      <div class="sp-summary-icon">📦</div>
+      <div>
+        <span>Total Purchases</span>
+        <h3 id="spPurchasesTotalCount">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-purchase-summary-card">
+      <div class="sp-summary-icon">₦</div>
+      <div>
+        <span>Total Purchase Value</span>
+        <h3 id="spPurchasesTotalValue">₦0.00</h3>
+      </div>
+    </div>
+
+    <div class="sp-purchase-summary-card">
+      <div class="sp-summary-icon">✓</div>
+      <div>
+        <span>Completed Purchases</span>
+        <h3 id="spPurchasesCompletedCount">0</h3>
+      </div>
+    </div>
+
+    <div class="sp-purchase-summary-card">
+      <div class="sp-summary-icon">✕</div>
+      <div>
+        <span>Cancelled Purchases</span>
+        <h3 id="spPurchasesCancelledCount">0</h3>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- NEW PURCHASE FORM -->
+  <div class="sp-purchases-panel">
+
+    <div class="sp-purchases-panel-header">
+      <div>
+        <h3>Record New Purchase</h3>
+        <p>Enter the supplier, branch, and products received.</p>
+      </div>
+
+      <span class="sp-purchase-status-badge">
+        Completed on submission
+      </span>
+    </div>
+
+    <form id="spNewPurchaseForm">
+
+      <!-- PURCHASE INFORMATION -->
+      <div class="sp-purchase-form-grid">
+
+        <div class="sp-form-group">
+          <label for="spPurchaseDate">Purchase Date</label>
+          <input
+            type="date"
+            id="spPurchaseDate"
+            required
+          >
+        </div>
+
+        <div class="sp-form-group">
+          <label for="spPurchaseBranch">Branch</label>
+          <select id="spPurchaseBranch" required>
+            <option value="">Select Branch</option>
+          </select>
+        </div>
+
+        <div class="sp-form-group">
+          <label for="spPurchaseSupplier">Supplier</label>
+          <select id="spPurchaseSupplier" required>
+            <option value="">Select Supplier</option>
+          </select>
+        </div>
+
+      </div>
+
+
+      <!-- PURCHASE PRODUCTS -->
+      <div class="sp-purchase-products-section">
+
+        <div class="sp-purchase-section-heading">
+          <div>
+            <h4>Purchase Products</h4>
+            <p>Add the products received from the supplier.</p>
+          </div>
+
+          <button
+            type="button"
+            id="spAddPurchaseProduct"
+            class="sp-btn sp-btn-secondary"
+          >
+            + Add Product
+          </button>
+        </div>
+
+        <div
+          id="spPurchaseProductMessage"
+          class="sp-form-message"
+          style="display:none;"
+        ></div>
+
+        <!-- PRODUCT ROW HEADINGS -->
+        <div class="sp-purchase-product-table-wrapper">
+
+          <table class="sp-purchase-product-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Cost (₦)</th>
+                <th>Line Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+          </table>
+
+          <!-- JavaScript dynamically generates DIV product rows here -->
+          <div id="spPurchaseProductRows"></div>
+
+        </div>
+
+      </div>
+
+
+      <!-- PURCHASE TOTAL -->
+      <div class="sp-purchase-calculation-section">
+
+        <div class="sp-purchase-calculation-row">
+          <span>Total Items</span>
+          <strong id="spPurchaseTotalItems">0</strong>
+        </div>
+
+        <div class="sp-purchase-calculation-row sp-purchase-grand-total">
+          <span>Purchase Total</span>
+          <strong id="spPurchaseTotal">₦0.00</strong>
+        </div>
+
+      </div>
+
+
+      <!-- FORM MESSAGE -->
+      <div
+        id="spCreatePurchaseMessage"
+        class="sp-form-message"
+        style="display:none;"
+      ></div>
+
+
+      <!-- FORM ACTIONS -->
+      <div class="sp-purchase-form-actions">
+
+        <button
+          type="button"
+          id="spResetPurchaseForm"
+          class="sp-btn sp-btn-secondary"
+        >
+          Reset Form
+        </button>
+
+        <button
+          type="submit"
+          id="spSubmitPurchaseButton"
+          class="sp-btn sp-btn-primary"
+        >
+          Record Purchase
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+
+  <!-- PURCHASE HISTORY -->
+  <div class="sp-purchases-panel sp-purchase-history-panel">
+
+    <div class="sp-purchases-panel-header">
+      <div>
+        <h3>Purchase History</h3>
+        <p>View, search, and manage recorded purchases.</p>
+      </div>
+
+      <button
+        type="button"
+        id="spRefreshPurchasesHistory"
+        class="sp-btn sp-btn-secondary"
+      >
+        ↻ Refresh
+      </button>
+    </div>
+
+
+    <!-- HISTORY FILTERS -->
+    <div class="sp-purchase-filters">
+
+      <div class="sp-form-group sp-purchase-search-group">
+        <label for="spPurchasesSearch">Search Purchases</label>
+        <input
+          type="text"
+          id="spPurchasesSearch"
+          placeholder="Search by purchase ID or supplier..."
+        >
+      </div>
+
+      <div class="sp-form-group">
+        <label for="spPurchasesStartDate">Start Date</label>
+        <input
+          type="date"
+          id="spPurchasesStartDate"
+        >
+      </div>
+
+      <div class="sp-form-group">
+        <label for="spPurchasesEndDate">End Date</label>
+        <input
+          type="date"
+          id="spPurchasesEndDate"
+        >
+      </div>
+
+      <div class="sp-form-group">
+        <label for="spPurchasesStatusFilter">Status</label>
+        <select id="spPurchasesStatusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="sp-form-group">
+        <label for="spPurchasesBranchFilter">Branch</label>
+        <select id="spPurchasesBranchFilter">
+          <option value="ALL">All Branches</option>
+        </select>
+      </div>
+
+    </div>
+
+
+    <!-- HISTORY MESSAGE -->
+    <div
+      id="spPurchasesHistoryMessage"
+      class="sp-form-message"
+      style="display:none;"
+    ></div>
+
+
+    <!-- HISTORY TABLE -->
+    <div class="sp-purchase-history-table-wrapper">
+
+      <table class="sp-purchase-history-table">
+
+        <thead>
+          <tr>
+            <th>Purchase ID</th>
+            <th>Date</th>
+            <th>Branch</th>
+            <th>Supplier</th>
+            <th>Total Items</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="spPurchasesHistoryBody">
+          <tr>
+            <td colspan="8" class="sp-purchase-empty-state">
+              Purchase history will appear here.
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================
+     PURCHASE DETAILS MODAL
+========================================= -->
+
+<div
+  id="spPurchaseDetailsModal"
+  class="sp-purchase-modal"
+  style="display:none;"
+>
+
+  <div
+    class="sp-purchase-modal-backdrop"
+    id="spClosePurchaseDetailsBackdrop"
+  ></div>
+
+  <div class="sp-purchase-modal-content">
+
+    <div class="sp-purchase-modal-header">
+
+      <div>
+        <h3>Purchase Details</h3>
+        <p id="spPurchaseDetailsReference">
+          Purchase Information
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="spClosePurchaseDetails"
+        class="sp-purchase-modal-close"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+
+    </div>
+
+
+    <div
+      id="spPurchaseDetailsContent"
+      class="sp-purchase-details-content"
+    >
+      <p>Loading purchase details...</p>
+    </div>
+
+
+    <div class="sp-purchase-modal-footer">
+
+      <button
+        type="button"
+        id="spCancelPurchaseButton"
+        class="sp-btn sp-btn-danger"
+        style="display:none;"
+      >
+        Cancel Purchase
+      </button>
+
+      <button
+        type="button"
+        id="spClosePurchaseDetailsFooter"
+        class="sp-btn sp-btn-secondary"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

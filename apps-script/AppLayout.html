@@ -1,0 +1,813 @@
+
+<style>
+  /* ==========================================
+     STOCKPILOT - PREMIUM APPLICATION LAYOUT
+  ========================================== */
+
+  #dashboardView {
+    --sp-bg: #050d09;
+    --sp-sidebar: #09160f;
+    --sp-panel: #0d1c13;
+    --sp-panel-light: #12271a;
+    --sp-border: rgba(125, 176, 140, 0.15);
+    --sp-green: #36d477;
+    --sp-green-light: #8af0ad;
+    --sp-text: #edf8ef;
+    --sp-muted: #91a99a;
+
+    min-height: 100vh;
+    width: 100%;
+    background: var(--sp-bg);
+    color: var(--sp-text);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  #dashboardView *,
+  #dashboardView *::before,
+  #dashboardView *::after {
+    box-sizing: border-box;
+  }
+
+  /* ==========================================
+     MAIN APPLICATION LAYOUT
+  ========================================== */
+
+  #spMainLayout {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* ==========================================
+     FLOATING SIDEBAR
+  ========================================== */
+
+  #spSidebar {
+    position: fixed;
+    z-index: 1000;
+    top: 16px;
+    bottom: 16px;
+    left: 16px;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 258px;
+    height: calc(100vh - 32px);
+
+    padding: 20px 15px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(120, 180, 137, 0.19);
+    border-radius: 20px;
+
+    background:
+      radial-gradient(
+        circle at 15% 0%,
+        rgba(54, 212, 119, 0.10),
+        transparent 35%
+      ),
+      linear-gradient(180deg, #102219 0%, #09150e 100%);
+
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.35),
+      0 4px 15px rgba(0, 0, 0, 0.2);
+
+    transition:
+      width 0.3s ease,
+      padding 0.3s ease;
+  }
+
+  /* ==========================================
+     BRAND AND SIDEBAR TOGGLE
+  ========================================== */
+
+  .sp-sidebar-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    min-height: 58px;
+    padding-bottom: 17px;
+
+    border-bottom: 1px solid var(--sp-border);
+  }
+
+  #spSidebar .sp-brand {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+
+    overflow: hidden;
+
+    color: #f0fff3;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    white-space: nowrap;
+  }
+
+  #spSidebar .sp-brand span {
+    overflow: hidden;
+
+    color: #8ba995;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    text-overflow: ellipsis;
+  }
+
+  /* TOGGLE BUTTON INSIDE SIDEBAR */
+
+  #spSidebar .sp-sidebar-toggle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+
+    padding: 0;
+
+    border: 1px solid rgba(138, 240, 173, 0.22);
+    border-radius: 10px;
+
+    background: rgba(54, 212, 119, 0.09);
+    color: #8af0ad;
+
+    cursor: pointer;
+
+    font-size: 23px;
+    line-height: 1;
+
+    transition: all 0.2s ease;
+  }
+
+  #spSidebar .sp-sidebar-toggle:hover {
+    border-color: #36d477;
+    background: rgba(54, 212, 119, 0.2);
+    color: #ffffff;
+    transform: scale(1.05);
+  }
+
+  /* ==========================================
+     SIDEBAR NAVIGATION
+  ========================================== */
+
+  #spSidebar .sp-nav-label {
+    margin: 26px 0 12px;
+    padding-left: 10px;
+
+    color: #718e7b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #spNavigation {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+
+    min-height: 0;
+    padding: 0 1px 12px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: #315c40 transparent;
+  }
+
+  #spNavigation::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  #spNavigation::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  #spNavigation::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #315c40;
+  }
+
+  #spNavigation .sp-nav-item {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 47px;
+
+    padding: 11px 13px;
+
+    overflow: hidden;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    background: transparent;
+    color: #a8beae;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  #spNavigation .sp-nav-item:hover {
+    border-color: rgba(54, 212, 119, 0.13);
+    background: rgba(54, 212, 119, 0.09);
+    color: #eaffef;
+  }
+
+  #spNavigation .sp-nav-item.active {
+    border-color: rgba(54, 212, 119, 0.2);
+
+    background:
+      linear-gradient(
+        100deg,
+        rgba(54, 212, 119, 0.19),
+        rgba(54, 212, 119, 0.06)
+      );
+
+    color: #8af0ad;
+
+    box-shadow: inset 3px 0 0 #36d477;
+  }
+
+  #spNavigation .sp-nav-item.active:hover {
+    background: rgba(54, 212, 119, 0.2);
+  }
+
+  #spNavigation .sp-nav-item:focus-visible {
+    outline: 2px solid #8af0ad;
+    outline-offset: 2px;
+  }
+
+  /* Navigation icons generated by existing JavaScript */
+
+  #spNavigation .sp-nav-item > span,
+  #spNavigation .sp-nav-item > i {
+    flex-shrink: 0;
+  }
+
+  /* ==========================================
+     MAIN CONTENT AREA
+  ========================================== */
+
+  #spMainLayout .sp-main {
+    width: calc(100% - 290px);
+    min-width: 0;
+    min-height: 100vh;
+
+    margin-left: 290px;
+    padding: 16px 20px 30px;
+
+    transition:
+      width 0.3s ease,
+      margin-left 0.3s ease;
+  }
+
+  /* ==========================================
+     FLOATING TOP HEADER
+  ========================================== */
+
+  #spMainLayout .sp-topbar {
+    position: sticky;
+    z-index: 900;
+    top: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 76px;
+    width: 100%;
+
+    margin-bottom: 22px;
+    padding: 13px 20px;
+
+    border: 1px solid rgba(125, 176, 140, 0.16);
+    border-radius: 16px;
+
+    background: rgba(12, 28, 18, 0.94);
+
+    box-shadow:
+      0 10px 35px rgba(0, 0, 0, 0.22);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .sp-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    min-width: 0;
+  }
+
+  /* The old header toggle is no longer needed */
+
+  #spMainLayout .sp-topbar-left .sp-sidebar-toggle {
+    display: none !important;
+  }
+
+  .sp-page-heading {
+    min-width: 0;
+  }
+
+  .sp-page-title {
+    overflow: hidden;
+
+    color: #f0fff3;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-page-subtitle {
+    margin-top: 4px;
+
+    color: #91a99a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* ==========================================
+     TOP HEADER ACTIONS
+  ========================================== */
+
+  .sp-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+
+  .sp-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 39px;
+    padding: 9px 14px;
+
+    border: 1px solid rgba(54, 212, 119, 0.22);
+    border-radius: 9px;
+
+    background: rgba(54, 212, 119, 0.09);
+    color: #8af0ad;
+
+    cursor: pointer;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: all 0.2s ease;
+  }
+
+  .sp-refresh-btn:hover {
+    border-color: #36d477;
+    background: rgba(54, 212, 119, 0.19);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .sp-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 3px 8px;
+  }
+
+  .sp-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+
+    border: 1px solid rgba(138, 240, 173, 0.35);
+    border-radius: 12px;
+
+    background:
+      linear-gradient(135deg, #1e9c56, #104a2a);
+
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+
+    box-shadow: 0 4px 15px rgba(54, 212, 119, 0.15);
+  }
+
+  .sp-user-name {
+    max-width: 145px;
+    overflow: hidden;
+
+    color: #edf8ef;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-user-role {
+    margin-top: 4px;
+
+    color: #91a99a;
+    font-size: 10px;
+    text-transform: capitalize;
+  }
+
+  .sp-logout-btn {
+    border-color: rgba(255, 110, 110, 0.2);
+    background: rgba(255, 90, 90, 0.07);
+    color: #ffaaaa;
+  }
+
+  .sp-logout-btn:hover {
+    border-color: rgba(255, 110, 110, 0.55);
+    background: rgba(255, 90, 90, 0.15);
+    color: #ffffff;
+  }
+
+  /* ==========================================
+     COLLAPSED SIDEBAR
+     Existing JS toggles this class on spMainLayout
+  ========================================== */
+
+  #spMainLayout.sp-sidebar-collapsed #spSidebar {
+    width: 78px;
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spSidebar .sp-sidebar-brand-row {
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spSidebar .sp-brand {
+    display: none;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spSidebar .sp-nav-label {
+    display: none;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spNavigation .sp-nav-item {
+    justify-content: center;
+    gap: 0;
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 0;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spNavigation .sp-nav-item > span,
+  #spMainLayout.sp-sidebar-collapsed #spNavigation .sp-nav-item > i {
+    margin: 0;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed #spNavigation .sp-nav-item {
+    min-height: 47px;
+  }
+
+  #spMainLayout.sp-sidebar-collapsed .sp-main {
+    width: calc(100% - 110px);
+    margin-left: 110px;
+  }
+
+  /* ==========================================
+     RESPONSIVE - TABLETS
+  ========================================== */
+
+  @media (max-width: 1050px) {
+    #spSidebar {
+      width: 235px;
+    }
+
+    #spMainLayout .sp-main {
+      width: calc(100% - 265px);
+      margin-left: 265px;
+    }
+
+    #spMainLayout.sp-sidebar-collapsed .sp-main {
+      width: calc(100% - 110px);
+      margin-left: 110px;
+    }
+
+    #spMainLayout .sp-topbar {
+      gap: 12px;
+      padding: 12px 15px;
+    }
+
+    .sp-topbar-actions {
+      gap: 8px;
+    }
+  }
+
+  /* ==========================================
+     RESPONSIVE - MOBILE
+  ========================================== */
+
+  @media (max-width: 700px) {
+    #spSidebar {
+      top: 10px;
+      bottom: 10px;
+      left: 10px;
+
+      width: 245px;
+      height: calc(100vh - 20px);
+
+      transform: translateX(-115%);
+      transition:
+        transform 0.3s ease,
+        width 0.3s ease;
+    }
+
+    #spMainLayout:not(.sp-sidebar-collapsed) #spSidebar {
+      transform: translateX(0);
+    }
+
+    #spMainLayout.sp-sidebar-collapsed #spSidebar {
+      width: 64px;
+      padding-right: 9px;
+      padding-left: 9px;
+      transform: translateX(0);
+    }
+
+    #spMainLayout.sp-sidebar-collapsed #spSidebar .sp-sidebar-brand-row {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #spMainLayout .sp-main,
+    #spMainLayout.sp-sidebar-collapsed .sp-main {
+      width: 100%;
+      margin-left: 0;
+      padding: 10px 12px 25px;
+    }
+
+    #spMainLayout .sp-topbar {
+      top: 8px;
+      min-height: 66px;
+      margin-bottom: 17px;
+      padding: 10px 13px;
+      border-radius: 13px;
+    }
+
+    .sp-page-title {
+      font-size: 16px;
+    }
+
+    .sp-page-subtitle {
+      font-size: 10px;
+    }
+
+    .sp-topbar-actions {
+      gap: 7px;
+    }
+
+    .sp-user {
+      gap: 7px;
+      padding: 0;
+    }
+
+    .sp-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+
+    .sp-user-name {
+      max-width: 90px;
+      font-size: 11px;
+    }
+
+    .sp-user-role {
+      font-size: 9px;
+    }
+
+    .sp-refresh-btn {
+      min-height: 35px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    /* Hide text on smaller screens to preserve header space */
+
+    #spLogoutButton {
+      font-size: 0;
+      width: 36px;
+      padding: 0;
+    }
+
+    #spLogoutButton::first-letter {
+      font-size: 16px;
+    }
+  }
+
+  @media (max-width: 430px) {
+    #spMainLayout .sp-topbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .sp-topbar-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .sp-user-name {
+      max-width: 115px;
+    }
+  }
+
+</style>
+
+
+<!-- ==========================================
+     STOCKPILOT APPLICATION
+========================================== -->
+
+<div id="dashboardView" style="display: none;">
+
+  <div class="sp-layout" id="spMainLayout">
+
+    <!-- FLOATING SIDEBAR -->
+    <aside class="sp-sidebar" id="spSidebar">
+
+      <!-- BRAND AND COLLAPSE BUTTON -->
+      <div class="sp-sidebar-brand-row">
+
+        <div class="sp-brand">
+          StockPilot
+          <span>PrimeMart Management System</span>
+        </div>
+
+        <button
+          type="button"
+          class="sp-sidebar-toggle"
+          id="spSidebarToggle"
+          onclick="toggleStockPilotSidebar()"
+          title="Collapse navigation"
+          aria-label="Collapse navigation"
+          aria-expanded="true">
+
+          <span id="spSidebarToggleIcon">‹</span>
+
+        </button>
+
+      </div>
+
+
+      <!-- NAVIGATION LABEL -->
+      <div class="sp-nav-label">
+        Main Menu
+      </div>
+
+
+      <!-- DYNAMIC NAVIGATION -->
+      <nav id="spNavigation">
+
+        <a href="#" class="sp-nav-item active">
+          Dashboard
+        </a>
+
+      </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="sp-main">
+
+      <!-- FLOATING TOP HEADER -->
+      <header class="sp-topbar">
+
+        <div class="sp-topbar-left">
+
+          <div class="sp-page-heading">
+
+            <div class="sp-page-title" id="spPageTitle">
+              Dashboard
+            </div>
+
+            <div class="sp-page-subtitle" id="spPageSubtitle">
+              Business performance overview
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- HEADER ACTIONS -->
+        <div class="sp-topbar-actions">
+
+          <button
+            type="button"
+            class="sp-refresh-btn"
+            id="spRefreshButton"
+            onclick="loadStockPilotDashboard(true)">
+
+            ↻ Refresh Data
+
+          </button>
+
+
+          <!-- USER INFORMATION -->
+          <div class="sp-user">
+
+            <div class="sp-avatar" id="dashboardAvatar">
+              U
+            </div>
+
+            <div>
+
+              <div
+                class="sp-user-name"
+                id="dashboardUserName">
+                Loading...
+              </div>
+
+              <div
+                class="sp-user-role"
+                id="dashboardUserRole">
+                Loading...
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- LOGOUT BUTTON -->
+          <button
+            type="button"
+            class="sp-refresh-btn sp-logout-btn"
+            id="spLogoutButton"
+            onclick="logoutStockPilot()"
+            title="Sign out of StockPilot">
+
+            ↪ Log Out
+
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- APPLICATION PAGES -->
+
+      <?!= include('DashboardPage'); ?>
+
+      <?!= include('SalesPage'); ?>
+
+      <?!= include('InventoryPage'); ?>
+
+      <?!= include('UserManagement'); ?>
+
+      <?!= include('ProductsPage'); ?>
+
+      <?!= include('PurchasePage'); ?>
+
+      <?!= include('CustomersPage'); ?>
+
+      <?!= include('ReportsPage'); ?>
+
+    </main>
+
+  </div>
+
+</div>

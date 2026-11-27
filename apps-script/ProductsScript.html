@@ -1,0 +1,1698 @@
+
+<script>
+/* =========================================================
+   STOCKPILOT
+   PRODUCTS PAGE JAVASCRIPT
+   File: ProductsScript.html
+========================================================= */
+
+(function () {
+  "use strict";
+
+  // =======================================================
+  // STATE
+  // =======================================================
+
+  let productsPageInitialized = false;
+  let productsLoading = false;
+  let productsPageData = null;
+  let productsFormData = null;
+
+  let productsCurrentFilters = {
+    search: "",
+    categoryId: "",
+    status: "",
+    branchId: ""
+  };
+
+  let productsEditingRecord = null;
+  let productsPendingStatusChange = null;
+
+  let productsSearchTimer = null;
+
+
+  // =======================================================
+  // GENERAL HELPERS
+  // =======================================================
+
+  function productsGetSessionToken() {
+    return sessionStorage.getItem("stockpilot_session_token");
+  }
+
+
+  function productsGetRole() {
+    if (!productsPageData || !productsPageData.user) {
+      return "";
+    }
+
+    return (
+      productsPageData.user.role ||
+      productsPageData.user.Role ||
+      ""
+    );
+  }
+
+
+  function productsIsOwner() {
+    return productsGetRole() === "Business Owner";
+  }
+
+
+  function productsIsManager() {
+    return productsGetRole() === "Branch Manager";
+  }
+
+
+  function productsIsSalesRep() {
+    return productsGetRole() === "Sales Rep";
+  }
+
+
+  function productsCanManage() {
+    return productsIsOwner() || productsIsManager();
+  }
+
+
+  function productsEscapeHTML(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+
+  function productsFormatCurrency(value) {
+    const number = Number(value || 0);
+
+    return "₦" + number.toLocaleString("en-NG", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+
+  function productsFormatNumber(value) {
+    return Number(value || 0).toLocaleString("en-NG");
+  }
+
+
+  function productsFormatDate(value) {
+    if (!value) {
+      return "—";
+    }
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return String(value);
+    }
+
+    return date.toLocaleString("en-NG", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+
+  function productsGetElement(id) {
+    return document.getElementById(id);
+  }
+
+
+  function productsSetText(id, value) {
+    const element = productsGetElement(id);
+
+    if (element) {
+      element.textContent = value == null ? "" : value;
+    }
+  }
+
+
+  function productsShowElement(id, displayType) {
+    const element = productsGetElement(id);
+
+    if (element) {
+      element.style.display = displayType || "block";
+    }
+  }
+
+
+  function productsHideElement(id) {
+    const element = productsGetElement(id);
+
+    if (element) {
+      element.style.display = "none";
+    }
+  }
+
+
+  function productsShowMessage(elementId, message, type) {
+    const element = productsGetElement(elementId);
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "sp-products-message sp-products-message-" + (type || "info");
+    element.style.display = "block";
+  }
+
+
+  function productsHideMessage(elementId) {
+    const element = productsGetElement(elementId);
+
+    if (!element) return;
+
+    element.textContent = "";
+    element.style.display = "none";
+  }
+
+
+  function productsSetButtonLoading(buttonId, loading, loadingText, normalText) {
+    const button = productsGetElement(buttonId);
+
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading ? loadingText : normalText;
+    button.style.opacity = loading ? "0.7" : "1";
+    button.style.cursor = loading ? "not-allowed" : "pointer";
+  }
+
+
+  function productsHandleServerError(error, messageElementId) {
+    console.error("StockPilot Products Error:", error);
+
+    const message =
+      error && error.message
+        ? error.message
+        : "An unexpected error occurred. Please try again.";
+
+    if (messageElementId) {
+      productsShowMessage(messageElementId, message, "error");
+    }
+  }
+
+
+  // =======================================================
+  // PAGE INITIALIZATION
+  // =======================================================
+
+  function initializeProductsPage() {
+
+    if (productsPageInitialized) {
+      loadProductsPageData(false);
+      return;
+    }
+
+    productsPageInitialized = true;
+
+    initializeProductsEvents();
+
+    loadProductsPageData(false);
+  }
+
+
+  // =======================================================
+  // LOAD PRODUCTS PAGE DATA
+  // =======================================================
+
+  function loadProductsPageData(forceRefresh) {
+
+    if (productsLoading) return;
+
+    const token = productsGetSessionToken();
+
+    if (!token) {
+      productsShowMessage(
+        "spProductsMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    productsLoading = true;
+
+    productsHideElement("spProductsEmpty");
+    productsHideElement("spProductsTableWrapper");
+    productsShowElement("spProductsLoading");
+
+    productsHideMessage("spProductsMessage");
+
+    const filters = {
+      search: productsCurrentFilters.search,
+      categoryId: productsCurrentFilters.categoryId,
+      status: productsCurrentFilters.status,
+      branchId: productsCurrentFilters.branchId
+    };
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        productsLoading = false;
+        productsHideElement("spProductsLoading");
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load products.",
+            "error"
+          );
+
+          return;
+        }
+
+        productsPageData = response;
+
+        renderProductsSummary(response.summary || {});
+        renderProductsFilters(response);
+        renderProductsTable(response.products || []);
+        updateProductsPermissions();
+
+      })
+      .withFailureHandler(function (error) {
+
+        productsLoading = false;
+        productsHideElement("spProductsLoading");
+
+        productsHandleServerError(error, "spProductsMessage");
+
+      })
+      .getProductsPageData(token, filters);
+  }
+
+
+  // =======================================================
+  // SUMMARY CARDS
+  // =======================================================
+
+  function renderProductsSummary(summary) {
+
+    productsSetText(
+      "spProductsTotal",
+      productsFormatNumber(summary.totalProducts)
+    );
+
+    productsSetText(
+      "spProductsActive",
+      productsFormatNumber(summary.activeProducts)
+    );
+
+    productsSetText(
+      "spProductsInactive",
+      productsFormatNumber(summary.inactiveProducts)
+    );
+
+    productsSetText(
+      "spProductsCategories",
+      productsFormatNumber(summary.categories)
+    );
+  }
+
+
+  // =======================================================
+  // FILTERS
+  // =======================================================
+
+  function renderProductsFilters(data) {
+
+    const categorySelect = productsGetElement("spProductsCategoryFilter");
+    const branchSelect = productsGetElement("spProductsBranchFilter");
+
+    if (categorySelect) {
+
+      const selectedCategory = productsCurrentFilters.categoryId;
+
+      categorySelect.innerHTML =
+        '<option value="">All Categories</option>';
+
+      (data.categories || []).forEach(function (category) {
+
+        const option = document.createElement("option");
+
+        option.value = category.categoryId;
+        option.textContent = category.categoryName;
+
+        categorySelect.appendChild(option);
+
+      });
+
+      categorySelect.value = selectedCategory;
+    }
+
+
+    if (branchSelect) {
+
+      const selectedBranch = productsCurrentFilters.branchId;
+
+      branchSelect.innerHTML =
+        '<option value="">All Branches</option>';
+
+      (data.branches || []).forEach(function (branch) {
+
+        const option = document.createElement("option");
+
+        option.value = branch.branchId;
+        option.textContent = branch.branchName;
+
+        branchSelect.appendChild(option);
+
+      });
+
+      branchSelect.value = selectedBranch;
+    }
+
+
+    const branchContainer =
+      productsGetElement("spProductsBranchFilterContainer");
+
+    if (branchContainer) {
+      branchContainer.style.display = productsIsOwner() ? "flex" : "none";
+    }
+
+  }
+
+
+  function applyProductsFilters() {
+
+    productsCurrentFilters.search =
+      productsGetElement("spProductsSearch").value.trim();
+
+    productsCurrentFilters.categoryId =
+      productsGetElement("spProductsCategoryFilter").value;
+
+    productsCurrentFilters.status =
+      productsGetElement("spProductsStatusFilter").value;
+
+    productsCurrentFilters.branchId =
+      productsIsOwner()
+        ? productsGetElement("spProductsBranchFilter").value
+        : "";
+
+    loadProductsPageData(true);
+  }
+
+
+  function resetProductsFilters() {
+
+    productsCurrentFilters = {
+      search: "",
+      categoryId: "",
+      status: "",
+      branchId: ""
+    };
+
+    productsGetElement("spProductsSearch").value = "";
+    productsGetElement("spProductsCategoryFilter").value = "";
+    productsGetElement("spProductsStatusFilter").value = "";
+    productsGetElement("spProductsBranchFilter").value = "";
+
+    loadProductsPageData(true);
+  }
+
+
+  // =======================================================
+  // PRODUCT TABLE
+  // =======================================================
+
+  function renderProductsTable(products) {
+
+    const tbody = productsGetElement("spProductsTableBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    const tableWrapper =
+      productsGetElement("spProductsTableWrapper");
+
+    if (products.length === 0) {
+
+      productsHideElement("spProductsTableWrapper");
+      productsShowElement("spProductsEmpty");
+
+      productsSetText("spProductsRecordCount", "0 products");
+
+      return;
+    }
+
+    productsHideElement("spProductsEmpty");
+    productsShowElement("spProductsTableWrapper");
+
+    products.forEach(function (product) {
+
+      const row = document.createElement("tr");
+
+      const status = String(product.status || "");
+
+      const isActive = status.toLowerCase() === "active";
+
+      let actions = "";
+
+      if (productsCanManage()) {
+
+        actions +=
+          '<button type="button" class="sp-products-action-btn" ' +
+          'data-action="edit" data-id="' +
+          productsEscapeHTML(product.branchProductId) +
+          '">Edit</button>';
+
+        actions +=
+          '<button type="button" class="sp-products-action-btn sp-products-action-history" ' +
+          'data-action="history" data-id="' +
+          productsEscapeHTML(product.branchProductId) +
+          '">History</button>';
+
+        actions +=
+          '<button type="button" class="sp-products-action-btn ' +
+          (isActive ? "sp-products-action-danger" : "") +
+          '" data-action="status" data-id="' +
+          productsEscapeHTML(product.branchProductId) +
+          '" data-status="' +
+          productsEscapeHTML(status) +
+          '">' +
+          (isActive ? "Deactivate" : "Activate") +
+          '</button>';
+
+      } else {
+
+        actions = '<span>View only</span>';
+
+      }
+
+
+      row.innerHTML =
+
+        '<td>' +
+          '<span class="sp-products-product-name">' +
+            productsEscapeHTML(product.productName) +
+          '</span>' +
+          '<span class="sp-products-product-unit">' +
+            productsEscapeHTML(product.unit || "") +
+          '</span>' +
+        '</td>' +
+
+        '<td>' + productsEscapeHTML(product.sku || "—") + '</td>' +
+
+        '<td>' + productsEscapeHTML(product.categoryName || "—") + '</td>' +
+
+        '<td>' + productsEscapeHTML(product.branchName || "—") + '</td>' +
+
+        '<td>' + productsFormatCurrency(product.costPrice) + '</td>' +
+
+        '<td>' + productsFormatCurrency(product.sellingPrice) + '</td>' +
+
+        '<td>' + productsFormatNumber(product.reorderLevel) + '</td>' +
+
+        '<td>' +
+          '<span class="sp-products-status ' +
+          (isActive
+            ? "sp-products-status-active"
+            : "sp-products-status-inactive") +
+          '">' +
+            productsEscapeHTML(status) +
+          '</span>' +
+        '</td>' +
+
+        '<td>' +
+          '<div class="sp-products-actions">' +
+            actions +
+          '</div>' +
+        '</td>';
+
+
+      tbody.appendChild(row);
+
+    });
+
+
+    productsSetText(
+      "spProductsRecordCount",
+      products.length + (products.length === 1 ? " product" : " products")
+    );
+
+    productsSetText(
+      "spProductsTableDescription",
+      "Showing " + products.length + " product records."
+    );
+
+  }
+
+
+  // =======================================================
+  // ROLE-BASED PERMISSIONS
+  // =======================================================
+
+  function updateProductsPermissions() {
+
+    const addButton = productsGetElement("spProductsAddButton");
+
+    if (addButton) {
+      addButton.style.display = productsCanManage() ? "inline-flex" : "none";
+    }
+
+    const description =
+      productsGetElement("spProductsTableDescription");
+
+    if (description && productsIsSalesRep()) {
+
+      description.textContent =
+        "You have view-only access to products in your assigned branch.";
+
+    }
+
+  }
+
+
+  // =======================================================
+  // LOAD PRODUCT FORM DATA
+  // =======================================================
+
+  function loadProductsFormData(callback) {
+
+    const token = productsGetSessionToken();
+
+    if (!token) {
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load product form information.",
+            "error"
+          );
+
+          return;
+        }
+
+        productsFormData = response;
+
+        if (typeof callback === "function") {
+          callback(response);
+        }
+
+      })
+      .withFailureHandler(function (error) {
+
+        productsHandleServerError(error, "spProductsFormMessage");
+
+      })
+      .getProductsFormData(token);
+
+  }
+
+
+  // =======================================================
+  // OPEN CREATE PRODUCT MODAL
+  // =======================================================
+
+  function openProductsCreateModal() {
+
+    if (!productsCanManage()) return;
+
+    productsEditingRecord = null;
+
+    productsHideMessage("spProductsFormMessage");
+
+    productsGetElement("spProductsForm").reset();
+
+    productsSetText("spProductsModalTitle", "Add Product");
+
+    productsSetText(
+      "spProductsModalSubtitle",
+      "Create a new product or assign an existing catalogue product."
+    );
+
+    productsSetText("spProductsSaveButton", "Save Product");
+
+    productsShowElement("spProductsCreateModeContainer");
+
+    productsHideElement("spProductsSharedDetailsSection");
+
+    productsShowElement("spProductsBranchAssignmentSection");
+
+    productsShowElement("spProductsFormModal", "flex");
+
+    loadProductsFormData(function (data) {
+
+      populateProductsFormOptions(data);
+
+      productsGetElement("spProductsSelectionMode").value = "new";
+
+      updateProductsSelectionMode();
+
+    });
+
+  }
+
+
+  // =======================================================
+  // POPULATE CREATE FORM OPTIONS
+  // =======================================================
+
+  function populateProductsFormOptions(data) {
+
+    const categorySelects = [
+      "spProductsNewCategory",
+      "spProductsEditCategory"
+    ];
+
+    categorySelects.forEach(function (id) {
+
+      const select = productsGetElement(id);
+
+      if (!select) return;
+
+      select.innerHTML = '<option value="">Select Category</option>';
+
+      (data.categories || []).forEach(function (category) {
+
+        const option = document.createElement("option");
+
+        option.value = category.categoryId;
+        option.textContent = category.categoryName;
+
+        select.appendChild(option);
+
+      });
+
+    });
+
+
+    const existingSelect =
+      productsGetElement("spProductsExistingProduct");
+
+    existingSelect.innerHTML =
+      '<option value="">Select a product</option>';
+
+    (data.existingProducts || []).forEach(function (product) {
+
+      const option = document.createElement("option");
+
+      option.value = product.productId;
+
+      option.textContent =
+        product.productName + " (" + product.sku + ")";
+
+      existingSelect.appendChild(option);
+
+    });
+
+
+    renderProductsBranchOptions(data.branches || []);
+
+  }
+
+
+  function renderProductsBranchOptions(branches) {
+
+    const container =
+      productsGetElement("spProductsBranchOptions");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (!branches.length) {
+
+      container.innerHTML =
+        '<p>No available branches were returned.</p>';
+
+      return;
+    }
+
+    branches.forEach(function (branch) {
+
+      const label = document.createElement("label");
+
+      label.className = "sp-products-branch-option";
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.name = "spProductsBranch";
+      checkbox.value = branch.branchId;
+
+      if (productsIsManager()) {
+        checkbox.checked = true;
+        checkbox.disabled = true;
+      }
+
+      const text = document.createElement("span");
+
+      text.textContent = branch.branchName;
+
+      label.appendChild(checkbox);
+      label.appendChild(text);
+
+      container.appendChild(label);
+
+    });
+
+  }
+
+
+  // =======================================================
+  // CREATE FORM MODE
+  // =======================================================
+
+  function updateProductsSelectionMode() {
+
+    const mode =
+      productsGetElement("spProductsSelectionMode").value;
+
+    const newContainer =
+      productsGetElement("spProductsNewProductContainer");
+
+    const existingContainer =
+      productsGetElement("spProductsExistingProductContainer");
+
+    if (mode === "existing") {
+
+      newContainer.style.display = "none";
+      existingContainer.style.display = "block";
+
+    } else {
+
+      newContainer.style.display = "block";
+      existingContainer.style.display = "none";
+
+    }
+
+  }
+
+
+  // =======================================================
+  // CLOSE CREATE / EDIT MODAL
+  // =======================================================
+
+  function closeProductsFormModal() {
+
+    productsHideElement("spProductsFormModal");
+
+    productsEditingRecord = null;
+
+    productsHideMessage("spProductsFormMessage");
+
+  }
+
+
+  // =======================================================
+  // OPEN EDIT PRODUCT MODAL
+  // =======================================================
+
+  function openProductsEditModal(branchProductId) {
+
+    if (!productsCanManage() || !productsPageData) return;
+
+    const product = (productsPageData.products || []).find(
+      function (item) {
+        return String(item.branchProductId) === String(branchProductId);
+      }
+    );
+
+    if (!product) {
+
+      productsShowMessage(
+        "spProductsMessage",
+        "The selected product could not be found.",
+        "error"
+      );
+
+      return;
+    }
+
+    productsEditingRecord = product;
+
+    productsHideMessage("spProductsFormMessage");
+
+    productsGetElement("spProductsForm").reset();
+
+    productsSetText("spProductsModalTitle", "Edit Product");
+
+    productsSetText(
+      "spProductsModalSubtitle",
+      "Update branch-specific pricing and reorder settings."
+    );
+
+    productsSetText("spProductsSaveButton", "Save Changes");
+
+    productsHideElement("spProductsCreateModeContainer");
+
+    productsHideElement("spProductsBranchAssignmentSection");
+
+    productsShowElement("spProductsSharedDetailsSection");
+
+    productsGetElement("spProductsCostPrice").value =
+      Number(product.costPrice || 0);
+
+    productsGetElement("spProductsSellingPrice").value =
+      Number(product.sellingPrice || 0);
+
+    productsGetElement("spProductsReorderLevel").value =
+      Number(product.reorderLevel || 0);
+
+    productsShowElement("spProductsFormModal", "flex");
+
+
+    loadProductsFormData(function (data) {
+
+      populateProductsFormOptions(data);
+
+      if (productsIsOwner()) {
+
+        productsGetElement("spProductsEditProductName").value =
+          product.productName || "";
+
+        productsGetElement("spProductsEditSKU").value =
+          product.sku || "";
+
+        productsGetElement("spProductsEditUnit").value =
+          product.unit || "";
+
+        productsGetElement("spProductsEditCategory").value =
+          product.categoryId || "";
+
+        productsShowElement("spProductsSharedDetailsSection");
+
+      } else {
+
+        productsHideElement("spProductsSharedDetailsSection");
+
+      }
+
+    });
+
+  }
+
+
+  // =======================================================
+  // CREATE PRODUCT
+  // =======================================================
+
+  function handleProductsCreate(event) {
+
+    event.preventDefault();
+
+    if (!productsCanManage()) return;
+
+    const token = productsGetSessionToken();
+
+    if (!token) {
+
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const mode =
+      productsGetElement("spProductsSelectionMode").value;
+
+    const formData = {
+
+      costPrice: productsGetElement("spProductsCostPrice").value,
+
+      sellingPrice: productsGetElement("spProductsSellingPrice").value,
+
+      reorderLevel: productsGetElement("spProductsReorderLevel").value,
+
+      branchIds: []
+
+    };
+
+
+    if (mode === "existing") {
+
+      formData.existingProductId =
+        productsGetElement("spProductsExistingProduct").value;
+
+      if (!formData.existingProductId) {
+
+        productsShowMessage(
+          "spProductsFormMessage",
+          "Please select an existing product.",
+          "error"
+        );
+
+        return;
+      }
+
+    } else {
+
+      formData.productName =
+        productsGetElement("spProductsProductName").value.trim();
+
+      formData.sku =
+        productsGetElement("spProductsSKU").value.trim();
+
+      formData.unit =
+        productsGetElement("spProductsUnit").value.trim();
+
+      formData.categoryId =
+        productsGetElement("spProductsNewCategory").value;
+
+
+      if (
+        !formData.productName ||
+        !formData.sku ||
+        !formData.unit ||
+        !formData.categoryId
+      ) {
+
+        productsShowMessage(
+          "spProductsFormMessage",
+          "Please complete all required product information.",
+          "error"
+        );
+
+        return;
+      }
+
+    }
+
+
+    const branchCheckboxes = document.querySelectorAll(
+      'input[name="spProductsBranch"]:checked'
+    );
+
+    branchCheckboxes.forEach(function (checkbox) {
+      formData.branchIds.push(checkbox.value);
+    });
+
+
+    if (productsIsOwner() && formData.branchIds.length === 0) {
+
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Please select at least one branch for this product.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    if (productsIsManager() && productsFormData) {
+
+      formData.branchIds =
+        (productsFormData.branches || []).map(function (branch) {
+          return branch.branchId;
+        });
+
+    }
+
+
+    if (
+      Number(formData.costPrice) < 0 ||
+      Number(formData.sellingPrice) < 0 ||
+      Number(formData.reorderLevel) < 0
+    ) {
+
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Prices and reorder level cannot be negative.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    productsSetButtonLoading(
+      "spProductsSaveButton",
+      true,
+      "Saving...",
+      "Save Product"
+    );
+
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        productsSetButtonLoading(
+          "spProductsSaveButton",
+          false,
+          "Saving...",
+          "Save Product"
+        );
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to create product.",
+            "error"
+          );
+
+          return;
+        }
+
+        closeProductsFormModal();
+
+        productsShowMessage(
+          "spProductsMessage",
+          response.message || "Product created successfully.",
+          "success"
+        );
+
+        loadProductsPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        productsSetButtonLoading(
+          "spProductsSaveButton",
+          false,
+          "Saving...",
+          "Save Product"
+        );
+
+        productsHandleServerError(error, "spProductsFormMessage");
+
+      })
+      .createProduct(token, formData);
+
+  }
+
+
+  // =======================================================
+  // UPDATE PRODUCT
+  // =======================================================
+
+  function handleProductsUpdate(event) {
+
+    event.preventDefault();
+
+    if (!productsCanManage() || !productsEditingRecord) return;
+
+    const token = productsGetSessionToken();
+
+    if (!token) {
+
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const formData = {
+
+      costPrice: productsGetElement("spProductsCostPrice").value,
+
+      sellingPrice: productsGetElement("spProductsSellingPrice").value,
+
+      reorderLevel: productsGetElement("spProductsReorderLevel").value
+
+    };
+
+
+    if (productsIsOwner()) {
+
+      formData.productName =
+        productsGetElement("spProductsEditProductName").value.trim();
+
+      formData.sku =
+        productsGetElement("spProductsEditSKU").value.trim();
+
+      formData.unit =
+        productsGetElement("spProductsEditUnit").value.trim();
+
+      formData.categoryId =
+        productsGetElement("spProductsEditCategory").value;
+
+
+      if (
+        !formData.productName ||
+        !formData.sku ||
+        !formData.unit ||
+        !formData.categoryId
+      ) {
+
+        productsShowMessage(
+          "spProductsFormMessage",
+          "Please complete all shared catalogue information.",
+          "error"
+        );
+
+        return;
+      }
+
+    }
+
+
+    if (
+      Number(formData.costPrice) < 0 ||
+      Number(formData.sellingPrice) < 0 ||
+      Number(formData.reorderLevel) < 0
+    ) {
+
+      productsShowMessage(
+        "spProductsFormMessage",
+        "Prices and reorder level cannot be negative.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    productsSetButtonLoading(
+      "spProductsSaveButton",
+      true,
+      "Updating...",
+      "Save Changes"
+    );
+
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        productsSetButtonLoading(
+          "spProductsSaveButton",
+          false,
+          "Updating...",
+          "Save Changes"
+        );
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to update product.",
+            "error"
+          );
+
+          return;
+        }
+
+        closeProductsFormModal();
+
+        productsShowMessage(
+          "spProductsMessage",
+          response.message || "Product updated successfully.",
+          "success"
+        );
+
+        loadProductsPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        productsSetButtonLoading(
+          "spProductsSaveButton",
+          false,
+          "Updating...",
+          "Save Changes"
+        );
+
+        productsHandleServerError(error, "spProductsFormMessage");
+
+      })
+      .updateProduct(
+        token,
+        productsEditingRecord.branchProductId,
+        formData
+      );
+
+  }
+
+
+  // =======================================================
+  // PRODUCT STATUS MODAL
+  // =======================================================
+
+  function openProductsStatusModal(branchProductId, currentStatus) {
+
+    if (!productsCanManage()) return;
+
+    const newStatus =
+      String(currentStatus).toLowerCase() === "active"
+        ? "Inactive"
+        : "Active";
+
+    productsPendingStatusChange = {
+      branchProductId: branchProductId,
+      newStatus: newStatus
+    };
+
+
+    productsSetText(
+      "spProductsStatusTitle",
+      newStatus === "Inactive"
+        ? "Deactivate Product"
+        : "Activate Product"
+    );
+
+    productsSetText(
+      "spProductsStatusDescription",
+      newStatus === "Inactive"
+        ? "Are you sure you want to deactivate this product in this branch?"
+        : "Are you sure you want to activate this product in this branch?"
+    );
+
+    productsSetText(
+      "spProductsConfirmStatusButton",
+      newStatus === "Inactive"
+        ? "Deactivate Product"
+        : "Activate Product"
+    );
+
+    productsShowElement("spProductsStatusModal", "flex");
+
+  }
+
+
+  function closeProductsStatusModal() {
+
+    productsHideElement("spProductsStatusModal");
+
+    productsPendingStatusChange = null;
+
+  }
+
+
+  function confirmProductsStatusChange() {
+
+    if (!productsPendingStatusChange || !productsCanManage()) return;
+
+    const token = productsGetSessionToken();
+
+    if (!token) {
+
+      closeProductsStatusModal();
+
+      productsShowMessage(
+        "spProductsMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    const pending = productsPendingStatusChange;
+
+    const button =
+      productsGetElement("spProductsConfirmStatusButton");
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        button.disabled = false;
+
+        closeProductsStatusModal();
+
+        button.textContent = "Confirm";
+
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsMessage",
+            response && response.message
+              ? response.message
+              : "Unable to update product status.",
+            "error"
+          );
+
+          return;
+        }
+
+        productsShowMessage(
+          "spProductsMessage",
+          response.message || "Product status updated successfully.",
+          "success"
+        );
+
+        loadProductsPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        button.disabled = false;
+        button.textContent = "Confirm";
+
+        closeProductsStatusModal();
+
+        productsHandleServerError(error, "spProductsMessage");
+
+      })
+      .updateProductStatus(
+        token,
+        pending.branchProductId,
+        pending.newStatus
+      );
+
+  }
+
+
+  // =======================================================
+  // PRODUCT PRICE HISTORY
+  // =======================================================
+
+  function openProductsHistoryModal(branchProductId) {
+
+    if (!productsCanManage()) return;
+
+    const product = (productsPageData.products || []).find(
+      function (item) {
+        return String(item.branchProductId) === String(branchProductId);
+      }
+    );
+
+    if (!product) return;
+
+
+    productsSetText(
+      "spProductsHistorySubtitle",
+      product.productName + " — " + product.branchName
+    );
+
+    productsGetElement("spProductsHistoryTableBody").innerHTML = "";
+
+    productsHideElement("spProductsHistoryEmpty");
+    productsHideElement("spProductsHistoryTableWrapper");
+
+    productsShowElement("spProductsHistoryLoading");
+
+
+    productsShowElement("spProductsHistoryModal", "flex");
+
+
+    const token = productsGetSessionToken();
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        productsHideElement("spProductsHistoryLoading");
+
+        if (!response || response.success !== true) {
+
+          productsShowMessage(
+            "spProductsMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load price history.",
+            "error"
+          );
+
+          closeProductsHistoryModal();
+
+          return;
+        }
+
+        renderProductsHistory(response.history || []);
+
+      })
+      .withFailureHandler(function (error) {
+
+        productsHideElement("spProductsHistoryLoading");
+
+        closeProductsHistoryModal();
+
+        productsHandleServerError(error, "spProductsMessage");
+
+      })
+      .getProductPriceHistory(token, branchProductId);
+
+  }
+
+
+  function renderProductsHistory(history) {
+
+    const tbody =
+      productsGetElement("spProductsHistoryTableBody");
+
+    tbody.innerHTML = "";
+
+    if (!history.length) {
+
+      productsHideElement("spProductsHistoryTableWrapper");
+      productsShowElement("spProductsHistoryEmpty");
+
+      return;
+    }
+
+
+    productsHideElement("spProductsHistoryEmpty");
+    productsShowElement("spProductsHistoryTableWrapper");
+
+
+    history.forEach(function (item) {
+
+      const row = document.createElement("tr");
+
+      row.innerHTML =
+
+        '<td>' +
+          productsEscapeHTML(productsFormatDate(item.changedAt)) +
+        '</td>' +
+
+        '<td>' +
+          productsFormatCurrency(item.oldCostPrice) +
+        '</td>' +
+
+        '<td>' +
+          productsFormatCurrency(item.newCostPrice) +
+        '</td>' +
+
+        '<td>' +
+          productsFormatCurrency(item.oldSellingPrice) +
+        '</td>' +
+
+        '<td>' +
+          productsFormatCurrency(item.newSellingPrice) +
+        '</td>' +
+
+        '<td>' +
+          productsEscapeHTML(item.changedBy || "—") +
+        '</td>' +
+
+        '<td>' +
+          productsEscapeHTML(item.reason || "—") +
+        '</td>';
+
+      tbody.appendChild(row);
+
+    });
+
+  }
+
+
+  function closeProductsHistoryModal() {
+
+    productsHideElement("spProductsHistoryModal");
+
+  }
+
+
+  // =======================================================
+  // EVENT LISTENERS
+  // =======================================================
+
+  function initializeProductsEvents() {
+
+    const searchInput =
+      productsGetElement("spProductsSearch");
+
+    if (searchInput) {
+
+      searchInput.addEventListener("input", function () {
+
+        clearTimeout(productsSearchTimer);
+
+        productsSearchTimer = setTimeout(function () {
+
+          productsCurrentFilters.search = searchInput.value.trim();
+
+          loadProductsPageData(true);
+
+        }, 450);
+
+      });
+
+    }
+
+
+    const applyButton =
+      productsGetElement("spProductsApplyFilters");
+
+    if (applyButton) {
+
+      applyButton.addEventListener("click", applyProductsFilters);
+
+    }
+
+
+    const resetButton =
+      productsGetElement("spProductsResetFilters");
+
+    if (resetButton) {
+
+      resetButton.addEventListener("click", resetProductsFilters);
+
+    }
+
+
+    const refreshButton =
+      productsGetElement("spProductsRefreshButton");
+
+    if (refreshButton) {
+
+      refreshButton.addEventListener("click", function () {
+
+        loadProductsPageData(true);
+
+      });
+
+    }
+
+
+    const selectionMode =
+      productsGetElement("spProductsSelectionMode");
+
+    if (selectionMode) {
+
+      selectionMode.addEventListener("change", updateProductsSelectionMode);
+
+    }
+
+
+    const form =
+      productsGetElement("spProductsForm");
+
+    if (form) {
+
+      form.addEventListener("submit", function (event) {
+
+        if (productsEditingRecord) {
+
+          handleProductsUpdate(event);
+
+        } else {
+
+          handleProductsCreate(event);
+
+        }
+
+      });
+
+    }
+
+
+    const tableBody =
+      productsGetElement("spProductsTableBody");
+
+    if (tableBody) {
+
+      tableBody.addEventListener("click", function (event) {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const branchProductId = button.dataset.id;
+
+        if (action === "edit") {
+
+          openProductsEditModal(branchProductId);
+
+        } else if (action === "history") {
+
+          openProductsHistoryModal(branchProductId);
+
+        } else if (action === "status") {
+
+          openProductsStatusModal(
+            branchProductId,
+            button.dataset.status
+          );
+
+        }
+
+      });
+
+    }
+
+
+    const confirmStatusButton =
+      productsGetElement("spProductsConfirmStatusButton");
+
+    if (confirmStatusButton) {
+
+      confirmStatusButton.addEventListener(
+        "click",
+        confirmProductsStatusChange
+      );
+
+    }
+
+  }
+
+
+  // =======================================================
+  // EXPOSE FUNCTIONS TO THE MAIN APPLICATION
+  // =======================================================
+
+  window.initializeProductsPage = initializeProductsPage;
+
+  window.loadProductsPageData = loadProductsPageData;
+
+  window.openProductsCreateModal = openProductsCreateModal;
+
+  window.openProductsEditModal = openProductsEditModal;
+
+  window.closeProductsFormModal = closeProductsFormModal;
+
+  window.openProductsHistoryModal = openProductsHistoryModal;
+
+  window.closeProductsHistoryModal = closeProductsHistoryModal;
+
+  window.closeProductsStatusModal = closeProductsStatusModal;
+
+  window.confirmProductsStatusChange = confirmProductsStatusChange;
+
+
+})();
+</script>

@@ -1,0 +1,1705 @@
+
+<script>
+/* =========================================================
+   STOCKPILOT
+   CUSTOMERS PAGE JAVASCRIPT
+   File: CustomersScript.html
+========================================================= */
+
+(function () {
+  "use strict";
+
+
+  // =======================================================
+  // STATE
+  // =======================================================
+
+  let customersPageInitialized = false;
+  let customersLoading = false;
+  let customersPageData = null;
+  let customersFormData = null;
+
+  let customersCurrentFilters = {
+    search: "",
+    status: "",
+    branchId: ""
+  };
+
+  let customersEditingRecord = null;
+  let customersPendingStatusChange = null;
+
+  let customersSearchTimer = null;
+
+
+  // =======================================================
+  // GENERAL HELPERS
+  // =======================================================
+
+  function customersGetSessionToken() {
+    return sessionStorage.getItem("stockpilot_session_token");
+  }
+
+
+  function customersGetRole() {
+    if (!customersPageData || !customersPageData.user) {
+      return "";
+    }
+
+    return (
+      customersPageData.user.role ||
+      customersPageData.user.Role ||
+      ""
+    );
+  }
+
+
+  function customersIsOwner() {
+    return customersGetRole() === "Business Owner";
+  }
+
+
+  function customersIsManager() {
+    return customersGetRole() === "Branch Manager";
+  }
+
+
+  function customersIsSalesRep() {
+    return customersGetRole() === "Sales Rep";
+  }
+
+
+  function customersCanCreate() {
+    return !!(
+      customersPageData &&
+      customersPageData.permissions &&
+      customersPageData.permissions.canCreate
+    );
+  }
+
+
+  function customersCanEdit() {
+    return !!(
+      customersPageData &&
+      customersPageData.permissions &&
+      customersPageData.permissions.canEdit
+    );
+  }
+
+
+  function customersCanChangeStatus() {
+    return !!(
+      customersPageData &&
+      customersPageData.permissions &&
+      customersPageData.permissions.canChangeStatus
+    );
+  }
+
+
+  function customersCanSelectBranch() {
+    return !!(
+      customersPageData &&
+      customersPageData.permissions &&
+      customersPageData.permissions.canSelectBranch
+    );
+  }
+
+
+  function customersEscapeHTML(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+
+  function customersFormatCurrency(value) {
+    const number = Number(value || 0);
+
+    return "₦" + number.toLocaleString("en-NG", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+
+  function customersFormatNumber(value) {
+    return Number(value || 0).toLocaleString("en-NG");
+  }
+
+
+  function customersFormatDate(value) {
+    if (!value) {
+      return "—";
+    }
+
+    const text = String(value);
+
+    // Backend dates are already formatted as dd/MM/yyyy.
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(text)) {
+      return text;
+    }
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return text;
+    }
+
+    return date.toLocaleDateString("en-NG", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+
+  function customersGetElement(id) {
+    return document.getElementById(id);
+  }
+
+
+  function customersSetText(id, value) {
+    const element = customersGetElement(id);
+
+    if (element) {
+      element.textContent = value == null ? "" : value;
+    }
+  }
+
+
+  function customersShowElement(id, displayType) {
+    const element = customersGetElement(id);
+
+    if (element) {
+      element.style.display = displayType || "block";
+    }
+  }
+
+
+  function customersHideElement(id) {
+    const element = customersGetElement(id);
+
+    if (element) {
+      element.style.display = "none";
+    }
+  }
+
+
+  function customersShowMessage(elementId, message, type) {
+    const element = customersGetElement(elementId);
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.className =
+      "sp-products-message sp-products-message-" + (type || "info");
+
+    element.style.display = "block";
+  }
+
+
+  function customersHideMessage(elementId) {
+    const element = customersGetElement(elementId);
+
+    if (!element) return;
+
+    element.textContent = "";
+    element.style.display = "none";
+  }
+
+
+  function customersSetButtonLoading(
+    buttonId,
+    loading,
+    loadingText,
+    normalText
+  ) {
+    const button = customersGetElement(buttonId);
+
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading ? loadingText : normalText;
+    button.style.opacity = loading ? "0.7" : "1";
+    button.style.cursor = loading ? "not-allowed" : "pointer";
+  }
+
+
+  function customersHandleServerError(error, messageElementId) {
+    console.error("StockPilot Customers Error:", error);
+
+    const message =
+      error && error.message
+        ? error.message
+        : "An unexpected error occurred. Please try again.";
+
+    if (messageElementId) {
+      customersShowMessage(messageElementId, message, "error");
+    }
+  }
+
+
+  // =======================================================
+  // PAGE INITIALIZATION
+  // =======================================================
+
+  function initializeCustomersPage() {
+
+    if (customersPageInitialized) {
+      loadCustomersPageData(false);
+      return;
+    }
+
+    customersPageInitialized = true;
+
+    initializeCustomersEvents();
+
+    loadCustomersPageData(false);
+  }
+
+
+  // =======================================================
+  // LOAD CUSTOMERS PAGE DATA
+  // =======================================================
+
+  function loadCustomersPageData(forceRefresh) {
+
+    if (customersLoading) return;
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+      customersShowMessage(
+        "spCustomersMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    customersLoading = true;
+
+    customersHideElement("spCustomersEmpty");
+    customersHideElement("spCustomersTableWrapper");
+    customersShowElement("spCustomersLoading");
+
+    customersHideMessage("spCustomersMessage");
+
+    const filters = {
+      search: customersCurrentFilters.search,
+      status: customersCurrentFilters.status,
+      branchId: customersCurrentFilters.branchId
+    };
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        customersLoading = false;
+
+        customersHideElement("spCustomersLoading");
+
+        if (!response || response.success !== true) {
+
+          customersShowMessage(
+            "spCustomersMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load customers.",
+            "error"
+          );
+
+          return;
+        }
+
+        customersPageData = response;
+
+        renderCustomersSummary(response.summary || {});
+        renderCustomersFilters(response);
+        renderCustomersTable(response.customers || []);
+        updateCustomersPermissions();
+
+      })
+      .withFailureHandler(function (error) {
+
+        customersLoading = false;
+
+        customersHideElement("spCustomersLoading");
+
+        customersHandleServerError(
+          error,
+          "spCustomersMessage"
+        );
+
+      })
+      .getCustomersPageData(token, filters);
+
+  }
+
+
+  // =======================================================
+  // SUMMARY CARDS
+  // =======================================================
+
+  function renderCustomersSummary(summary) {
+
+    customersSetText(
+      "spCustomersTotal",
+      customersFormatNumber(summary.totalCustomers)
+    );
+
+    customersSetText(
+      "spCustomersActive",
+      customersFormatNumber(summary.activeCustomers)
+    );
+
+    customersSetText(
+      "spCustomersInactive",
+      customersFormatNumber(summary.inactiveCustomers)
+    );
+
+  }
+
+
+  // =======================================================
+  // FILTERS
+  // =======================================================
+
+  function renderCustomersFilters(data) {
+
+    const branchSelect =
+      customersGetElement("spCustomersBranchFilter");
+
+    if (branchSelect) {
+
+      const selectedBranch = customersCurrentFilters.branchId;
+
+      branchSelect.innerHTML =
+        '<option value="">All Branches</option>';
+
+      (data.branches || []).forEach(function (branch) {
+
+        const option = document.createElement("option");
+
+        option.value = branch.branchId;
+        option.textContent = branch.branchName;
+
+        branchSelect.appendChild(option);
+
+      });
+
+      branchSelect.value = selectedBranch;
+    }
+
+
+    const branchContainer =
+      customersGetElement("spCustomersBranchFilterContainer");
+
+    if (branchContainer) {
+      branchContainer.style.display =
+        customersCanSelectBranch() ? "flex" : "none";
+    }
+
+  }
+
+
+  function applyCustomersFilters() {
+
+    const searchInput =
+      customersGetElement("spCustomersSearch");
+
+    const statusSelect =
+      customersGetElement("spCustomersStatusFilter");
+
+    const branchSelect =
+      customersGetElement("spCustomersBranchFilter");
+
+    customersCurrentFilters.search =
+      searchInput ? searchInput.value.trim() : "";
+
+    customersCurrentFilters.status =
+      statusSelect ? statusSelect.value : "";
+
+    customersCurrentFilters.branchId =
+      customersCanSelectBranch() && branchSelect
+        ? branchSelect.value
+        : "";
+
+    loadCustomersPageData(true);
+
+  }
+
+
+  function resetCustomersFilters() {
+
+    customersCurrentFilters = {
+      search: "",
+      status: "",
+      branchId: ""
+    };
+
+    const searchInput =
+      customersGetElement("spCustomersSearch");
+
+    const statusSelect =
+      customersGetElement("spCustomersStatusFilter");
+
+    const branchSelect =
+      customersGetElement("spCustomersBranchFilter");
+
+    if (searchInput) searchInput.value = "";
+    if (statusSelect) statusSelect.value = "";
+    if (branchSelect) branchSelect.value = "";
+
+    loadCustomersPageData(true);
+
+  }
+
+
+  // =======================================================
+  // CUSTOMER TABLE
+  // =======================================================
+
+  function renderCustomersTable(customers) {
+
+    const tbody =
+      customersGetElement("spCustomersTableBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    if (customers.length === 0) {
+
+      customersHideElement("spCustomersTableWrapper");
+      customersShowElement("spCustomersEmpty");
+
+      customersSetText(
+        "spCustomersRecordCount",
+        "0 customers"
+      );
+
+      return;
+    }
+
+    customersHideElement("spCustomersEmpty");
+    customersShowElement("spCustomersTableWrapper");
+
+    customers.forEach(function (customer) {
+
+      const row = document.createElement("tr");
+
+      const status = String(customer.status || "");
+
+      const isActive =
+        status.toLowerCase() === "active";
+
+      let actions = "";
+
+      actions +=
+        '<button type="button" class="sp-products-action-btn" ' +
+        'data-action="view" data-id="' +
+        customersEscapeHTML(customer.customerId) +
+        '">View</button>';
+
+      if (customersCanEdit()) {
+
+        actions +=
+          '<button type="button" class="sp-products-action-btn" ' +
+          'data-action="edit" data-id="' +
+          customersEscapeHTML(customer.customerId) +
+          '">Edit</button>';
+
+      }
+
+      if (customersCanChangeStatus()) {
+
+        actions +=
+          '<button type="button" class="sp-products-action-btn ' +
+          (isActive ? "sp-products-action-danger" : "") +
+          '" data-action="status" data-id="' +
+          customersEscapeHTML(customer.customerId) +
+          '" data-status="' +
+          customersEscapeHTML(status) +
+          '">' +
+          (isActive ? "Deactivate" : "Activate") +
+          '</button>';
+
+      }
+
+
+      row.innerHTML =
+
+        '<td>' +
+          '<span class="sp-products-product-name">' +
+            customersEscapeHTML(customer.customerName) +
+          '</span>' +
+          '<span class="sp-products-product-unit">' +
+            customersEscapeHTML(customer.customerId) +
+          '</span>' +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(customer.phone || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(customer.email || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(customer.customerType || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(customer.branchName || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersFormatNumber(customer.totalPurchases) +
+        '</td>' +
+
+        '<td>' +
+          customersFormatCurrency(customer.totalSpent) +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(
+            customersFormatDate(customer.lastPurchaseDate)
+          ) +
+        '</td>' +
+
+        '<td>' +
+          '<span class="sp-products-status ' +
+          (isActive
+            ? "sp-products-status-active"
+            : "sp-products-status-inactive") +
+          '">' +
+            customersEscapeHTML(status) +
+          '</span>' +
+        '</td>' +
+
+        '<td>' +
+          '<div class="sp-products-actions">' +
+            actions +
+          '</div>' +
+        '</td>';
+
+      tbody.appendChild(row);
+
+    });
+
+
+    customersSetText(
+      "spCustomersRecordCount",
+      customers.length +
+        (customers.length === 1 ? " customer" : " customers")
+    );
+
+  }
+
+
+  // =======================================================
+  // ROLE-BASED PERMISSIONS
+  // =======================================================
+
+  function updateCustomersPermissions() {
+
+    const addButton =
+      customersGetElement("spCustomersAddButton");
+
+    if (addButton) {
+      addButton.style.display =
+        customersCanCreate() ? "inline-flex" : "none";
+    }
+
+    const branchSection =
+      customersGetElement("spCustomersBranchAssignmentSection");
+
+    if (branchSection) {
+      branchSection.style.display =
+        customersCanSelectBranch() ? "block" : "none";
+    }
+
+  }
+
+
+  // =======================================================
+  // LOAD CUSTOMER FORM DATA
+  // =======================================================
+
+  function loadCustomersFormData(callback) {
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        if (!response || response.success !== true) {
+
+          customersShowMessage(
+            "spCustomersFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load customer form information.",
+            "error"
+          );
+
+          return;
+        }
+
+        customersFormData = response;
+
+        if (typeof callback === "function") {
+          callback(response);
+        }
+
+      })
+      .withFailureHandler(function (error) {
+
+        customersHandleServerError(
+          error,
+          "spCustomersFormMessage"
+        );
+
+      })
+      .getCustomersFormData(token);
+
+  }
+
+
+  // =======================================================
+  // POPULATE CUSTOMER FORM OPTIONS
+  // =======================================================
+
+  function populateCustomersFormOptions(data) {
+
+    const branchSelect =
+      customersGetElement("spCustomersFormBranch");
+
+    if (!branchSelect) return;
+
+    branchSelect.innerHTML =
+      '<option value="">Select Branch</option>';
+
+    (data.branches || []).forEach(function (branch) {
+
+      const option = document.createElement("option");
+
+      option.value = branch.branchId;
+      option.textContent = branch.branchName;
+
+      branchSelect.appendChild(option);
+
+    });
+
+    const branchSection =
+      customersGetElement("spCustomersBranchAssignmentSection");
+
+    if (branchSection) {
+      branchSection.style.display =
+        data.canSelectBranch ? "block" : "none";
+    }
+
+  }
+
+
+  // =======================================================
+  // OPEN CREATE CUSTOMER MODAL
+  // =======================================================
+
+  function openCustomersCreateModal() {
+
+    if (!customersCanCreate()) return;
+
+    customersEditingRecord = null;
+
+    customersHideMessage("spCustomersFormMessage");
+
+    const form = customersGetElement("spCustomersForm");
+
+    if (form) form.reset();
+
+    customersSetText(
+      "spCustomersModalTitle",
+      "Add Customer"
+    );
+
+    customersSetText(
+      "spCustomersModalSubtitle",
+      "Enter the customer's contact and registration information."
+    );
+
+    customersSetText(
+      "spCustomersSaveButton",
+      "Save Customer"
+    );
+
+    customersShowElement(
+      "spCustomersBranchAssignmentSection"
+    );
+
+    customersShowElement(
+      "spCustomersFormModal",
+      "flex"
+    );
+
+    loadCustomersFormData(function (data) {
+
+      populateCustomersFormOptions(data);
+
+    });
+
+  }
+
+
+  // =======================================================
+  // CLOSE CUSTOMER FORM MODAL
+  // =======================================================
+
+  function closeCustomersFormModal() {
+
+    customersHideElement("spCustomersFormModal");
+
+    customersEditingRecord = null;
+
+    customersHideMessage("spCustomersFormMessage");
+
+  }
+
+
+  // =======================================================
+  // OPEN EDIT CUSTOMER MODAL
+  // =======================================================
+
+  function openCustomersEditModal(customerId) {
+
+    if (!customersCanEdit() || !customersPageData) return;
+
+    const customer = (customersPageData.customers || []).find(
+      function (item) {
+        return String(item.customerId) === String(customerId);
+      }
+    );
+
+    if (!customer) {
+
+      customersShowMessage(
+        "spCustomersMessage",
+        "The selected customer could not be found.",
+        "error"
+      );
+
+      return;
+    }
+
+    customersEditingRecord = customer;
+
+    customersHideMessage("spCustomersFormMessage");
+
+    const form = customersGetElement("spCustomersForm");
+
+    if (form) form.reset();
+
+    customersSetText(
+      "spCustomersModalTitle",
+      "Edit Customer"
+    );
+
+    customersSetText(
+      "spCustomersModalSubtitle",
+      "Update the customer's contact and registration information."
+    );
+
+    customersSetText(
+      "spCustomersSaveButton",
+      "Save Changes"
+    );
+
+    customersShowElement(
+      "spCustomersFormModal",
+      "flex"
+    );
+
+    loadCustomersFormData(function (data) {
+
+      populateCustomersFormOptions(data);
+
+      customersGetElement("spCustomersName").value =
+        customer.customerName || "";
+
+      customersGetElement("spCustomersPhone").value =
+        customer.phone || "";
+
+      customersGetElement("spCustomersEmail").value =
+        customer.email || "";
+
+      customersGetElement("spCustomersType").value =
+        customer.customerType || "";
+
+      customersGetElement("spCustomersAddress").value =
+        customer.address || "";
+
+      if (customersCanSelectBranch()) {
+
+        customersGetElement("spCustomersFormBranch").value =
+          customer.branchId || "";
+
+      }
+
+    });
+
+  }
+
+
+  // =======================================================
+  // COLLECT CUSTOMER FORM DATA
+  // =======================================================
+
+  function collectCustomersFormData() {
+
+    const formData = {
+
+      customerName:
+        customersGetElement("spCustomersName").value.trim(),
+
+      phone:
+        customersGetElement("spCustomersPhone").value.trim(),
+
+      email:
+        customersGetElement("spCustomersEmail").value.trim(),
+
+      customerType:
+        customersGetElement("spCustomersType").value.trim(),
+
+      address:
+        customersGetElement("spCustomersAddress").value.trim()
+
+    };
+
+    if (customersCanSelectBranch()) {
+
+      formData.branchId =
+        customersGetElement("spCustomersFormBranch").value;
+
+    }
+
+    return formData;
+
+  }
+
+
+  // =======================================================
+  // VALIDATE CUSTOMER FORM
+  // =======================================================
+
+  function validateCustomersForm(formData) {
+
+    if (!formData.customerName) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Customer name is required.",
+        "error"
+      );
+
+      return false;
+    }
+
+    if (
+      formData.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+    ) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Please enter a valid email address.",
+        "error"
+      );
+
+      return false;
+    }
+
+    if (
+      customersCanSelectBranch() &&
+      !formData.branchId
+    ) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Please select a branch for this customer.",
+        "error"
+      );
+
+      return false;
+    }
+
+    return true;
+
+  }
+
+
+  // =======================================================
+  // CREATE CUSTOMER
+  // =======================================================
+
+  function handleCustomersCreate(event) {
+
+    event.preventDefault();
+
+    if (!customersCanCreate()) return;
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    const formData = collectCustomersFormData();
+
+    if (!validateCustomersForm(formData)) return;
+
+    customersSetButtonLoading(
+      "spCustomersSaveButton",
+      true,
+      "Saving...",
+      "Save Customer"
+    );
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        customersSetButtonLoading(
+          "spCustomersSaveButton",
+          false,
+          "Saving...",
+          "Save Customer"
+        );
+
+        if (!response || response.success !== true) {
+
+          customersShowMessage(
+            "spCustomersFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to create customer.",
+            "error"
+          );
+
+          return;
+        }
+
+        closeCustomersFormModal();
+
+        customersShowMessage(
+          "spCustomersMessage",
+          response.message || "Customer created successfully.",
+          "success"
+        );
+
+        loadCustomersPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        customersSetButtonLoading(
+          "spCustomersSaveButton",
+          false,
+          "Saving...",
+          "Save Customer"
+        );
+
+        customersHandleServerError(
+          error,
+          "spCustomersFormMessage"
+        );
+
+      })
+      .createCustomer(token, formData);
+
+  }
+
+
+  // =======================================================
+  // UPDATE CUSTOMER
+  // =======================================================
+
+  function handleCustomersUpdate(event) {
+
+    event.preventDefault();
+
+    if (!customersCanEdit() || !customersEditingRecord) return;
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+
+      customersShowMessage(
+        "spCustomersFormMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    const formData = collectCustomersFormData();
+
+    if (!validateCustomersForm(formData)) return;
+
+    customersSetButtonLoading(
+      "spCustomersSaveButton",
+      true,
+      "Updating...",
+      "Save Changes"
+    );
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        customersSetButtonLoading(
+          "spCustomersSaveButton",
+          false,
+          "Updating...",
+          "Save Changes"
+        );
+
+        if (!response || response.success !== true) {
+
+          customersShowMessage(
+            "spCustomersFormMessage",
+            response && response.message
+              ? response.message
+              : "Unable to update customer.",
+            "error"
+          );
+
+          return;
+        }
+
+        closeCustomersFormModal();
+
+        customersShowMessage(
+          "spCustomersMessage",
+          response.message || "Customer updated successfully.",
+          "success"
+        );
+
+        loadCustomersPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        customersSetButtonLoading(
+          "spCustomersSaveButton",
+          false,
+          "Updating...",
+          "Save Changes"
+        );
+
+        customersHandleServerError(
+          error,
+          "spCustomersFormMessage"
+        );
+
+      })
+      .updateCustomer(
+        token,
+        customersEditingRecord.customerId,
+        formData
+      );
+
+  }
+
+
+  // =======================================================
+  // CUSTOMER DETAILS MODAL
+  // =======================================================
+
+  function openCustomersDetailsModal(customerId) {
+
+    if (!customersPageData) return;
+
+    const customer = (customersPageData.customers || []).find(
+      function (item) {
+        return String(item.customerId) === String(customerId);
+      }
+    );
+
+    if (!customer) {
+
+      customersShowMessage(
+        "spCustomersMessage",
+        "The selected customer could not be found.",
+        "error"
+      );
+
+      return;
+    }
+
+    customersHideElement("spCustomersDetailsContent");
+    customersHideElement("spCustomersHistoryEmpty");
+    customersHideElement("spCustomersHistoryTableWrapper");
+
+    customersShowElement("spCustomersDetailsLoading");
+
+    customersShowElement(
+      "spCustomersDetailsModal",
+      "flex"
+    );
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+
+      customersHideElement("spCustomersDetailsLoading");
+
+      customersShowMessage(
+        "spCustomersMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        customersHideElement("spCustomersDetailsLoading");
+
+        if (!response || response.success !== true) {
+
+          customersShowMessage(
+            "spCustomersMessage",
+            response && response.message
+              ? response.message
+              : "Unable to load customer details.",
+            "error"
+          );
+
+          closeCustomersDetailsModal();
+
+          return;
+        }
+
+        renderCustomersDetails(response.customer || {});
+        renderCustomersPurchaseHistory(
+          response.purchaseHistory || [],
+          response.summary || {}
+        );
+
+        customersShowElement("spCustomersDetailsContent");
+
+      })
+      .withFailureHandler(function (error) {
+
+        customersHideElement("spCustomersDetailsLoading");
+
+        closeCustomersDetailsModal();
+
+        customersHandleServerError(
+          error,
+          "spCustomersMessage"
+        );
+
+      })
+      .getCustomerDetails(token, customerId);
+
+  }
+
+
+  // =======================================================
+  // RENDER CUSTOMER DETAILS
+  // =======================================================
+
+  function renderCustomersDetails(customer) {
+
+    customersSetText(
+      "spCustomersDetailsId",
+      customer.customerId || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsName",
+      customer.customerName || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsPhone",
+      customer.phone || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsEmail",
+      customer.email || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsType",
+      customer.customerType || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsBranch",
+      customer.branchName || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsRegistrationDate",
+      customersFormatDate(customer.registrationDate)
+    );
+
+    customersSetText(
+      "spCustomersDetailsStatus",
+      customer.status || "—"
+    );
+
+    customersSetText(
+      "spCustomersDetailsAddress",
+      customer.address || "—"
+    );
+
+  }
+
+
+  // =======================================================
+  // RENDER CUSTOMER PURCHASE HISTORY
+  // =======================================================
+
+  function renderCustomersPurchaseHistory(history, summary) {
+
+    customersSetText(
+      "spCustomersDetailsTotalPurchases",
+      customersFormatNumber(summary.totalPurchases)
+    );
+
+    customersSetText(
+      "spCustomersDetailsTotalSpent",
+      customersFormatCurrency(summary.totalSpent)
+    );
+
+    customersSetText(
+      "spCustomersDetailsLastPurchase",
+      customersFormatDate(summary.lastPurchaseDate)
+    );
+
+    const tbody =
+      customersGetElement("spCustomersHistoryTableBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    if (!history.length) {
+
+      customersHideElement("spCustomersHistoryTableWrapper");
+      customersShowElement("spCustomersHistoryEmpty");
+
+      return;
+    }
+
+    customersHideElement("spCustomersHistoryEmpty");
+
+    customersShowElement(
+      "spCustomersHistoryTableWrapper"
+    );
+
+    history.forEach(function (sale) {
+
+      const row = document.createElement("tr");
+
+      row.innerHTML =
+
+        '<td>' +
+          customersEscapeHTML(sale.saleId || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(
+            customersFormatDate(sale.saleDate)
+          ) +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(sale.paymentMethod || "—") +
+        '</td>' +
+
+        '<td>' +
+          customersFormatCurrency(sale.totalAmount) +
+        '</td>' +
+
+        '<td>' +
+          customersEscapeHTML(sale.saleStatus || "—") +
+        '</td>';
+
+      tbody.appendChild(row);
+
+    });
+
+  }
+
+
+  // =======================================================
+  // CLOSE CUSTOMER DETAILS MODAL
+  // =======================================================
+
+  function closeCustomersDetailsModal() {
+
+    customersHideElement("spCustomersDetailsModal");
+
+    customersHideElement("spCustomersDetailsLoading");
+
+  }
+
+
+  // =======================================================
+  // CUSTOMER STATUS MODAL
+  // =======================================================
+
+  function openCustomersStatusModal(customerId, currentStatus) {
+
+    if (!customersCanChangeStatus()) return;
+
+    const newStatus =
+      String(currentStatus).toLowerCase() === "active"
+        ? "Inactive"
+        : "Active";
+
+    customersPendingStatusChange = {
+      customerId: customerId,
+      newStatus: newStatus
+    };
+
+    customersSetText(
+      "spCustomersStatusTitle",
+      newStatus === "Inactive"
+        ? "Deactivate Customer"
+        : "Activate Customer"
+    );
+
+    customersSetText(
+      "spCustomersStatusDescription",
+      newStatus === "Inactive"
+        ? "Are you sure you want to deactivate this customer?"
+        : "Are you sure you want to activate this customer?"
+    );
+
+    customersSetText(
+      "spCustomersConfirmStatusButton",
+      newStatus === "Inactive"
+        ? "Deactivate Customer"
+        : "Activate Customer"
+    );
+
+    customersShowElement(
+      "spCustomersStatusModal",
+      "flex"
+    );
+
+  }
+
+
+  function closeCustomersStatusModal() {
+
+    customersHideElement("spCustomersStatusModal");
+
+    customersPendingStatusChange = null;
+
+  }
+
+
+  // =======================================================
+  // CONFIRM CUSTOMER STATUS CHANGE
+  // =======================================================
+
+  function confirmCustomersStatusChange() {
+
+    if (
+      !customersPendingStatusChange ||
+      !customersCanChangeStatus()
+    ) {
+      return;
+    }
+
+    const token = customersGetSessionToken();
+
+    if (!token) {
+
+      closeCustomersStatusModal();
+
+      customersShowMessage(
+        "spCustomersMessage",
+        "Your session has expired. Please log in again.",
+        "error"
+      );
+
+      return;
+    }
+
+    const pending = customersPendingStatusChange;
+
+    const button =
+      customersGetElement("spCustomersConfirmStatusButton");
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Processing...";
+    }
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+
+        if (button) {
+          button.disabled = false;
+        }
+
+        closeCustomersStatusModal();
+
+        if (!response || response.success !== true) {
+
+          if (button) {
+            button.textContent = "Confirm";
+          }
+
+          customersShowMessage(
+            "spCustomersMessage",
+            response && response.message
+              ? response.message
+              : "Unable to update customer status.",
+            "error"
+          );
+
+          return;
+        }
+
+        customersShowMessage(
+          "spCustomersMessage",
+          response.message || "Customer status updated successfully.",
+          "success"
+        );
+
+        loadCustomersPageData(true);
+
+      })
+      .withFailureHandler(function (error) {
+
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Confirm";
+        }
+
+        closeCustomersStatusModal();
+
+        customersHandleServerError(
+          error,
+          "spCustomersMessage"
+        );
+
+      })
+      .updateCustomerStatus(
+        token,
+        pending.customerId,
+        pending.newStatus
+      );
+
+  }
+
+
+  // =======================================================
+  // EVENT LISTENERS
+  // =======================================================
+
+  function initializeCustomersEvents() {
+
+    const searchInput =
+      customersGetElement("spCustomersSearch");
+
+    if (searchInput) {
+
+      searchInput.addEventListener("input", function () {
+
+        clearTimeout(customersSearchTimer);
+
+        customersSearchTimer = setTimeout(function () {
+
+          customersCurrentFilters.search =
+            searchInput.value.trim();
+
+          loadCustomersPageData(true);
+
+        }, 450);
+
+      });
+
+    }
+
+
+    const applyButton =
+      customersGetElement("spCustomersApplyFilters");
+
+    if (applyButton) {
+      applyButton.addEventListener(
+        "click",
+        applyCustomersFilters
+      );
+    }
+
+
+    const resetButton =
+      customersGetElement("spCustomersResetFilters");
+
+    if (resetButton) {
+      resetButton.addEventListener(
+        "click",
+        resetCustomersFilters
+      );
+    }
+
+
+    const refreshButton =
+      customersGetElement("spCustomersRefreshButton");
+
+    if (refreshButton) {
+
+      refreshButton.addEventListener("click", function () {
+
+        loadCustomersPageData(true);
+
+      });
+
+    }
+
+
+    const form =
+      customersGetElement("spCustomersForm");
+
+    if (form) {
+
+      form.addEventListener("submit", function (event) {
+
+        if (customersEditingRecord) {
+
+          handleCustomersUpdate(event);
+
+        } else {
+
+          handleCustomersCreate(event);
+
+        }
+
+      });
+
+    }
+
+
+    const tableBody =
+      customersGetElement("spCustomersTableBody");
+
+    if (tableBody) {
+
+      tableBody.addEventListener("click", function (event) {
+
+        const button =
+          event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const customerId = button.dataset.id;
+
+        if (action === "view") {
+
+          openCustomersDetailsModal(customerId);
+
+        } else if (action === "edit") {
+
+          openCustomersEditModal(customerId);
+
+        } else if (action === "status") {
+
+          openCustomersStatusModal(
+            customerId,
+            button.dataset.status
+          );
+
+        }
+
+      });
+
+    }
+
+
+    const confirmStatusButton =
+      customersGetElement("spCustomersConfirmStatusButton");
+
+    if (confirmStatusButton) {
+
+      confirmStatusButton.addEventListener(
+        "click",
+        confirmCustomersStatusChange
+      );
+
+    }
+
+  }
+
+
+  // =======================================================
+  // EXPOSE FUNCTIONS TO THE MAIN APPLICATION
+  // =======================================================
+
+  window.initializeCustomersPage =
+    initializeCustomersPage;
+
+  window.loadCustomersPageData =
+    loadCustomersPageData;
+
+  window.openCustomersCreateModal =
+    openCustomersCreateModal;
+
+  window.openCustomersEditModal =
+    openCustomersEditModal;
+
+  window.closeCustomersFormModal =
+    closeCustomersFormModal;
+
+  window.openCustomersDetailsModal =
+    openCustomersDetailsModal;
+
+  window.closeCustomersDetailsModal =
+    closeCustomersDetailsModal;
+
+  window.openCustomersStatusModal =
+    openCustomersStatusModal;
+
+  window.closeCustomersStatusModal =
+    closeCustomersStatusModal;
+
+  window.confirmCustomersStatusChange =
+    confirmCustomersStatusChange;
+
+
+})();
+</script>

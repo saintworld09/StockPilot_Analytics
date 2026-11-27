@@ -1,0 +1,1806 @@
+
+<?!= include('AppLayout'); ?>
+
+<?!= include('ProductsScript'); ?>
+
+<?!= include('PurchaseScript'); ?>
+
+<?!= include('SalesScript'); ?>
+
+<?!= include('InventoryScript'); ?>
+
+<?!= include('UserManagementScript'); ?>
+
+<?!= include('CustomersScript'); ?>
+
+<?!= include('ReportsScript'); ?>
+
+<script>
+(function () {
+
+  const CURRENCY_FORMATTER = new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 2
+  });
+
+  const NUMBER_FORMATTER = new Intl.NumberFormat("en-NG");
+
+  let dashboardCharts = {};
+  let dashboardLoading = false;
+  let dashboardLoaded = false;
+  let chartLibraryPromise = null;
+  let currentUserRole = "";
+  let userManagementLoading = false;
+  let sidebarCollapsed = false;
+
+  // Tracks dashboard requests so old sessions cannot overwrite new sessions.
+  let dashboardRequestId = 0;
+
+  window.getStockPilotCurrentUserRole = function() {
+  return currentUserRole;
+};
+
+  // --------------------------------------------------
+  // FORMATTING
+  // --------------------------------------------------
+
+  function formatCurrency(value) {
+    return CURRENCY_FORMATTER.format(Number(value) || 0);
+  }
+
+  function formatNumber(value) {
+    return NUMBER_FORMATTER.format(Number(value) || 0);
+  }
+
+  function formatMonth(value) {
+    if (!value) return "";
+
+    const parts = value.split("-");
+
+    if (parts.length !== 2) return value;
+
+    const date = new Date(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      1
+    );
+
+    return date.toLocaleDateString("en-NG", {
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function getInitials(name) {
+    return String(name || "User")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part.charAt(0).toUpperCase())
+      .join("");
+  }
+
+  function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+  }
+
+
+  // --------------------------------------------------
+  // SIDEBAR COLLAPSE / EXPAND
+  // --------------------------------------------------
+
+  function updateSidebarState() {
+
+    const layout = document.getElementById("spMainLayout");
+    const toggleButton = document.getElementById("spSidebarToggle");
+    const toggleIcon = document.getElementById("spSidebarToggleIcon");
+
+    if (!layout || !toggleButton || !toggleIcon) return;
+
+    layout.classList.toggle(
+      "sp-sidebar-collapsed",
+      sidebarCollapsed
+    );
+
+    toggleIcon.textContent = sidebarCollapsed ? "›" : "‹";
+
+    toggleButton.title = sidebarCollapsed
+      ? "Expand navigation"
+      : "Collapse navigation";
+
+    toggleButton.setAttribute(
+      "aria-label",
+      sidebarCollapsed
+        ? "Expand navigation"
+        : "Collapse navigation"
+    );
+
+    toggleButton.setAttribute(
+      "aria-expanded",
+      String(!sidebarCollapsed)
+    );
+  }
+
+
+  window.toggleStockPilotSidebar = function() {
+
+    sidebarCollapsed = !sidebarCollapsed;
+
+    updateSidebarState();
+
+  };
+
+
+  function initializeSidebar() {
+
+    const layout = document.getElementById("spMainLayout");
+
+    if (!layout) return;
+
+    // Restore the previous sidebar preference.
+    try {
+      sidebarCollapsed =
+        localStorage.getItem("stockpilot_sidebar_collapsed") === "true";
+    } catch (error) {
+      sidebarCollapsed = false;
+    }
+
+    updateSidebarState();
+  }
+
+
+  // --------------------------------------------------
+  // DASHBOARD FILTERS
+  // --------------------------------------------------
+
+  function updateDatePreset() {
+
+    const preset = document.getElementById("spDatePreset").value;
+    const dateRange = document.getElementById("spCustomDateRange");
+    const dateFrom = document.getElementById("spDateFrom");
+    const dateTo = document.getElementById("spDateTo");
+
+    const today = new Date();
+
+    let startDate = null;
+    let endDate = null;
+
+    if (preset === "ALL") {
+
+      dateFrom.value = "";
+      dateTo.value = "";
+
+    } else if (preset === "30" || preset === "90") {
+
+      endDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      );
+
+      startDate = new Date(endDate);
+
+      startDate.setDate(
+        startDate.getDate() - (Number(preset) - 1)
+      );
+
+      dateFrom.value = formatLocalDate(startDate);
+      dateTo.value = formatLocalDate(endDate);
+
+    } else if (preset === "MONTH") {
+
+      startDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+      );
+
+      endDate = today;
+
+      dateFrom.value = formatLocalDate(startDate);
+      dateTo.value = formatLocalDate(endDate);
+
+    } else if (preset === "YEAR") {
+
+      startDate = new Date(
+        today.getFullYear(),
+        0,
+        1
+      );
+
+      endDate = today;
+
+      dateFrom.value = formatLocalDate(startDate);
+      dateTo.value = formatLocalDate(endDate);
+
+    }
+
+    dateRange.classList.toggle(
+      "sp-hidden",
+      preset !== "CUSTOM"
+    );
+  }
+
+
+  function getSelectedDashboardFilters() {
+
+    return {
+      dateFrom: document.getElementById("spDateFrom").value || "",
+      dateTo: document.getElementById("spDateTo").value || "",
+      branchId: document.getElementById("spBranchFilter").value || "ALL",
+      categoryId: document.getElementById("spCategoryFilter").value || "ALL"
+    };
+  }
+
+
+  function populateFilterSelect(elementId, items, defaultLabel, selectedValue) {
+
+    const select = document.getElementById(elementId);
+
+    if (!select) return;
+
+    const previousValue = selectedValue !== undefined
+      ? String(selectedValue)
+      : String(select.value || "ALL");
+
+    select.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+
+    defaultOption.value = "ALL";
+    defaultOption.textContent = defaultLabel;
+
+    select.appendChild(defaultOption);
+
+    (items || []).forEach(function(item) {
+
+      const option = document.createElement("option");
+
+      option.value = String(item.id);
+      option.textContent = String(item.name);
+
+      select.appendChild(option);
+
+    });
+
+    const optionExists = Array.from(select.options).some(
+      option => option.value === previousValue
+    );
+
+    select.value = optionExists ? previousValue : "ALL";
+  }
+
+
+  function populateDashboardFilters(data) {
+
+    const options = data.filterOptions || {};
+    const filters = data.filters || {};
+
+    populateFilterSelect(
+      "spBranchFilter",
+      options.branches || [],
+      "All Branches",
+      filters.branchId || "ALL"
+    );
+
+    populateFilterSelect(
+      "spCategoryFilter",
+      options.categories || [],
+      "All Categories",
+      filters.categoryId || "ALL"
+    );
+
+    if (filters.dateFrom || filters.dateTo) {
+
+      document.getElementById("spDateFrom").value = filters.dateFrom || "";
+      document.getElementById("spDateTo").value = filters.dateTo || "";
+
+      document.getElementById("spDatePreset").value = "CUSTOM";
+
+      document.getElementById(
+        "spCustomDateRange"
+      ).classList.remove("sp-hidden");
+
+    }
+  }
+
+
+  function applyDashboardFilters() {
+
+    const filters = getSelectedDashboardFilters();
+
+    if (
+      filters.dateFrom &&
+      filters.dateTo &&
+      filters.dateFrom > filters.dateTo
+    ) {
+
+      showError(
+        "The start date cannot be later than the end date."
+      );
+
+      return;
+    }
+
+    clearError();
+
+    window.loadStockPilotDashboard(true);
+  }
+
+
+  function resetDashboardFilters() {
+
+    document.getElementById("spDatePreset").value = "ALL";
+    document.getElementById("spDateFrom").value = "";
+    document.getElementById("spDateTo").value = "";
+    document.getElementById("spBranchFilter").value = "ALL";
+    document.getElementById("spCategoryFilter").value = "ALL";
+
+    updateDatePreset();
+
+    clearError();
+
+    window.loadStockPilotDashboard(true);
+  }
+
+
+  function initializeDashboardFilters() {
+
+    document.getElementById(
+      "spDatePreset"
+    ).addEventListener("change", updateDatePreset);
+
+    document.getElementById(
+      "spApplyFilters"
+    ).addEventListener("click", applyDashboardFilters);
+
+    document.getElementById(
+      "spResetFilters"
+    ).addEventListener("click", resetDashboardFilters);
+
+    updateDatePreset();
+  }
+
+
+  // --------------------------------------------------
+  // ERROR AND LOADING HANDLING
+  // --------------------------------------------------
+
+  function showError(message) {
+
+    const errorBox = document.getElementById("spDashboardError");
+
+    if (!errorBox) return;
+
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+  }
+
+  function clearError() {
+
+    const errorBox = document.getElementById("spDashboardError");
+
+    if (!errorBox) return;
+
+    errorBox.textContent = "";
+    errorBox.style.display = "none";
+  }
+
+  function setLoading(isLoading) {
+
+    document.getElementById(
+      "spDashboardLoading"
+    ).classList.toggle("sp-hidden", !isLoading);
+
+    document.getElementById(
+      "spAnalyticsContent"
+    ).classList.toggle("sp-hidden", isLoading);
+
+    document.getElementById(
+      "spApplyFilters"
+    ).disabled = isLoading;
+
+    document.getElementById(
+      "spResetFilters"
+    ).disabled = isLoading;
+  }
+
+
+  // --------------------------------------------------
+  // CHART LIBRARY
+  // --------------------------------------------------
+
+  function loadChartLibrary() {
+
+    if (window.Chart) {
+      return Promise.resolve();
+    }
+
+    if (chartLibraryPromise) {
+      return chartLibraryPromise;
+    }
+
+    chartLibraryPromise = new Promise(function(resolve, reject) {
+
+      const script = document.createElement("script");
+
+      script.src =
+        "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+
+      script.onload = function() {
+        resolve();
+      };
+
+      script.onerror = function() {
+
+        chartLibraryPromise = null;
+
+        reject(new Error(
+          "The chart library could not be loaded. Please check your internet connection and refresh."
+        ));
+
+      };
+
+      document.head.appendChild(script);
+
+    });
+
+    return chartLibraryPromise;
+  }
+
+
+  // --------------------------------------------------
+  // CHART MANAGEMENT
+  // --------------------------------------------------
+
+  function destroyChart(chartId) {
+
+    if (dashboardCharts[chartId]) {
+      dashboardCharts[chartId].destroy();
+      delete dashboardCharts[chartId];
+    }
+  }
+
+  function createChart(chartId, configuration) {
+
+    const canvas = document.getElementById(chartId);
+
+    if (!canvas) return;
+
+    destroyChart(chartId);
+
+    dashboardCharts[chartId] = new Chart(
+      canvas,
+      configuration
+    );
+  }
+
+  function chartOptions() {
+
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: "#68776d",
+            font: {
+              size: 11
+            }
+          }
+        }
+      }
+    };
+  }
+
+
+  // --------------------------------------------------
+  // KPI DISPLAY
+  // --------------------------------------------------
+
+  function displayKPIs(kpis) {
+
+    document.getElementById(
+      "spTotalTransactions"
+    ).textContent = formatNumber(kpis.totalTransactions);
+
+    document.getElementById(
+      "spTotalRevenue"
+    ).textContent = formatCurrency(kpis.totalRevenue);
+
+    document.getElementById(
+      "spAverageTransaction"
+    ).textContent = formatCurrency(kpis.averageTransactionValue);
+
+    document.getElementById(
+      "spTotalProducts"
+    ).textContent = formatNumber(kpis.totalProducts);
+
+    document.getElementById(
+      "spLowStockProducts"
+    ).textContent = formatNumber(kpis.lowStockProducts);
+
+    document.getElementById(
+      "spTotalStockUnits"
+    ).textContent = formatNumber(kpis.totalStockUnits);
+
+    document.getElementById(
+      "spInventoryValue"
+    ).textContent = formatCurrency(kpis.inventoryValue);
+  }
+
+
+  // --------------------------------------------------
+  // ROLE-BASED NAVIGATION
+  // --------------------------------------------------
+
+  
+
+
+function displayNavigation(role) {
+
+  const navigation = document.getElementById("spNavigation");
+
+  if (!navigation) return;
+
+  const menuItems = [
+    { name: "Dashboard", page: "dashboard", icon: "▦" },
+    { name: "Sales", page: "sales", icon: "↗" },
+    { name: "Inventory", page: "inventory", icon: "▤" },
+    { name: "Products", page: "products", icon: "◇" }
+  ];
+
+    if (
+    role === "Business Owner" ||
+    role === "Branch Manager"
+  ) {
+    menuItems.push(
+      { name: "Purchases", page: "purchases", icon: "🛒" },
+      { name: "Reports", page: "reports", icon: "▥" }
+    );
+  }
+
+  // Customers is available to all three operational roles.
+  if (
+    role === "Business Owner" ||
+    role === "Branch Manager" ||
+    role === "Sales Rep"
+  ) {
+    menuItems.push({
+      name: "Customers",
+      page: "customers",
+      icon: "♙"
+    });
+  }
+
+  if (role === "Business Owner") {
+    menuItems.push({
+      name: "User Management",
+      page: "user-management",
+      icon: "♧"
+    });
+  }
+
+  navigation.innerHTML = "";
+
+  menuItems.forEach(function(item) {
+
+    const link = document.createElement("a");
+
+    link.href = "#";
+    link.className = "sp-nav-item";
+    link.dataset.page = item.page;
+    link.title = item.name;
+    link.setAttribute("aria-label", item.name);
+
+    const icon = document.createElement("span");
+
+    icon.className = "sp-nav-icon";
+    icon.textContent = item.icon;
+
+    icon.style.display = "inline-flex";
+    icon.style.width = "25px";
+    icon.style.height = "22px";
+    icon.style.alignItems = "center";
+    icon.style.justifyContent = "center";
+    icon.style.marginRight = "11px";
+    icon.style.fontSize = "17px";
+    icon.style.verticalAlign = "middle";
+
+    const text = document.createElement("span");
+
+    text.className = "sp-nav-text";
+    text.textContent = item.name;
+
+    link.append(icon, text);
+
+    // ENABLED MODULES
+    if (
+      item.page === "dashboard" ||
+      item.page === "sales" ||
+      item.page === "inventory" ||
+      item.page === "products" ||
+      item.page === "purchases" ||
+      item.page === "reports" ||
+      item.page === "customers" ||
+      item.page === "user-management"
+    ) {
+
+      if (item.page === "dashboard") {
+        link.classList.add("active");
+      }
+
+    } else {
+
+      link.classList.add("disabled");
+
+      link.title =
+        item.name +
+        " module will be connected in a later development stage";
+
+      link.setAttribute("aria-disabled", "true");
+
+      link.addEventListener("click", function(event) {
+        event.preventDefault();
+      });
+
+    }
+
+    navigation.appendChild(link);
+
+  });
+
+}
+
+
+
+
+
+  // --------------------------------------------------
+  // USER INFORMATION
+  // --------------------------------------------------
+
+  function displayUser(user, scope) {
+
+    currentUserRole = String(user.role || "");
+
+    document.getElementById(
+      "dashboardUserName"
+    ).textContent = user.fullName || "User";
+
+    document.getElementById(
+      "dashboardUserRole"
+    ).textContent = user.role || "";
+
+    document.getElementById(
+      "dashboardAvatar"
+    ).textContent = getInitials(user.fullName);
+
+    document.getElementById(
+      "dashboardGreeting"
+    ).textContent = "Welcome, " + (user.fullName || "User") + "!";
+
+    document.getElementById(
+      "dashboardBranch"
+    ).textContent = "";
+
+    document.getElementById(
+      "spPageSubtitle"
+    ).textContent = scope.type + " performance overview";
+
+    document.getElementById(
+      "spWelcomeDescription"
+    ).textContent =
+      user.role === "Sales Rep"
+        ? "Monitor your personal sales performance and check inventory availability for your assigned branch."
+        : "Monitor sales, inventory and business performance within your permitted access.";
+
+    displayNavigation(user.role);
+
+    document.getElementById(
+      "spBranchSection"
+    ).classList.toggle(
+      "sp-hidden",
+      user.role !== "Business Owner"
+    );
+
+    document.getElementById(
+      "spBranchFilterField"
+    ).classList.toggle(
+      "sp-hidden",
+      user.role !== "Business Owner"
+    );
+
+    document.getElementById(
+      "spSupplierSection"
+    ).classList.toggle(
+      "sp-hidden",
+      user.role === "Sales Rep"
+    );
+
+    // Keep the sidebar preference after navigation is rebuilt.
+    updateSidebarState();
+  }
+
+
+  // --------------------------------------------------
+  // MONTHLY REVENUE CHART
+  // --------------------------------------------------
+
+  function displayRevenueChart(monthlyTrend) {
+
+    const labels = monthlyTrend.map(item =>
+      formatMonth(item.month)
+    );
+
+    const values = monthlyTrend.map(item =>
+      Number(item.revenue) || 0
+    );
+
+    createChart("spRevenueChart", {
+
+      type: "line",
+
+      data: {
+        labels: labels,
+
+        datasets: [{
+          label: "Revenue",
+          data: values,
+          borderColor: "#087a36",
+          backgroundColor: "rgba(8, 122, 54, 0.12)",
+          fill: true,
+          tension: 0.35,
+          borderWidth: 3,
+          pointRadius: 4,
+          pointBackgroundColor: "#087a36"
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return "₦" + Number(value).toLocaleString("en-NG");
+              }
+            },
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        },
+
+        plugins: {
+          ...chartOptions().plugins,
+
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return formatCurrency(context.parsed.y);
+              }
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // MONTHLY TRANSACTIONS CHART
+  // --------------------------------------------------
+
+  function displayTransactionsChart(monthlyTrend) {
+
+    createChart("spTransactionsChart", {
+
+      type: "bar",
+
+      data: {
+        labels: monthlyTrend.map(item =>
+          formatMonth(item.month)
+        ),
+
+        datasets: [{
+          label: "Transactions",
+
+          data: monthlyTrend.map(item =>
+            Number(item.transactions) || 0
+          ),
+
+          backgroundColor: "#4b9c69",
+          borderRadius: 5
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            },
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // PAYMENT DISTRIBUTION CHART
+  // --------------------------------------------------
+
+  function displayPaymentChart(paymentDistribution) {
+
+    createChart("spPaymentChart", {
+
+      type: "doughnut",
+
+      data: {
+        labels: paymentDistribution.map(item =>
+          item.method
+        ),
+
+        datasets: [{
+          data: paymentDistribution.map(item =>
+            Number(item.transactions) || 0
+          ),
+
+          backgroundColor: [
+            "#087a36",
+            "#4b9c69",
+            "#91c6a2",
+            "#d2e7d8",
+            "#f0bd64",
+            "#7794a8"
+          ],
+
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        cutout: "65%",
+
+        plugins: {
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // BRANCH COMPARISON CHART
+  // --------------------------------------------------
+
+  function displayBranchChart(branchComparison) {
+
+    createChart("spBranchRevenueChart", {
+
+      type: "bar",
+
+      data: {
+        labels: branchComparison.map(item =>
+          item.branchName
+        ),
+
+        datasets: [{
+          label: "Revenue",
+
+          data: branchComparison.map(item =>
+            Number(item.revenue) || 0
+          ),
+
+          backgroundColor: [
+            "#087a36",
+            "#4b9c69",
+            "#91c6a2"
+          ],
+
+          borderRadius: 6
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        scales: {
+          y: {
+            beginAtZero: true,
+
+            ticks: {
+              callback: function(value) {
+                return "₦" + Number(value).toLocaleString("en-NG");
+              }
+            },
+
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        },
+
+        plugins: {
+          ...chartOptions().plugins,
+
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return formatCurrency(context.parsed.y);
+              }
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // TOP PRODUCTS CHART
+  // --------------------------------------------------
+
+  function displayProductsChart(topProducts) {
+
+    createChart("spProductsChart", {
+
+      type: "bar",
+
+      data: {
+        labels: topProducts.map(item =>
+          item.productName
+        ),
+
+        datasets: [{
+          label: "Quantity Sold",
+
+          data: topProducts.map(item =>
+            Number(item.quantitySold) || 0
+          ),
+
+          backgroundColor: "#4b9c69",
+          borderRadius: 5
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        indexAxis: "y",
+
+        scales: {
+          x: {
+            beginAtZero: true,
+
+            ticks: {
+              precision: 0
+            },
+
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          y: {
+            grid: {
+              display: false
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // CATEGORY PERFORMANCE CHART
+  // --------------------------------------------------
+
+  function displayCategoryChart(categoryPerformance) {
+
+    createChart("spCategoryChart", {
+
+      type: "bar",
+
+      data: {
+        labels: categoryPerformance.map(item =>
+          item.categoryName
+        ),
+
+        datasets: [{
+          label: "Sales Revenue",
+
+          data: categoryPerformance.map(item =>
+            Number(item.revenue) || 0
+          ),
+
+          backgroundColor: [
+            "#087a36",
+            "#4b9c69",
+            "#75b98c",
+            "#91c6a2",
+            "#b0d8bc",
+            "#d2e7d8",
+            "#7794a8",
+            "#f0bd64"
+          ],
+
+          borderRadius: 5
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        indexAxis: "y",
+
+        scales: {
+          x: {
+            beginAtZero: true,
+
+            ticks: {
+              callback: function(value) {
+                return "₦" + Number(value).toLocaleString("en-NG");
+              }
+            },
+
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          y: {
+            grid: {
+              display: false
+            }
+          }
+        },
+
+        plugins: {
+          ...chartOptions().plugins,
+
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return formatCurrency(context.parsed.x);
+              }
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // SUPPLIER COMPARISON CHART
+  // --------------------------------------------------
+
+  function displaySupplierChart(supplierComparison) {
+
+    createChart("spSupplierChart", {
+
+      type: "bar",
+
+      data: {
+        labels: supplierComparison.map(item =>
+          item.supplierName
+        ),
+
+        datasets: [{
+          label: "Purchase Value",
+
+          data: supplierComparison.map(item =>
+            Number(item.purchaseValue) || 0
+          ),
+
+          backgroundColor: [
+            "#087a36",
+            "#4b9c69",
+            "#75b98c",
+            "#91c6a2",
+            "#b0d8bc",
+            "#d2e7d8",
+            "#7794a8",
+            "#f0bd64"
+          ],
+
+          borderRadius: 5
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        indexAxis: "y",
+
+        scales: {
+          x: {
+            beginAtZero: true,
+
+            ticks: {
+              callback: function(value) {
+                return "₦" + Number(value).toLocaleString("en-NG");
+              }
+            },
+
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          y: {
+            grid: {
+              display: false
+            }
+          }
+        },
+
+        plugins: {
+          ...chartOptions().plugins,
+
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return formatCurrency(context.parsed.x);
+              }
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // INVENTORY CHART
+  // --------------------------------------------------
+
+  function displayInventoryChart(inventoryByBranch) {
+
+    createChart("spInventoryChart", {
+
+      type: "bar",
+
+      data: {
+        labels: inventoryByBranch.map(item =>
+          item.branchName
+        ),
+
+        datasets: [{
+          label: "Stock Units",
+
+          data: inventoryByBranch.map(item =>
+            Number(item.stockUnits) || 0
+          ),
+
+          backgroundColor: "#087a36",
+          borderRadius: 5
+        }]
+      },
+
+      options: {
+        ...chartOptions(),
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: "#edf1ee"
+            }
+          },
+
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        }
+      }
+
+    });
+  }
+
+
+  // --------------------------------------------------
+  // RENDER ALL DASHBOARD ANALYTICS
+  // --------------------------------------------------
+
+  async function renderDashboard(data, requestId, sessionToken) {
+
+    if (!data || !data.success) {
+      throw new Error("The dashboard returned an invalid response.");
+    }
+
+    await loadChartLibrary();
+
+    // Stop rendering if this request belongs to an old session.
+    if (
+      requestId !== dashboardRequestId ||
+      sessionStorage.getItem("stockpilot_session_token") !== sessionToken
+    ) {
+      return;
+    }
+
+    displayUser(data.user, data.scope);
+
+    populateDashboardFilters(data);
+
+    displayKPIs(data.kpis);
+
+    displayRevenueChart(data.monthlyTrend || []);
+
+    displayTransactionsChart(data.monthlyTrend || []);
+
+    displayPaymentChart(data.paymentDistribution || []);
+
+    displayProductsChart(data.topProducts || []);
+
+    displayCategoryChart(data.categoryPerformance || []);
+
+    displayInventoryChart(data.inventoryByBranch || []);
+
+    if (data.user.role === "Business Owner") {
+      displayBranchChart(data.branchComparison || []);
+    }
+
+    if (data.user.role !== "Sales Rep") {
+      displaySupplierChart(data.supplierComparison || []);
+    }
+
+    document.getElementById(
+      "spLastUpdated"
+    ).textContent =
+      "Last updated: " + new Date().toLocaleString("en-NG");
+
+    document.getElementById(
+      "spDashboardLoading"
+    ).classList.add("sp-hidden");
+
+    document.getElementById(
+      "spAnalyticsContent"
+    ).classList.remove("sp-hidden");
+
+    dashboardLoaded = true;
+  }
+
+
+  // --------------------------------------------------
+  // FETCH DASHBOARD ANALYTICS
+  // --------------------------------------------------
+
+  window.loadStockPilotDashboard = function(forceRefresh) {
+
+    if (dashboardLoading) return;
+
+    const sessionToken = sessionStorage.getItem(
+      "stockpilot_session_token"
+    );
+
+    if (!sessionToken) {
+
+      showError(
+        "Your login session could not be found. Please sign in again."
+      );
+
+      setLoading(false);
+
+      return;
+    }
+
+    if (dashboardLoaded && !forceRefresh) return;
+
+
+    // Give this request a unique ID.
+    const requestId = ++dashboardRequestId;
+
+    dashboardLoading = true;
+
+    clearError();
+
+    setLoading(true);
+
+    const selectedFilters = getSelectedDashboardFilters();
+
+    google.script.run
+
+      .withSuccessHandler(async function(response) {
+
+        // Ignore responses from an old session.
+        if (
+          requestId !== dashboardRequestId ||
+          sessionStorage.getItem("stockpilot_session_token") !== sessionToken
+        ) {
+          return;
+        }
+
+        try {
+
+          await renderDashboard(response, requestId, sessionToken);
+
+          // Check again because rendering may have taken time.
+          if (
+            requestId !== dashboardRequestId ||
+            sessionStorage.getItem("stockpilot_session_token") !== sessionToken
+          ) {
+            return;
+          }
+
+          dashboardLoading = false;
+          setLoading(false);
+
+        } catch (error) {
+
+          if (
+            requestId !== dashboardRequestId ||
+            sessionStorage.getItem("stockpilot_session_token") !== sessionToken
+          ) {
+            return;
+          }
+
+          dashboardLoading = false;
+          setLoading(false);
+
+          showError(
+            error && error.message
+              ? error.message
+              : "Unable to display dashboard information."
+          );
+        }
+      })
+
+      .withFailureHandler(function(error) {
+
+        // Ignore errors from an old session.
+        if (
+          requestId !== dashboardRequestId ||
+          sessionStorage.getItem("stockpilot_session_token") !== sessionToken
+        ) {
+          return;
+        }
+
+        dashboardLoading = false;
+        setLoading(false);
+
+        showError(
+          error && error.message
+            ? error.message
+            : "Unable to load dashboard information."
+        );
+      })
+
+      .getDashboardAnalytics(sessionToken, selectedFilters);
+
+  };
+
+
+  // --------------------------------------------------
+  // DETECT WHEN LOGIN SHOWS THE DASHBOARD
+  // --------------------------------------------------
+
+  function observeDashboardVisibility() {
+
+    const dashboard = document.getElementById("dashboardView");
+
+    if (!dashboard) return;
+
+    const observer = new MutationObserver(function() {
+
+      if (
+        dashboard.style.display !== "none" &&
+        dashboardLoaded === false
+      ) {
+        window.loadStockPilotDashboard(false);
+      }
+
+    });
+
+    observer.observe(dashboard, {
+      attributes: true,
+      attributeFilter: ["style", "class"]
+    });
+
+    if (
+      dashboard.style.display !== "none" &&
+      getComputedStyle(dashboard).display !== "none"
+    ) {
+      window.loadStockPilotDashboard(false);
+    }
+
+  }
+
+
+  // --------------------------------------------------
+  // PAGE NAVIGATION
+  // --------------------------------------------------
+
+  
+
+
+
+
+function showStockPilotPage(page) {
+
+  const dashboardPage = document.getElementById("spDashboardPage");
+  const salesPage = document.getElementById("spSalesPage");
+  const inventoryPage = document.getElementById("spInventoryPage");
+  const userManagementPage = document.getElementById("spUserManagementPage");
+  const productsPage = document.getElementById("spProductsPage");
+  const purchasesPage = document.getElementById("spPurchasesPage");
+  const customersPage = document.getElementById("spCustomersPage");
+  const reportsPage = document.getElementById("spReportsPage");
+
+  const pageTitle = document.getElementById("spPageTitle");
+  const pageSubtitle = document.getElementById("spPageSubtitle");
+  const refreshButton = document.getElementById("spRefreshButton");
+  const navigation = document.getElementById("spNavigation");
+
+  // --------------------------------------------------
+  // CHECK THAT ALL REQUIRED PAGE ELEMENTS EXIST
+  // --------------------------------------------------
+
+  if (
+    !dashboardPage ||
+    !salesPage ||
+    !inventoryPage ||
+    !userManagementPage ||
+    !productsPage ||
+    !purchasesPage ||
+    !customersPage ||
+    !reportsPage
+  ) {
+    return;
+  }
+
+  // --------------------------------------------------
+  // ROLE RESTRICTIONS
+  // --------------------------------------------------
+
+  if (
+    page === "user-management" &&
+    currentUserRole !== "Business Owner"
+  ) {
+    return;
+  }
+
+  if (
+    page === "purchases" &&
+    currentUserRole !== "Business Owner" &&
+    currentUserRole !== "Branch Manager"
+  ) {
+    return;
+  }
+
+  if (
+    page === "reports" &&
+    currentUserRole !== "Business Owner" &&
+    currentUserRole !== "Branch Manager"
+  ) {
+    return;
+  }
+
+  if (
+    page === "customers" &&
+    currentUserRole !== "Business Owner" &&
+    currentUserRole !== "Branch Manager" &&
+    currentUserRole !== "Sales Rep"
+  ) {
+    return;
+  }
+
+  // --------------------------------------------------
+  // VALIDATE PAGE
+  // --------------------------------------------------
+
+  const validPages = [
+    "dashboard",
+    "sales",
+    "inventory",
+    "products",
+    "purchases",
+    "customers",
+    "reports",
+    "user-management"
+  ];
+
+  if (!validPages.includes(page)) return;
+
+  // --------------------------------------------------
+  // PAGE VISIBILITY
+  // Only the selected page should be visible.
+  // --------------------------------------------------
+
+  const pageElements = {
+    dashboard: dashboardPage,
+    sales: salesPage,
+    inventory: inventoryPage,
+    products: productsPage,
+    purchases: purchasesPage,
+    customers: customersPage,
+    reports: reportsPage,
+    "user-management": userManagementPage
+  };
+
+  Object.keys(pageElements).forEach(function(pageName) {
+
+    pageElements[pageName].style.display =
+      pageName === page ? "block" : "none";
+
+  });
+
+  // --------------------------------------------------
+  // PAGE TITLES
+  // --------------------------------------------------
+
+  const pageInformation = {
+
+    dashboard: {
+      title: "Dashboard",
+      subtitle: "Business performance overview"
+    },
+
+    sales: {
+      title: "Sales Management",
+      subtitle: "Record sales transactions and manage sales activity"
+    },
+
+    inventory: {
+      title: "Inventory Management",
+      subtitle: "Monitor stock levels and inventory across branches"
+    },
+
+    products: {
+      title: "Product Management",
+      subtitle: "Manage your product catalogue, branch prices and reorder levels"
+    },
+
+    customers: {
+      title: "Customer Management",
+      subtitle: "Manage customer records, account information and purchase history"
+    },
+
+    purchases: {
+      title: "Purchase Management",
+      subtitle: "Record supplier purchases and manage purchase transactions"
+    },
+
+    reports: {
+      title: "Business Reports",
+      subtitle: "Analyse sales performance, payment methods and inventory"
+    },
+
+    "user-management": {
+      title: "User Management",
+      subtitle: "Manage staff accounts and access"
+    }
+
+  };
+
+  if (pageTitle) {
+    pageTitle.textContent = pageInformation[page].title;
+  }
+
+  if (pageSubtitle) {
+    pageSubtitle.textContent = pageInformation[page].subtitle;
+  }
+
+  // --------------------------------------------------
+  // REFRESH BUTTON
+  // --------------------------------------------------
+
+  if (refreshButton) {
+    refreshButton.style.display =
+      page === "dashboard" ? "" : "none";
+  }
+
+  // --------------------------------------------------
+  // ACTIVE NAVIGATION LINK
+  // --------------------------------------------------
+
+  if (navigation) {
+
+    navigation.querySelectorAll(".sp-nav-item").forEach(function(link) {
+
+      link.classList.toggle(
+        "active",
+        link.dataset.page === page
+      );
+
+    });
+
+  }
+
+  // --------------------------------------------------
+  // LOAD PAGE DATA
+  // --------------------------------------------------
+
+  if (page === "user-management") {
+    window.loadUserManagementData();
+  }
+
+  if (page === "sales") {
+    window.initializeSalesPage();
+  }
+
+  if (page === "inventory") {
+    window.initializeInventoryPage();
+  }
+
+  if (page === "products") {
+    window.initializeProductsPage();
+  }
+
+  if (page === "purchases") {
+    window.initializePurchasesPage();
+  }
+
+  if (page === "customers") {
+    window.initializeCustomersPage();
+  }
+
+  if (page === "reports") {
+    window.initializeReportsPage();
+  }
+
+}
+
+
+
+
+
+
+
+
+
+  /**
+ * Resets dashboard state whenever a user signs out
+ * or a different user signs in.
+ */
+  window.resetStockPilotDashboardSession = function() {
+
+    // Invalidate any dashboard request belonging to the previous session.
+    dashboardRequestId++;
+
+    // Reset dashboard loading state.
+    dashboardLoading = false;
+    dashboardLoaded = false;
+
+    // Reset user-specific state.
+    currentUserRole = "";
+    userManagementLoading = false;
+
+    // Destroy charts belonging to the previous user.
+    Object.keys(dashboardCharts).forEach(function(key) {
+      const chart = dashboardCharts[key];
+
+      if (chart && typeof chart.destroy === "function") {
+        chart.destroy();
+      }
+    });
+
+    dashboardCharts = {};
+
+    // Always return to the Dashboard page.
+    showStockPilotPage("dashboard");
+
+    // Clear the previous user's navigation.
+    const navigation = document.getElementById("spNavigation");
+
+    if (navigation) {
+      navigation.innerHTML = "";
+    }
+
+    // Hide old dashboard information while the new session loads.
+    setLoading(true);
+
+    // Clear any previous error messages.
+    clearError();
+  };
+
+
+
+
+
+
+  // --------------------------------------------------
+  // PAGE NAVIGATION EVENT
+  // --------------------------------------------------
+
+function initializePageNavigation() {
+
+    const navigation = document.getElementById("spNavigation");
+
+    if (
+      !navigation ||
+      navigation.dataset.pageNavigationReady === "true"
+    ) {
+      return;
+    }
+
+    navigation.dataset.pageNavigationReady = "true";
+
+    navigation.addEventListener("click", function(event) {
+
+      const link = event.target.closest(".sp-nav-item");
+
+      if (!link || !navigation.contains(link)) return;
+
+      const page = link.dataset.page;
+
+      if (!page) return;
+
+      event.preventDefault();
+
+      showStockPilotPage(page);
+
+    });
+
+
+}
+
+
+
+
+
+
+  // --------------------------------------------------
+  // INITIALIZE DASHBOARD
+  // --------------------------------------------------
+
+  initializeSidebar();
+
+  initializePageNavigation();
+
+  initializeDashboardFilters();
+
+
+  observeDashboardVisibility();
+
+})();
+</script>
