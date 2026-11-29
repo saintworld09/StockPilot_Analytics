@@ -4,7 +4,7 @@
 
 This document describes the testing approach for StockPilot, a web-based retail sales and inventory management system.
 
-The purpose of testing is to verify that the application's features operate correctly, business calculations are accurate, user permissions are enforced, and information is stored consistently.
+The purpose of testing is to verify that application features operate correctly, business calculations are accurate, user permissions are enforced, and information is stored consistently.
 
 Testing covers the following application areas:
 
@@ -108,7 +108,7 @@ Testing should be performed using an appropriate development or test deployment 
 
 The following test cases define the expected behavior of the main StockPilot features.
 
-**Status definitions:**
+**Test Status Definitions:**
 
 - **Not Yet Verified:** Test result has not been formally recorded.
 - **Passed:** Actual behavior matches the expected result.
@@ -228,15 +228,7 @@ The following test cases define the expected behavior of the main StockPilot fea
 
 Database testing verifies that the application reads and writes information correctly.
 
-The main database test function is:
-
-```javascript
-testDatabaseConnection()
-```
-
-This function checks the active spreadsheet connection and verifies the required worksheets.
-
-Additional database checks should include:
+Database validation activities include:
 
 - Confirming that required worksheets exist.
 - Checking for duplicate primary identifiers.
@@ -245,6 +237,8 @@ Additional database checks should include:
 - Verifying that updated records contain the expected values.
 - Confirming that transaction details reference valid parent transactions.
 - Checking that calculated totals agree with transaction details.
+
+Database checks should be performed against the appropriate Google Sheets database and verified against the corresponding application operations.
 
 ## 7. Business Logic Validation
 
@@ -277,7 +271,7 @@ For a product line:
 
 **Line Total = (Quantity × Unit Price) − Line Discount**
 
-Transaction totals should also agree with the applicable sales discounts and transaction rules.
+Transaction totals should also agree with applicable sales discounts and transaction rules.
 
 ### 7.3 Purchase Calculation
 
@@ -338,7 +332,21 @@ When a test fails, record the issue using the following information:
 
 Defects should be investigated, corrected, and retested before being marked as closed.
 
-## 11. Conclusion
+## 11. Final Testing Summary
+
+The final testing summary should be completed after the formal test cases have been executed.
+
+| Metric | Result |
+|---|---:|
+| Total Test Cases |  |
+| Passed |  |
+| Failed |  |
+| Blocked |  |
+| Not Yet Verified |  |
+
+**Overall Testing Status:** Pending formal test execution.
+
+## 12. Conclusion
 
 Testing is an important part of maintaining the reliability of StockPilot.
 
