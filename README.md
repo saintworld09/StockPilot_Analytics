@@ -1,12 +1,12 @@
 # StockPilot – Retail Sales and Inventory Management System
 
-**A multi-branch retail management web application built with Google Apps Script and Google Sheets.**
+**A multi-branch retail sales and inventory management web application built with Google Apps Script and Google Sheets.**
 
-StockPilot is a retail sales and inventory management system designed to help businesses manage daily operations across multiple branches from a centralized platform.
+StockPilot is a retail sales and inventory management system designed to help businesses manage daily operations across multiple branches through a centralized platform.
 
 Built around a fictional retail business, **PrimeMart**, the application provides tools for managing sales, inventory, products, purchases, customers, staff accounts, and business performance.
 
-The project demonstrates how business processes, database management, application development, and data-driven reporting can be brought together in a practical business solution.
+The project demonstrates how business processes, database management, application development, and data-driven reporting can be integrated into a practical business solution.
 
 ---
 
@@ -22,7 +22,7 @@ The application supports three user roles with different access permissions:
 
 | User Role | Responsibilities |
 |---|---|
-| Business Owner | Oversees business operations across all branches, manages staff accounts, and accesses business-wide dashboards and reports. |
+| Business Owner | Oversees operations across all branches, manages staff accounts, and accesses business-wide dashboards and reports. |
 | Branch Manager | Manages and monitors operations within an assigned branch. |
 | Sales Rep | Records sales transactions and accesses permitted sales and product information. |
 
@@ -35,11 +35,11 @@ The application supports three user roles with different access permissions:
 - Role-based access control.
 - Staff account creation and management.
 - Account activation and deactivation.
-- Access restrictions based on user roles.
+- Branch-level access restrictions.
 
 ### 2. Business Dashboard
 - Business performance overview.
-- Key performance indicators.
+- Key performance indicators (KPIs).
 - Sales and revenue monitoring.
 - Branch performance analysis.
 - Interactive charts and business insights.
@@ -56,7 +56,7 @@ The application supports three user roles with different access permissions:
 - Branch-level inventory monitoring.
 - Stock availability tracking.
 - Stock movement monitoring.
-- Inventory calculations using opening stock, completed purchases, and completed sales.
+- Inventory calculations based on opening stock, completed purchases, and completed sales.
 
 ### 5. Product Management
 - Product catalogue management.
@@ -84,6 +84,86 @@ The application supports three user roles with different access permissions:
 
 ---
 
+## Application Screenshots
+
+The following screenshots showcase the application's interface and major functional modules.
+
+### Login Page
+
+![StockPilot Login Page](assets/screenshots/Login-Page.PNG)
+
+### Business Dashboard
+
+| Dashboard Overview 1 | Dashboard Overview 2 |
+|---|---|
+| ![Dashboard Overview 1](assets/screenshots/dashboard-overview1.PNG) | ![Dashboard Overview 2](assets/screenshots/dashboard-overview2.PNG) |
+
+| Dashboard Overview 3 | Dashboard Overview 4 |
+|---|---|
+| ![Dashboard Overview 3](assets/screenshots/dashboard_overview3.PNG) | ![Dashboard Overview 4](assets/screenshots/dashboard-overview4.PNG) |
+
+### Sales Management
+
+| Sales Page 1 | Sales Page 2 |
+|---|---|
+| ![Sales Page 1](assets/screenshots/sales-page1.PNG) | ![Sales Page 2](assets/screenshots/sales-page2.PNG) |
+
+![Sales Page 3](assets/screenshots/sales-page3.PNG)
+
+### Inventory Management
+
+| Inventory Page 1 | Inventory Page 2 |
+|---|---|
+| ![Inventory Page 1](assets/screenshots/inventory-page1.PNG) | ![Inventory Page 2](assets/screenshots/inventory-page2.PNG) |
+
+![Inventory Page 3](assets/screenshots/inventory-page3.PNG)
+
+### Product Management
+
+| Product Page 1 | Product Page 2 |
+|---|---|
+| ![Product Page 1](assets/screenshots/product-page1.PNG) | ![Product Page 2](assets/screenshots/product-page2.PNG) |
+
+| Product Page 3 | Product Page 4 |
+|---|---|
+| ![Product Page 3](assets/screenshots/product-page3.PNG) | ![Product Page 4](assets/screenshots/product-page4.PNG) |
+
+### Purchase Management
+
+| Purchase Page 1 | Purchase Page 2 |
+|---|---|
+| ![Purchase Page 1](assets/screenshots/purchase-page1.PNG) | ![Purchase Page 2](assets/screenshots/purchase-page2.PNG) |
+
+![Purchase Page 3](assets/screenshots/purchase-page3.PNG)
+
+### Customer Management
+
+| Customer Page 1 | Customer Page 2 |
+|---|---|
+| ![Customer Page 1](assets/screenshots/customer-page1.PNG) | ![Customer Page 2](assets/screenshots/customer-page2.PNG) |
+
+| Customer Page 3 | Customer Page 4 |
+|---|---|
+| ![Customer Page 3](assets/screenshots/customer-page3.PNG) | ![Customer Page 4](assets/screenshots/customer-page4.PNG) |
+
+### Business Reports
+
+| Report Page 1 | Report Page 2 |
+|---|---|
+| ![Report Page 1](assets/screenshots/report-page1.PNG) | ![Report Page 2](assets/screenshots/report-page2.PNG) |
+
+| Report Page 3 | Report Page 4 |
+|---|---|
+| ![Report Page 3](assets/screenshots/report-page3.PNG) | ![Report Page 4](assets/screenshots/report-page4.PNG) |
+
+### User Management
+
+| User Management Page 1 | User Management Page 2 |
+|---|---|
+| ![User Management Page 1](assets/screenshots/usermanagementpage.PNG) | ![User Management Page 2](assets/screenshots/usermanagementpage2.PNG) |
+
+---
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -105,23 +185,23 @@ The application supports three user roles with different access permissions:
 
 StockPilot uses Google Apps Script as its application backend and Google Sheets as its database.
 
-The frontend is built with HTML, CSS, and JavaScript. It communicates with server-side Apps Script functions to retrieve and update business records.
+The frontend is developed with HTML, CSS, and JavaScript. It communicates with server-side Apps Script functions to retrieve, process, and update business records.
 
 ```text
                  STOCKPILOT
                       |
           +-----------+-----------+
           |                       |
-      Frontend                 Backend
+       Frontend                 Backend
           |                       |
-    HTML / CSS / JS          Google Apps Script
+     HTML / CSS / JS       Google Apps Script
           |                       |
           +-----------+-----------+
                       |
                  Google Sheets
-                  Database
+                   Database
                       |
-             Business Operations
+              Business Operations
                       |
        Sales | Inventory | Purchases
        Products | Customers | Reports
@@ -150,9 +230,27 @@ The original starter dataset contains the following worksheets:
 | Sales_Details | Individual products recorded in sales |
 | Purchases | Purchase transaction records |
 | Purchase_Details | Individual products included in purchases |
-| README | Dataset documentation |
 
 The application database uses dedicated worksheets to support its operational modules.
+
+---
+
+## Business Workflow
+
+StockPilot connects the major activities involved in retail business operations.
+
+1. Products are created and managed through the product catalogue.
+2. Purchases record stock acquired from suppliers.
+3. Completed purchases increase available inventory.
+4. Sales representatives record customer transactions.
+5. Completed sales reduce available inventory.
+6. Business dashboards and reports provide insights into sales, revenue, stock levels, and branch performance.
+
+The inventory calculation follows this principle:
+
+**Closing Stock = Opening Stock + Completed Purchases − Completed Sales**
+
+This approach connects purchasing, sales, and inventory records to provide a consistent view of stock availability.
 
 ---
 
@@ -162,18 +260,23 @@ The application database uses dedicated worksheets to support its operational mo
 StockPilot_Analytics/
 |
 |-- apps-script/
-|   |-- Backend .js files
+|   |-- Backend .gs files
 |   |-- Frontend .html files
 |   |-- appsscript.json
 |
 |-- assets/
-|   |-- Project screenshots and visual assets
+|   |-- screenshots/
+|       |-- Application screenshots
 |
 |-- database/
 |   |-- StockPilot database workbook
 |
 |-- documentation/
-|   |-- Project documentation
+|   |-- ARCHITECTURE.md
+|   |-- DATABASE.md
+|   |-- SECURITY.md
+|   |-- SETUP.md
+|   |-- USER_GUIDE.md
 |
 |-- testing/
 |   |-- Testing documentation
@@ -184,13 +287,27 @@ StockPilot_Analytics/
 
 ---
 
+## Project Documentation
+
+Additional documentation is available in the `documentation/` directory.
+
+| Document | Description |
+|---|---|
+| [Architecture](documentation/ARCHITECTURE.md) | Explains the application's architecture and component organization. |
+| [Database](documentation/DATABASE.md) | Describes the database structure and worksheets. |
+| [Security](documentation/SECURITY.md) | Documents authentication and access control measures. |
+| [Setup Guide](documentation/SETUP.md) | Provides instructions for setting up the application. |
+| [User Guide](documentation/USER_GUIDE.md) | Explains how to use the application's features. |
+
+---
+
 ## Local Development and Synchronization
 
-The application is developed using Google Apps Script and can be synchronized with the local development environment using Google's CLASP command-line tool.
+The application is developed using Google Apps Script and can be synchronized with a local development environment using Google's CLASP command-line tool.
 
 The local source code is maintained in the `apps-script/` directory.
 
-To download the existing Apps Script project:
+To download an existing Apps Script project:
 
 ```bash
 cd apps-script
@@ -213,6 +330,8 @@ clasp push
 
 The `.clasp.json` configuration file is excluded from the public Git repository.
 
+For complete setup instructions, refer to [SETUP.md](documentation/SETUP.md).
+
 ---
 
 ## Security and Access Control
@@ -230,15 +349,27 @@ Security measures include:
 
 Sensitive configuration values are maintained separately from the public source-code repository.
 
+For more information, see [SECURITY.md](documentation/SECURITY.md).
+
 ---
 
 ## Project Status
 
-**Application Development: Completed**
+**Status: Core Application Development Completed**
 
-The core StockPilot application has been developed, including authentication, dashboard, sales, inventory, products, purchases, customers, reports, and user management.
+StockPilot has been developed as a functional, multi-branch retail sales and inventory management application.
 
-The source code is maintained in this repository, with Google Apps Script serving as the application backend.
+The completed application includes:
+
+- Authentication and role-based access control.
+- Business dashboard and performance monitoring.
+- Sales and purchase transaction management.
+- Product and inventory management.
+- Customer management.
+- Business reporting.
+- Staff account management.
+
+The project repository includes the application source code, database workbook, application screenshots, testing materials, and supporting documentation.
 
 ---
 
